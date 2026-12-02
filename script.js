@@ -59371,7 +59371,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   let scanQueued=false;
   const normalize=(e)=>e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?window.innerHeight:1);
   function scrollElements(column){
-    if(!column||column.closest('.dds-jasper-editor'))return [];
+    if(!column||column.closest('.dds-jasper-editor,.dds-basil-editor'))return [];
     const nodes=[...column.querySelectorAll('*'),column];
     return nodes.filter(el=>{
       if(el.tagName==='IFRAME'||el.classList.contains('dds-jasper-stage')||el.closest('.dds-protected-commission-controls-column'))return false;
@@ -59388,7 +59388,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     el.style.setProperty('-ms-overflow-style','none','important');
   }
   function scrollColumn(column,delta){
-    if(!column||!delta||column.closest('.dds-jasper-editor'))return false;
+    if(!column||!delta||column.closest('.dds-jasper-editor,.dds-basil-editor'))return false;
     const elements=scrollElements(column);
     // Prefer the deepest (inner) scroll surface so that a large artboard remains stationary horizontally.
     for(const el of elements){
