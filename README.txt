@@ -1,1 +1,1 @@
-v473: M.MOODBOARD COPY CODE exports independent photo X/Y/zoom directly on each image. No 1100px canvas lock, no preview-only styles. Other editors unchanged.
+v474 M.MOODBOARD: COPY CODE reads each image actual rendered object-position and transform from preview. Removes incorrect fallback reading nonexistent image slider IDs. No changes to other editors or canvas sizing.

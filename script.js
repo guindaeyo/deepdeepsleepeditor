@@ -59465,12 +59465,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 
-/* PROFILE CODE002 v473 — COPY CODE exports each photo's independent X/Y/zoom.
+/* PROFILE CODE002 v474 — COPY CODE preserves each rendered photo crop/zoom.
    Do not export editor-only viewport CSS or force the artwork canvas dimensions. */
 (() => {
   'use strict';
-  if (window.__DDS_MOODBOARD_PHOTO_EXPORT_V473__) return;
-  window.__DDS_MOODBOARD_PHOTO_EXPORT_V473__ = true;
+  if (window.__DDS_MOODBOARD_PHOTO_EXPORT_V474__) return;
+  window.__DDS_MOODBOARD_PHOTO_EXPORT_V474__ = true;
 
   const PANEL = '[data-panel="editor-profile002"]';
   const ROOT = '.deepmood-sb-mmmood';
@@ -59491,10 +59491,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     ['moodCollageFlower', '.deepmood-oe-flower img']
   ];
 
-  const num = (id, fallback, min, max) => {
-    const value = Number(document.getElementById(id)?.value);
-    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-  };
+  // Read what is actually rendered, not assumed control IDs.
+  // The editor owns input names and may change them between versions.
+  function copyRenderedImageStyles(doc, original, exported) {
+    if (!original || !exported) return;
+    const computed = doc.defaultView.getComputedStyle(original);
+    for (const [cssName, jsName] of [
+      ['object-fit', 'objectFit'],
+      ['object-position', 'objectPosition'],
+      ['transform', 'transform'],
+      ['transform-origin', 'transformOrigin']
+    ]) {
+      const inline = original.style.getPropertyValue(cssName);
+      const value = inline || computed.getPropertyValue(cssName);
+      if (value) exported.style.setProperty(cssName, value.trim(), 'important');
+    }
+    exported.style.setProperty('transition', 'none', 'important');
+  }
 
   function buildExport() {
     const frame = document.getElementById('moodboardPreview');
@@ -59505,19 +59518,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const clone = art.cloneNode(true);
     clone.querySelectorAll('[data-dds-preview-helper], .dds-preview-helper').forEach(node => node.remove());
 
-    IMAGES.forEach(([id, selector]) => {
-      const img = clone.querySelector(selector);
-      if (!img) return;
-      const x = num(id + 'X', 50, 0, 100);
-      const y = num(id + 'Y', 50, 0, 100);
-      const zoom = num(id + 'Zoom', 100, 50, 200) / 100;
-      const tx = (50 - x) * Math.max(0, zoom - 1);
-      const ty = (50 - y) * Math.max(0, zoom - 1);
-      img.style.setProperty('object-fit', 'cover', 'important');
-      img.style.setProperty('object-position', `${x}% ${y}%`, 'important');
-      img.style.setProperty('transform-origin', 'center center', 'important');
-      img.style.setProperty('transform', `translate(${tx}%, ${ty}%) scale(${zoom})`, 'important');
-      img.style.setProperty('transition', 'none', 'important');
+    IMAGES.forEach(([, selector]) => {
+      const original = art.querySelector(selector);
+      const exported = clone.querySelector(selector);
+      copyRenderedImageStyles(doc, original, exported);
     });
 
     // Preserve original site CSS/font links; no editor preview styles.
