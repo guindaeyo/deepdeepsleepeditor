@@ -59464,3 +59464,32 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* PROFILE CODE002 — exported canvas matches the editor's 1100px artboard. */
+(() => {
+  "use strict";
+  if (window.__DDS_MOODBOARD_EXPORT_CANVAS_V471__) return;
+  window.__DDS_MOODBOARD_EXPORT_CANVAS_V471__ = true;
+
+  const original = window.buildMoodboardFinalCode;
+  if (typeof original !== "function") return;
+
+  const matchingCanvasStyle = `<style data-dds-moodboard-export-canvas>
+.deepmood-sb-mmmood {
+  width: 1100px !important;
+  min-width: 1100px !important;
+  max-width: 1100px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+</style>`;
+
+  window.buildMoodboardFinalCode = function moodboardExportMatchedToPreview(data) {
+    const html = original.call(this, data);
+    if (typeof html !== "string" || html.includes("data-dds-moodboard-export-canvas")) return html;
+    return `${html}\n${matchingCanvasStyle}`;
+  };
+})();
