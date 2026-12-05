@@ -59493,3 +59493,100 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return `${html}\n${matchingCanvasStyle}`;
   };
 })();
+
+/* PROFILE CODE002 v472: export the actual live artwork instead of a second,
+   potentially stale rendering of the editor form. Only M.MOODBOARD is affected. */
+(() => {
+  "use strict";
+  if (window.__DDS_MOODBOARD_LIVE_EXPORT_V472__) return;
+  window.__DDS_MOODBOARD_LIVE_EXPORT_V472__ = true;
+
+  const PANEL = '[data-panel="editor-profile002"]';
+  const ROOT = '.deepmood-sb-mmmood';
+  const ARTBOARD = 1100;
+
+  function buildFromLivePreview() {
+    const frame = document.getElementById('moodboardPreview');
+    const doc = frame && frame.contentDocument;
+    if (!doc || !doc.body) return null;
+    const art = doc.querySelector(ROOT);
+    if (!art) return null;
+
+    const clone = art.cloneNode(true);
+    clone.querySelectorAll('[data-dds-preview-helper], .dds-preview-helper').forEach(el => el.remove());
+
+    // Keep the element's exact live inline variables and transforms. The
+    // scaling done on the iframe BODY for the editor must not be copied.
+    const links = Array.from(doc.querySelectorAll('link[rel="stylesheet"][href]'))
+      .filter(el => /^https?:/i.test(el.href))
+      .map(el => el.outerHTML);
+
+    // Some copies of CODE002 place their original CSS <link> in the BODY.
+    const source = document.getElementById('generatedMoodboardCode')?.value || '';
+    const linkedInSource = Array.from(new DOMParser().parseFromString(source, 'text/html')
+      .querySelectorAll('link[rel="stylesheet"][href]'))
+      .filter(el => /^https?:/i.test(el.href))
+      .map(el => el.outerHTML);
+
+    const unique = [...new Set([...links, ...linkedInSource])];
+    const inlineCss = Array.from(doc.querySelectorAll('style'))
+      .filter(style => {
+        const css = style.textContent || '';
+        return css.includes('deepmood-sb') &&
+          !css.includes('dds-moodboard-canvas-scale') &&
+          !style.hasAttribute('data-dds-preview-style');
+      })
+      .map(el => el.outerHTML);
+
+    // Keep theme typography and original artwork dimensions, but never
+    // export the viewport/zoom calculation applied by the editor to iframe.
+    const keepWidth = `<style data-dds-moodboard-live-export>
+${ROOT}{width:${ARTBOARD}px!important;min-width:${ARTBOARD}px!important;max-width:${ARTBOARD}px!important;box-sizing:border-box!important;position:relative!important;}
+</style>`;
+
+    const credits = Array.from(doc.body.children)
+      .filter(el => el !== art && !el.contains(art) &&
+        /(?:ddscomm|ddshcr|credit)/i.test(el.className?.baseVal || el.className || ''))
+      .map(el => el.outerHTML);
+
+    return [...unique, ...inlineCss, keepWidth, clone.outerHTML, ...credits].join('');
+  }
+
+  async function writeClipboard(value) {
+    if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(value); return true; } catch (_) {}
+    }
+    const temp = document.createElement('textarea');
+    temp.value = value;
+    temp.setAttribute('readonly', '');
+    temp.style.cssText = 'position:fixed;top:0;left:-99999px;opacity:0;';
+    document.body.appendChild(temp);
+    temp.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (_) {}
+    temp.remove();
+    return copied;
+  }
+
+  document.addEventListener('click', async event => {
+    const button = event.target.closest?.('#copyGeneratedMoodboardCode');
+    if (!button || !button.closest(PANEL)) return;
+    const html = buildFromLivePreview();
+    if (!html) return; // Let the existing exporter act if preview is not ready.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const field = document.getElementById('generatedMoodboardCode');
+    if (field) field.value = html;
+    const oldHtml = button.innerHTML;
+    const succeeded = await writeClipboard(html);
+    button.textContent = succeeded ? 'COPIED ✓' : 'เลือกโค้ดเพื่อคัดลอก';
+    if (!succeeded && field) {
+      field.classList.remove('dds-generated-code-hidden');
+      field.removeAttribute('aria-hidden');
+      field.removeAttribute('tabindex');
+      field.focus();
+      field.select();
+    }
+    setTimeout(() => { if (button.isConnected) button.innerHTML = oldHtml; }, 1400);
+  }, true);
+})();
