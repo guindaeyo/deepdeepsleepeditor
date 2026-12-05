@@ -1,1 +1,1 @@
-v470 — Basil Bonnie Bloom: invisible vertical scrolling restored in left editor preview only. Based on v469; no other editor, content, saved state, or cloud changes.
+v473: M.MOODBOARD COPY CODE exports independent photo X/Y/zoom directly on each image. No 1100px canvas lock, no preview-only styles. Other editors unchanged.

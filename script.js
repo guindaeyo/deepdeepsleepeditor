@@ -59465,128 +59465,110 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 
-/* PROFILE CODE002 — exported canvas matches the editor's 1100px artboard. */
+/* PROFILE CODE002 v473 — COPY CODE exports each photo's independent X/Y/zoom.
+   Do not export editor-only viewport CSS or force the artwork canvas dimensions. */
 (() => {
-  "use strict";
-  if (window.__DDS_MOODBOARD_EXPORT_CANVAS_V471__) return;
-  window.__DDS_MOODBOARD_EXPORT_CANVAS_V471__ = true;
-
-  const original = window.buildMoodboardFinalCode;
-  if (typeof original !== "function") return;
-
-  const matchingCanvasStyle = `<style data-dds-moodboard-export-canvas>
-.deepmood-sb-mmmood {
-  width: 1100px !important;
-  min-width: 1100px !important;
-  max-width: 1100px !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  position: relative !important;
-  overflow: visible !important;
-}
-</style>`;
-
-  window.buildMoodboardFinalCode = function moodboardExportMatchedToPreview(data) {
-    const html = original.call(this, data);
-    if (typeof html !== "string" || html.includes("data-dds-moodboard-export-canvas")) return html;
-    return `${html}\n${matchingCanvasStyle}`;
-  };
-})();
-
-/* PROFILE CODE002 v472: export the actual live artwork instead of a second,
-   potentially stale rendering of the editor form. Only M.MOODBOARD is affected. */
-(() => {
-  "use strict";
-  if (window.__DDS_MOODBOARD_LIVE_EXPORT_V472__) return;
-  window.__DDS_MOODBOARD_LIVE_EXPORT_V472__ = true;
+  'use strict';
+  if (window.__DDS_MOODBOARD_PHOTO_EXPORT_V473__) return;
+  window.__DDS_MOODBOARD_PHOTO_EXPORT_V473__ = true;
 
   const PANEL = '[data-panel="editor-profile002"]';
   const ROOT = '.deepmood-sb-mmmood';
-  const ARTBOARD = 1100;
+  const IMAGES = [
+    ['moodLeftImageOne', '.deepmood-img-l1 img'],
+    ['moodLeftImageTwo', '.deepmood-img-l2 img'],
+    ['moodCenterImageOne', '.deepmood-img-c1 img'],
+    ['moodCenterImageTwo', '.deepmood-img-c2 img'],
+    ['moodRightImageOne', '.deepmood-img-r1 img'],
+    ['moodRightImageTwo', '.deepmood-img-z1 img'],
+    ['moodPlaceAvatar', '.deepmood-pav'],
+    ['moodPlaceImageOne', '.deepmood-img-r2 img'],
+    ['moodPlaceImageTwo', '.deepmood-img-r3 img'],
+    ['moodMusicCover', '.deepmood-cover'],
+    ['moodCollageTop', '.deepmood-oe-topwide img'],
+    ['moodCollageIris', '.deepmood-oe-iris img'],
+    ['moodCollagePortrait', '.deepmood-oe-portrait img'],
+    ['moodCollageFlower', '.deepmood-oe-flower img']
+  ];
 
-  function buildFromLivePreview() {
+  const num = (id, fallback, min, max) => {
+    const value = Number(document.getElementById(id)?.value);
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  };
+
+  function buildExport() {
     const frame = document.getElementById('moodboardPreview');
-    const doc = frame && frame.contentDocument;
-    if (!doc || !doc.body) return null;
-    const art = doc.querySelector(ROOT);
+    let doc;
+    try { doc = frame?.contentDocument; } catch (_) { return null; }
+    const art = doc?.querySelector(ROOT);
     if (!art) return null;
-
     const clone = art.cloneNode(true);
-    clone.querySelectorAll('[data-dds-preview-helper], .dds-preview-helper').forEach(el => el.remove());
+    clone.querySelectorAll('[data-dds-preview-helper], .dds-preview-helper').forEach(node => node.remove());
 
-    // Keep the element's exact live inline variables and transforms. The
-    // scaling done on the iframe BODY for the editor must not be copied.
-    const links = Array.from(doc.querySelectorAll('link[rel="stylesheet"][href]'))
-      .filter(el => /^https?:/i.test(el.href))
-      .map(el => el.outerHTML);
+    IMAGES.forEach(([id, selector]) => {
+      const img = clone.querySelector(selector);
+      if (!img) return;
+      const x = num(id + 'X', 50, 0, 100);
+      const y = num(id + 'Y', 50, 0, 100);
+      const zoom = num(id + 'Zoom', 100, 50, 200) / 100;
+      const tx = (50 - x) * Math.max(0, zoom - 1);
+      const ty = (50 - y) * Math.max(0, zoom - 1);
+      img.style.setProperty('object-fit', 'cover', 'important');
+      img.style.setProperty('object-position', `${x}% ${y}%`, 'important');
+      img.style.setProperty('transform-origin', 'center center', 'important');
+      img.style.setProperty('transform', `translate(${tx}%, ${ty}%) scale(${zoom})`, 'important');
+      img.style.setProperty('transition', 'none', 'important');
+    });
 
-    // Some copies of CODE002 place their original CSS <link> in the BODY.
+    // Preserve original site CSS/font links; no editor preview styles.
     const source = document.getElementById('generatedMoodboardCode')?.value || '';
-    const linkedInSource = Array.from(new DOMParser().parseFromString(source, 'text/html')
-      .querySelectorAll('link[rel="stylesheet"][href]'))
-      .filter(el => /^https?:/i.test(el.href))
-      .map(el => el.outerHTML);
-
-    const unique = [...new Set([...links, ...linkedInSource])];
-    const inlineCss = Array.from(doc.querySelectorAll('style'))
-      .filter(style => {
-        const css = style.textContent || '';
-        return css.includes('deepmood-sb') &&
-          !css.includes('dds-moodboard-canvas-scale') &&
-          !style.hasAttribute('data-dds-preview-style');
-      })
-      .map(el => el.outerHTML);
-
-    // Keep theme typography and original artwork dimensions, but never
-    // export the viewport/zoom calculation applied by the editor to iframe.
-    const keepWidth = `<style data-dds-moodboard-live-export>
-${ROOT}{width:${ARTBOARD}px!important;min-width:${ARTBOARD}px!important;max-width:${ARTBOARD}px!important;box-sizing:border-box!important;position:relative!important;}
-</style>`;
-
-    const credits = Array.from(doc.body.children)
-      .filter(el => el !== art && !el.contains(art) &&
-        /(?:ddscomm|ddshcr|credit)/i.test(el.className?.baseVal || el.className || ''))
-      .map(el => el.outerHTML);
-
-    return [...unique, ...inlineCss, keepWidth, clone.outerHTML, ...credits].join('');
+    const parser = new DOMParser().parseFromString(source, 'text/html');
+    const links = [...doc.querySelectorAll('link[rel="stylesheet"][href]'),
+                   ...parser.querySelectorAll('link[rel="stylesheet"][href]')]
+      .filter(link => /^https?:/i.test(link.href))
+      .map(link => link.outerHTML);
+    const unique = [...new Set(links)];
+    const credits = [...doc.body.children]
+      .filter(node => node !== art && !node.contains(art) &&
+        /(?:ddscomm|ddshcr|credit)/i.test(String(node.className || '')))
+      .map(node => node.outerHTML);
+    return [...unique, clone.outerHTML, ...credits].join('');
   }
 
-  async function writeClipboard(value) {
+  async function copy(text) {
     if (navigator.clipboard?.writeText) {
-      try { await navigator.clipboard.writeText(value); return true; } catch (_) {}
+      try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
     }
-    const temp = document.createElement('textarea');
-    temp.value = value;
-    temp.setAttribute('readonly', '');
-    temp.style.cssText = 'position:fixed;top:0;left:-99999px;opacity:0;';
-    document.body.appendChild(temp);
-    temp.select();
-    let copied = false;
-    try { copied = document.execCommand('copy'); } catch (_) {}
-    temp.remove();
-    return copied;
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.append(textarea);
+    textarea.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    textarea.remove();
+    return ok;
   }
 
   document.addEventListener('click', async event => {
     const button = event.target.closest?.('#copyGeneratedMoodboardCode');
     if (!button || !button.closest(PANEL)) return;
-    const html = buildFromLivePreview();
-    if (!html) return; // Let the existing exporter act if preview is not ready.
+    const html = buildExport();
+    if (!html) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const field = document.getElementById('generatedMoodboardCode');
     if (field) field.value = html;
-    const oldHtml = button.innerHTML;
-    const succeeded = await writeClipboard(html);
-    button.textContent = succeeded ? 'COPIED ✓' : 'เลือกโค้ดเพื่อคัดลอก';
-    if (!succeeded && field) {
+    const previous = button.innerHTML;
+    const ok = await copy(html);
+    button.textContent = ok ? 'COPIED ✓' : 'เลือกโค้ดเพื่อคัดลอก';
+    if (!ok && field) {
       field.classList.remove('dds-generated-code-hidden');
       field.removeAttribute('aria-hidden');
       field.removeAttribute('tabindex');
       field.focus();
       field.select();
     }
-    setTimeout(() => { if (button.isConnected) button.innerHTML = oldHtml; }, 1400);
+    setTimeout(() => { if (button.isConnected) button.innerHTML = previous; }, 1400);
   }, true);
 })();
