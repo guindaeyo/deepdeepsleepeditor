@@ -1,1 +1,7 @@
-v474 M.MOODBOARD: COPY CODE reads each image actual rendered object-position and transform from preview. Removes incorrect fallback reading nonexistent image slider IDs. No changes to other editors or canvas sizing.
+GGUM VER.EDM REVIEW CODE EDITOR — v475
+Based on M.MOODBOARD v474 release. Targeted fix only for GGUM's left editor preview:
+- The review iframe now receives pointer input.
+- The review description scrolls vertically without a visible scrollbar.
+- Shared outer-preview wheel interception no longer steals wheel events from the review description.
+- Exported review HTML/CSS, other preview editors, and right controls are unchanged.
+Upload these files replacing the previous site build.

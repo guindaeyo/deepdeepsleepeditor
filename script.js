@@ -26945,7 +26945,7 @@ Fairy</textarea></label><label class="dds-field dds-field-full"><span>หัว�
     iframe.style.setProperty("inset", "auto", "important");
     iframe.style.setProperty("transform", "none", "important");
     iframe.style.setProperty("zoom", "1", "important");
-    iframe.style.setProperty("pointer-events", "none", "important");
+    iframe.style.setProperty("pointer-events", iframe.id === "foodReviewPreview" ? "auto" : "none", "important");
     iframe.style.setProperty("background", "transparent", "important");
     /* PROFILE CODE003: center at the one true sizing point. The shared
        fit routine calculates the final iframe width before this call; CSS
@@ -27828,6 +27828,8 @@ Fairy</textarea></label><label class="dds-field dds-field-full"><span>หัว�
       .fdpopup-wrap{width:1300px!important;min-width:1300px!important;max-width:1300px!important;margin:0!important;}
       html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}
       html,body,*{scrollbar-width:none!important;}
+      .fdpopup-info-right .fdpopup-description{max-height:220px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;scrollbar-width:none!important;-ms-overflow-style:none!important;pointer-events:auto!important;}
+      .fdpopup-info-right .fdpopup-description::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}
     </style></head><body><div class="dds-preview-shell"><div class="dds-preview-target">${code}</div></div></body></html>`;
   }
 
@@ -56288,7 +56290,7 @@ Fairy</textarea></label><label class="dds-field dds-field-full"><span>หัว�
     iframe.style.setProperty("inset", "auto", "important");
     iframe.style.setProperty("transform", "none", "important");
     iframe.style.setProperty("zoom", "1", "important");
-    iframe.style.setProperty("pointer-events", "none", "important");
+    iframe.style.setProperty("pointer-events", iframe.id === "foodReviewPreview" ? "auto" : "none", "important");
     iframe.style.setProperty("background", "transparent", "important");
     /* PROFILE CODE003: center at the one true sizing point. The shared
        fit routine calculates the final iframe width before this call; CSS
@@ -57171,6 +57173,8 @@ Fairy</textarea></label><label class="dds-field dds-field-full"><span>หัว�
       .fdpopup-wrap{width:1300px!important;min-width:1300px!important;max-width:1300px!important;margin:0!important;}
       html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}
       html,body,*{scrollbar-width:none!important;}
+      .fdpopup-info-right .fdpopup-description{max-height:220px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;scrollbar-width:none!important;-ms-overflow-style:none!important;pointer-events:auto!important;}
+      .fdpopup-info-right .fdpopup-description::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;}
     </style></head><body><div class="dds-preview-shell"><div class="dds-preview-target">${code}</div></div></body></html>`;
   }
 
@@ -59401,6 +59405,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function wheel(e,column){
     if(!column?.closest('.dds-panel.is-active'))return;
+    // GGUM's review text owns its scrolling. Never hijack its wheel/touch
+    // to scroll the outer preview column instead.
+    if(column.closest('[data-panel="editor-review001"]') &&
+       e.target?.closest?.('.fdpopup-info-right .fdpopup-description')) return;
     if(scrollColumn(column,normalize(e)))e.preventDefault();
   }
   function bindFrame(frame,column){
