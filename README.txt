@@ -1,7 +1,4 @@
-GGUM VER.EDM REVIEW CODE EDITOR — v475
-Based on M.MOODBOARD v474 release. Targeted fix only for GGUM's left editor preview:
-- The review iframe now receives pointer input.
-- The review description scrolls vertically without a visible scrollbar.
-- Shared outer-preview wheel interception no longer steals wheel events from the review description.
-- Exported review HTML/CSS, other preview editors, and right controls are unchanged.
-Upload these files replacing the previous site build.
+v478 — Franklin D. Bloodworth integrated into central code editor.
+Franklin functionality is now embedded in script.js; no franklin-reblog.js file or extra script reference.
+MY OWN CODE > Roleplay > Franklin: VIEW WORK / EDIT CODE, password, image fields, sliders, filter, autosave, COPY CODE remain.
+Other website modules unchanged. Replace the five site files as a set.

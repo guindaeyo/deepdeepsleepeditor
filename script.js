@@ -59584,3 +59584,164 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     setTimeout(() => { if (button.isConnected) button.innerHTML = previous; }, 1400);
   }, true);
 })();
+
+
+(() => {
+  'use strict';
+  if (window.__ddsFranklinReblogV477) return;
+  window.__ddsFranklinReblogV477 = true;
+
+  const CSS_URL = 'https://guindaeyo.github.io/css/frnkzreblogpostz.css';
+  const STORAGE = 'dds:roleplay:franklin-reblog:draft:v1';
+  const EDIT = 'editor-franklin-reblog';
+  const VIEW = 'view-franklin-reblog';
+  const originalText = 'คนนั้นเป็นใครกันนะ ใส ๆ อ๊ะ ๆ น่ากิ๊นน่ากิน เหมือนเนื้อโกเบไหมหนอ ที่มันนุ่มคอ ที่มันนุ่มลิ้น อย่างนี้สิเทรนด์เกาหลี มองดูดี ๆ นึกว่าวอนบิน โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน ชักช้าลีลามากนัก ยึกยัก ยึกยัก จะไม่ทันกิน เหมือน ๆ นั่งกินก๋วยเตี๋ยว หันหลังแว้บเดียวถูกฉกลูกชิ้น ต้องสู้ ต้องสู้ ต้องซ่า ต้องกล้า ต้องกล้า ต้องกินบ้าบิ่น โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน แต่แบบอุ๊ยดันมีจงอาง ยืนข้าง ๆ เป็นงูหวงไข่ ประมาณว่าใครแย่งแฟน ใครแย่งไปเอาตาย หวงสุดฤทธิ์ ไม่ให้ใกล้ ไม่ให้ชิดเข้าวงใน ก็แล้วใคร ใครล่ะใครจะกล้ากับเขา เจ้าที่แรง อ๊า จ้องแย่งซีน อ๊า เท้าเอววีน อ๊า ตาเขียวปั้ด อ๊า ดุคะดุ แถมหึงสู้ฟัด ก็เลยเลิกแลกหมัดกับเจ๊';
+  const defaults = {
+    time: '1 MINUTE AGO', name: 'Franklin D. Bloodworth', tags: 'vampire - #blood #naughty #stubborn',
+    body: originalText, noteTitle: '✦ NOTE', note: 'ไม่บอกค่ะ เม็ด',
+    likes: '304', stats: 'likes • 9 comments', prev: '< prev page', home: 'home', next: 'next page >',
+    images: [
+      {url:'https://i.pinimg.com/736x/75/c2/72/75c2727ca8769e7fac221956b2dc9788.jpg', x:50, y:50, zoom:100},
+      {url:'https://i.pinimg.com/736x/5c/f9/cd/5cf9cd00448b2e98b124503c75f64540.jpg', x:50, y:50, zoom:100},
+      {url:'https://i.pinimg.com/1200x/e8/e3/c0/e8e3c087adc92b7f66eb9479af5a2e96.jpg', x:50, y:50, zoom:100}
+    ], filter:'original'
+  };
+  const textFields = [
+    ['time','เวลา'], ['name','ชื่อผู้โพสต์'], ['tags','แท็ก'],
+    ['body','เนื้อหาโรลเพลย์'], ['noteTitle','หัวข้อหมายเหตุ'], ['note','ข้อความหมายเหตุ'],
+    ['likes','ยอดไลก์'], ['stats','ข้อความไลก์ / คอมเมนต์'],
+    ['prev','ข้อความเมนูย้อนหลัง'], ['home','ข้อความเมนูหลัก'], ['next','ข้อความเมนูถัดไป']
+  ];
+  const htmlEscape = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const attrEscape = htmlEscape;
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const validate = o => {
+    const out=clone(defaults);
+    if (!o || typeof o !== 'object') return out;
+    for (const [key] of textFields) if (typeof o[key] === 'string') out[key] = o[key];
+    out.filter = o.filter === 'grayscale' ? 'grayscale' : 'original';
+    for (let i=0;i<3;i++) {
+      const image = o.images?.[i]; if (!image || typeof image !== 'object') continue;
+      if (typeof image.url==='string') out.images[i].url=image.url;
+      for (const key of ['x','y','zoom']) {
+        const value=Number(image[key]);
+        if (Number.isFinite(value)) out.images[i][key] = Math.max(key==='zoom'?20:0,Math.min(key==='zoom'?400:100,value));
+      }
+    }
+    return out;
+  };
+  function load() { try { return validate(JSON.parse(localStorage.getItem(STORAGE))); } catch { return clone(defaults); } }
+  let state=load(), card, editor, view, lock;
+  const sourceText = s => `\n${String(s).replace(/\r\n?/g,'\n')}\n`;
+  function artwork(s) {
+    const imgs=s.images.map((im,i)=>`<div><img alt="ภาพที่ ${i+1}" src="${attrEscape(im.url)}" style="object-fit:cover;object-position:${im.x}% ${im.y}%;transform:scale(${im.zoom/100});transform-origin:${im.x}% ${im.y}%;filter:${s.filter==='grayscale'?'grayscale(1)':'none'};"></div>`).join('');
+    return `<div class="frnkzreblog-wrap"><div class="frnkzreblog-card"><div class="frnkzreblog-meta"><span class="frnkztime" data-franklin-text="time">${htmlEscape(s.time)}</span>• <span data-franklin-text="name">${htmlEscape(s.name)}</span></div><div class="frnkzreblog-tags" data-franklin-text="tags">${htmlEscape(s.tags)}</div><div class="frnkzreblog-image">${imgs}</div><div class="frnkzreblog-text" data-franklin-text="body" style="white-space:pre-wrap">${htmlEscape(s.body)}</div><div class="frnkzreblog-note"><b data-franklin-text="noteTitle">${htmlEscape(s.noteTitle)}</b><span data-franklin-text="note">${htmlEscape(s.note)}</span></div><div class="frnkzreblog-stats"><span data-franklin-text="likes">${htmlEscape(s.likes)}</span> <span data-franklin-text="stats">${htmlEscape(s.stats)}</span></div></div><div class="frnkzreblog-nav"><div data-franklin-text="prev">${htmlEscape(s.prev)}</div><div class="frnkzcenter" data-franklin-text="home">${htmlEscape(s.home)}</div><div data-franklin-text="next">${htmlEscape(s.next)}</div></div></div>`;
+  }
+  function exportCode(s) { return `<link href="${CSS_URL}" rel="stylesheet">${artwork(s)}`; }
+  function previewDoc(s) { return `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${CSS_URL}"><style>html,body{padding:0;margin:0;width:850px;min-width:850px;max-width:850px;background:transparent;overflow:hidden}body{display:flow-root}.frnkzreblog-wrap{margin-left:auto!important;margin-right:auto!important}.frnkzreblog-image img{display:block;max-width:none}</style></head><body>${artwork(s)}</body></html>`; }
+  const getParts = frame => ({doc:frame?.contentDocument,root:frame?.contentDocument?.querySelector('.frnkzreblog-wrap')});
+  function patch(frame,s) {
+    const {root}=getParts(frame); if (!root) return false;
+    for (const [key] of textFields) {const node=root.querySelector(`[data-franklin-text="${key}"]`);if(node && node.textContent!==s[key])node.textContent=s[key];}
+    root.querySelectorAll('.frnkzreblog-image img').forEach((image,i)=>{
+      const im=s.images[i]; if(image.getAttribute('src')!==im.url)image.setAttribute('src',im.url);
+      image.style.objectFit='cover'; image.style.objectPosition=`${im.x}% ${im.y}%`;
+      image.style.transform=`scale(${im.zoom/100})`;image.style.transformOrigin=`${im.x}% ${im.y}%`;
+      image.style.filter=s.filter==='grayscale'?'grayscale(1)':'none';
+    });
+    return true;
+  }
+  const pending=new WeakMap();
+  function fit(frame) {
+    if(!frame?.isConnected)return;
+    const {doc,root}=getParts(frame),stage=frame.parentElement;
+    if(!doc||!root||!stage)return;
+    const nativeWidth=850;
+    const w=Math.max(1,stage.clientWidth-20);
+    const scale=Math.min(1,w/nativeWidth);
+    const h=Math.max(250,doc.body.scrollHeight,root.scrollHeight+30);
+    frame.style.width=nativeWidth+'px';frame.style.height=h+'px';
+    frame.style.transform=`scale(${scale})`;
+    frame.style.transformOrigin='top left';
+    const holder=frame.closest('.dds-franklin-frame-holder');
+    if(holder){holder.style.width=(nativeWidth*scale)+'px';holder.style.height=(h*scale)+'px';}
+  }
+  function requestFit(frame){if(!frame||pending.get(frame))return;pending.set(frame,true);requestAnimationFrame(()=>{pending.delete(frame);fit(frame);});}
+  function initialize(frame,s){
+    if(!frame)return;
+    if(frame.dataset.franklinReady){patch(frame,s);requestFit(frame);return;}
+    frame.dataset.franklinReady='yes';
+    frame.addEventListener('load',()=>{
+      patch(frame,frame.dataset.franklinMode==='editor'?state:defaults);
+      requestFit(frame);
+      const doc=frame.contentDocument;
+      doc?.fonts?.ready?.then(()=>requestFit(frame));
+      for(const image of doc?.images||[]) image.addEventListener('load',()=>requestFit(frame));
+    });
+    frame.srcdoc=previewDoc(s);
+  }
+  function frameMarkup(mode){return `<div class="dds-franklin-frame-holder"><iframe data-franklin-mode="${mode}" title="Franklin D. Bloodworth — ${mode}" scrolling="no" tabindex="${mode==='card'?-1:0}"></iframe></div>`;}
+  function show(panel){document.body.classList.toggle('dds-editor-mode',panel===EDIT);document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===panel));window.scrollTo(0,0);}
+  function returnToOwn(){show('commission');document.querySelector('[data-work-tab="my-own-code"]')?.click();history.pushState({},'','#commission');}
+  function openView(){ensureView();show(VIEW);history.pushState({},'','#'+VIEW);initialize(view.querySelector('iframe'),defaults);requestFit(view.querySelector('iframe'));}
+  function openEditor(){ensureEditor();state=load();populate();show(EDIT);history.pushState({},'','#'+EDIT);initialize(editor.querySelector('iframe'),state);requestFit(editor.querySelector('iframe'));}
+  async function copyText(value){try {await navigator.clipboard.writeText(value);return true;}catch{}const ta=document.createElement('textarea');ta.value=value;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}
+  function modalOpen(){
+    if(sessionStorage.getItem('dds:franklin-reblog:unlocked')==='1'){openEditor();return;}
+    if(!lock){lock=document.createElement('div');lock.className='dds-commission-lock-modal';lock.innerHTML='<form><h3>FRANKLIN D. BLOODWORTH</h3><p>กรอกรหัสเข้าแก้ไขโคด</p><input type="password" autocomplete="off" placeholder="ACCESS CODE" required><small data-franklin-error></small><div class="dds-franklin-lock-actions"><button type="button" data-franklin-cancel>CANCEL</button><button type="submit">UNLOCK</button></div></form>';document.body.append(lock);
+      lock.querySelector('[data-franklin-cancel]').onclick=()=>lock.remove();
+      lock.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const value=lock.querySelector('input').value;
+        const data=new TextEncoder().encode(value);
+        const digest=await crypto.subtle.digest('SHA-256',data);
+        const hex=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+        if(hex===PASSWORD_HASH){sessionStorage.setItem('dds:franklin-reblog:unlocked','1');lock.remove();openEditor();}
+        else lock.querySelector('[data-franklin-error]').textContent='รหัสไม่ถูกต้อง';
+      });
+    }
+    document.body.append(lock);lock.querySelector('input').value='';lock.querySelector('[data-franklin-error]').textContent='';lock.querySelector('input').focus();
+  }
+  const PASSWORD_HASH='e90a08b006d261e2c471848503cc66a0c6410c94ed3b280888aeb80e86d847b2';
+  function ensureView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-franklin-view';view.dataset.panel=VIEW;
+    view.innerHTML=`<div class="dds-commission-view-toolbar"><button type="button" data-franklin-back aria-label="กลับ MY OWN CODE">← BACK</button><span>MY OWN CODE · ROLEPLAY · FRANKLIN D. BLOODWORTH</span></div><div class="dds-franklin-view-stage">${frameMarkup('view')}</div>`;
+    document.querySelector('.dds-main').append(view);view.querySelector('[data-franklin-back]').onclick=returnToOwn;
+  }
+  function control(label,field){const multiline=['body','note','tags'].includes(field);return `<label class="dds-franklin-control"><span>${htmlEscape(label)}</span>${multiline?`<textarea data-franklin-field="${field}" rows="${field==='body'?8:3}"></textarea>`:`<input type="text" data-franklin-field="${field}" data-dds-no-bbcode>`}</label>`;}
+  function ensureEditor(){if(editor?.isConnected)return;editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-franklin-editor';editor.dataset.panel=EDIT;
+    const imgControls=defaults.images.map((_,i)=>`<div class="dds-franklin-image-set"><strong>รูปภาพ ${String(i+1).padStart(2,'0')}</strong><label class="dds-franklin-control"><span>ลิงก์รูปภาพ</span><input type="url" data-franklin-image="${i}" data-dds-no-bbcode></label>${[['x','ซ้าย–ขวา'],['y','ขึ้น–ลง'],['zoom','ซูม']].map(([k,n])=>`<label class="dds-franklin-control"><span>${n} <output data-franklin-output="${i}-${k}"></output></span><input type="range" min="${k==='zoom'?20:0}" max="${k==='zoom'?400:100}" step="1" data-franklin-range="${i}-${k}"></label>`).join('')}</div>`).join('');
+    editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><h1>Franklin D. Bloodworth</h1><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage">${frameMarkup('editor')}</div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><div class="dds-franklin-actions"><button type="button" data-franklin-copy>COPY CODE ↗</button><button type="button" data-franklin-reset>RESET</button><button type="button" data-franklin-back>BACK</button></div></div></div>`;
+    document.querySelector('.dds-main').append(editor);
+    editor.querySelector('[data-franklin-back]').onclick=returnToOwn;
+    editor.querySelector('[data-franklin-copy]').onclick=async e=>{const ok=await copyText(exportCode(state));e.target.textContent=ok?'COPIED ✓':'COPY CODE ↗';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='COPY CODE ↗';},1400);};
+    editor.querySelector('[data-franklin-reset]').onclick=()=>{if(!confirm('รีเซ็ตโคด Franklin กลับเป็นค่าเริ่มต้น?'))return;state=clone(defaults);save();populate();update();};
+    editor.addEventListener('input',event=>{
+      const el=event.target;if(el.hasAttribute('data-franklin-field'))state[el.dataset.franklinField]=el.value;
+      else if(el.hasAttribute('data-franklin-image'))state.images[+el.dataset.franklinImage].url=el.value;
+      else if(el.hasAttribute('data-franklin-range')){const [i,k]=el.dataset.franklinRange.split('-');state.images[+i][k]=Number(el.value);}
+      else if(el.hasAttribute('data-franklin-filter'))state.filter=el.value;
+      else return;
+      update();save();
+    });
+    editor.addEventListener('change',e=>{if(e.target.hasAttribute('data-franklin-filter')){update();save();}});
+  }
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{}const status=editor?.querySelector('[data-franklin-status]');if(status)status.textContent='บันทึกแบบร่างแล้ว';}
+  function populate(){if(!editor)return;for(const [key] of textFields){const input=editor.querySelector(`[data-franklin-field="${key}"]`);if(input)input.value=state[key];}
+    editor.querySelector('[data-franklin-filter]').value=state.filter;
+    for(let i=0;i<3;i++){editor.querySelector(`[data-franklin-image="${i}"]`).value=state.images[i].url;for(const k of ['x','y','zoom'])editor.querySelector(`[data-franklin-range="${i}-${k}"]`).value=state.images[i][k];}
+    updateOutputs();
+  }
+  function updateOutputs(){if(!editor)return;for(let i=0;i<3;i++)for(const k of ['x','y','zoom']){const out=editor.querySelector(`[data-franklin-output="${i}-${k}"]`);if(out)out.textContent=state.images[i][k]+(k==='zoom'?'%':'%');}}
+  function update(){if(editor){patch(editor.querySelector('iframe'),state);requestFit(editor.querySelector('iframe'));updateOutputs();}}
+  function install(){if(card?.isConnected)return true;const grid=document.querySelector('.dds-my-own-code-grid');if(!grid)return false;
+    card=document.createElement('article');card.className='dds-roleplay-card dds-commission-card dds-franklin-card';
+    card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-franklin-card-stage">${frameMarkup('card')}<span class="dds-roleplay-preview-badge">ARCHIVE</span></div><div class="dds-roleplay-card-body dds-commission-card-body"><h2 class="dds-commission-card-title">MY OWN CODE</h2><p class="dds-commission-card-type">โคดประเภทโรลเพลย์</p><div class="dds-commission-card-actions"><button type="button" class="dds-roleplay-edit" data-franklin-view>VIEW WORK <span>↗</span></button><button type="button" class="dds-roleplay-edit dds-commission-protected-edit" data-franklin-edit>EDIT CODE <span>↗</span></button></div></div>`;
+    grid.append(card);card.querySelector('[data-franklin-view]').onclick=openView;card.querySelector('[data-franklin-edit]').onclick=modalOpen;
+    initialize(card.querySelector('iframe'),defaults);
+    return true;
+  }
+  function init(){if(!install()){let attempts=0;const timer=setInterval(()=>{if(install()||++attempts>=100)clearInterval(timer);},100);}
+    window.addEventListener('resize',()=>document.querySelectorAll('[data-franklin-mode]').forEach(requestFit));
+    window.addEventListener('hashchange',()=>{if(location.hash==='#commission'&&(view?.classList.contains('is-active')||editor?.classList.contains('is-active')))returnToOwn();});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
