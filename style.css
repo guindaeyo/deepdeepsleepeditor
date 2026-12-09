@@ -17355,3 +17355,9 @@ html body .dds-my-own-code-grid .dds-franklin-card .dds-franklin-card-stage > .d
   transform:translateX(-50%)!important;
   margin:0!important;
 }
+
+/* v483: Franklin editor preview only, permanent artboard without an iframe. */
+html body .dds-franklin-editor .dds-franklin-editor-stage{overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important;overscroll-behavior:contain!important;}
+html body .dds-franklin-editor .dds-franklin-editor-stage::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important;}
+html body .dds-franklin-editor .dds-franklin-static-holder{position:relative!important;display:block!important;margin:0 auto!important;flex:none!important;transform:none!important;overflow:visible!important;}
+html body .dds-franklin-editor .dds-franklin-static-host{display:block!important;position:relative!important;width:850px!important;min-width:850px!important;transform-origin:top left!important;will-change:auto!important;overflow:visible!important;}

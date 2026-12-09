@@ -59687,10 +59687,73 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     frame.srcdoc=previewDoc(s);
   }
   function frameMarkup(mode){return `<div class="dds-franklin-frame-holder"><iframe data-franklin-mode="${mode}" title="Franklin D. Bloodworth — ${mode}" scrolling="no" tabindex="${mode==='card'?-1:0}"></iframe></div>`;}
+  // Franklin editor only: one permanent Shadow DOM preview, no iframe, no srcdoc.
+  let franklinEditorArt=null, franklinEditorShadow=null, franklinEditorHost=null;
+  let franklinEditorHolder=null, franklinEditorStage=null, franklinEditorWidth=0;
+  function editorPreviewRoot(){return franklinEditorArt;}
+  function fitFranklinEditor(){
+    if(!franklinEditorHost?.isConnected || !franklinEditorStage?.isConnected || !franklinEditorArt)return;
+    const available=franklinEditorStage.clientWidth;
+    if(available<30)return;
+    const scale=Math.min(1,Math.max(.08,(available-20)/850));
+    const height=Math.max(250,franklinEditorArt.scrollHeight+24);
+    franklinEditorHost.style.transform=`scale(${scale})`;
+    franklinEditorHolder.style.width=(850*scale)+'px';
+    franklinEditorHolder.style.height=(height*scale)+'px';
+  }
+  function createFranklinEditorPreview(){
+    if(franklinEditorHost?.isConnected)return;
+    franklinEditorStage=editor?.querySelector('.dds-franklin-editor-stage');
+    if(!franklinEditorStage)return;
+    franklinEditorStage.replaceChildren();
+    franklinEditorHolder=document.createElement('div');
+    franklinEditorHolder.className='dds-franklin-static-holder';
+    franklinEditorHost=document.createElement('div');
+    franklinEditorHost.className='dds-franklin-static-host';
+    franklinEditorHolder.appendChild(franklinEditorHost);
+    franklinEditorStage.appendChild(franklinEditorHolder);
+    franklinEditorShadow=franklinEditorHost.attachShadow({mode:'open'});
+    const stylesheet=document.createElement('link');
+    stylesheet.rel='stylesheet';stylesheet.href=CSS_URL;
+    const localStyle=document.createElement('style');
+    localStyle.textContent=':host{display:block;width:850px;min-width:850px;box-sizing:border-box;transform-origin:top left;overflow:visible;background:transparent}.frnkzreblog-wrap{margin-left:auto!important;margin-right:auto!important}.frnkzreblog-image img{display:block;max-width:none}';
+    const artworkContainer=document.createElement('div');
+    artworkContainer.innerHTML=artwork(state);
+    franklinEditorArt=artworkContainer.firstElementChild;
+    franklinEditorShadow.append(stylesheet,localStyle,franklinEditorArt);
+    stylesheet.addEventListener('load',fitFranklinEditor,{once:true});
+    if(document.fonts?.ready)document.fonts.ready.then(fitFranklinEditor);
+    for(const img of franklinEditorArt.querySelectorAll('img'))img.addEventListener('load',fitFranklinEditor);
+    if(typeof ResizeObserver!=='undefined'){
+      const stageObserver=new ResizeObserver(fitFranklinEditor);
+      stageObserver.observe(franklinEditorStage);
+      const artObserver=new ResizeObserver(fitFranklinEditor);
+      artObserver.observe(franklinEditorArt);
+    }
+    fitFranklinEditor();
+  }
+  function syncFranklinEditor(){
+    const root=editorPreviewRoot();if(!root)return;
+    for(const [key] of textFields){
+      const el=root.querySelector(`[data-franklin-text="${key}"]`);
+      if(el&&el.textContent!==state[key])el.textContent=state[key];
+    }
+    const images=root.querySelectorAll('.frnkzreblog-image img');
+    images.forEach((image,i)=>{
+      const im=state.images[i];if(!im)return;
+      if(image.getAttribute('src')!==im.url)image.setAttribute('src',im.url);
+      const position=`${im.x}% ${im.y}%`;
+      image.style.objectPosition=position;
+      image.style.transform=`scale(${im.zoom/100})`;
+      image.style.transformOrigin=position;
+      image.style.filter=state.filter==='grayscale'?'grayscale(1)':'none';
+    });
+    fitFranklinEditor();
+  }
   function show(panel){document.body.classList.toggle('dds-editor-mode',panel===EDIT);document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===panel));window.scrollTo(0,0);}
   function returnToOwn(){show('commission');document.querySelector('[data-work-tab="my-own-code"]')?.click();history.pushState({},'','#commission');}
   function openView(){ensureView();show(VIEW);history.pushState({},'','#'+VIEW);initialize(view.querySelector('iframe'),defaults);requestFit(view.querySelector('iframe'));}
-  function openEditor(){ensureEditor();state=load();populate();show(EDIT);history.pushState({},'','#'+EDIT);initialize(editor.querySelector('iframe'),state);requestFit(editor.querySelector('iframe'));}
+  function openEditor(){ensureEditor();state=load();populate();show(EDIT);history.pushState({},'','#'+EDIT);createFranklinEditorPreview();syncFranklinEditor();requestAnimationFrame(fitFranklinEditor);}
   async function copyText(value){try {await navigator.clipboard.writeText(value);return true;}catch{}const ta=document.createElement('textarea');ta.value=value;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}
   function modalOpen(){
     if(sessionStorage.getItem('dds:franklin-reblog:unlocked')==='1'){openEditor();return;}
@@ -59729,7 +59792,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function control(label,field){const multiline=['body','note','tags'].includes(field);return `<label class="dds-franklin-control"><span>${htmlEscape(label)}</span>${multiline?`<textarea data-franklin-field="${field}" rows="${field==='body'?8:3}"></textarea>`:`<input type="text" data-franklin-field="${field}" data-dds-no-bbcode>`}</label>`;}
   function ensureEditor(){if(editor?.isConnected)return;editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-franklin-editor';editor.dataset.panel=EDIT;
     const imgControls=defaults.images.map((_,i)=>`<div class="dds-franklin-image-set"><strong>รูปภาพ ${String(i+1).padStart(2,'0')}</strong><label class="dds-franklin-control"><span>ลิงก์รูปภาพ</span><input type="url" data-franklin-image="${i}" data-dds-no-bbcode></label>${[['x','ซ้าย–ขวา'],['y','ขึ้น–ลง'],['zoom','ซูม']].map(([k,n])=>`<label class="dds-franklin-control"><span>${n} <output data-franklin-output="${i}-${k}"></output></span><input type="range" min="${k==='zoom'?20:0}" max="${k==='zoom'?400:100}" step="1" data-franklin-range="${i}-${k}"></label>`).join('')}</div>`).join('');
-    editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage">${frameMarkup('editor')}</div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><div class="dds-franklin-actions"><button type="button" data-franklin-copy>COPY CODE ↗</button><button type="button" data-franklin-reset>RESET</button><button type="button" data-franklin-back>BACK</button></div></div></div>`;
+    editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage"></div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><div class="dds-franklin-actions"><button type="button" data-franklin-copy>COPY CODE ↗</button><button type="button" data-franklin-reset>RESET</button><button type="button" data-franklin-back>BACK</button></div></div></div>`;
     document.querySelector('.dds-main').append(editor);
     editor.querySelector('[data-franklin-back]').onclick=returnToOwn;
     editor.querySelector('[data-franklin-copy]').onclick=async e=>{const ok=await copyText(exportCode(state));e.target.textContent=ok?'COPIED ✓':'COPY CODE ↗';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='COPY CODE ↗';},1400);};
@@ -59751,57 +59814,30 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     updateOutputs();
   }
   function updateOutputs(){if(!editor)return;for(let i=0;i<3;i++)for(const k of ['x','y','zoom']){const out=editor.querySelector(`[data-franklin-output="${i}-${k}"]`);if(out)out.textContent=state.images[i][k]+(k==='zoom'?'%':'%');}}
-  // V482: Franklin editor preview is persistent. Editing text never reloads or refits the iframe.
-  // Only the changed text/image is touched. Preserve the current scale and scroll position.
-  let heightTimer=0;
-  function syncEditorHeight(){
-    const frame=editor?.querySelector('iframe[data-franklin-mode="editor"]');
-    const root=frame?.contentDocument?.querySelector('.frnkzreblog-wrap');
-    if(!frame || !root || !frame.isConnected)return;
-    const doc=frame.contentDocument;
-    const nextHeight=Math.max(250,doc.body.scrollHeight,root.scrollHeight+30);
-    const currentHeight=parseFloat(frame.style.height)||0;
-    if(Math.abs(currentHeight-nextHeight)<2)return;
-    frame.style.height=nextHeight+'px';
-    const holder=frame.closest('.dds-franklin-frame-holder');
-    if(holder){
-      const scale=Number((frame.style.transform.match(/scale\(([^)]+)\)/)||[])[1])||1;
-      holder.style.height=(nextHeight*scale)+'px';
-    }
-  }
+  // V483: Update only live nodes in the permanent Franklin editor artboard.
   function update(changed){
     if(!editor)return;
-    const frame=editor.querySelector('iframe[data-franklin-mode="editor"]');
-    const root=frame?.contentDocument?.querySelector('.frnkzreblog-wrap');
+    const root=editorPreviewRoot();
     if(!root){updateOutputs();return;}
     if(changed?.hasAttribute('data-franklin-field')){
       const key=changed.dataset.franklinField;
       const node=root.querySelector(`[data-franklin-text="${key}"]`);
-      if(node && node.textContent!==state[key])node.textContent=state[key];
-      if(['body','note','tags'].includes(key)){
-        clearTimeout(heightTimer);
-        heightTimer=setTimeout(syncEditorHeight,160);
-      }
-    }else if(changed?.hasAttribute('data-franklin-image') || changed?.hasAttribute('data-franklin-range') || changed?.hasAttribute('data-franklin-filter')){
+      if(node&&node.textContent!==state[key])node.textContent=state[key];
+    }else if(changed?.hasAttribute('data-franklin-image')||changed?.hasAttribute('data-franklin-range')||changed?.hasAttribute('data-franklin-filter')){
       const indices=changed.hasAttribute('data-franklin-image')?[+changed.dataset.franklinImage]
-        :changed.hasAttribute('data-franklin-range')?[+changed.dataset.franklinRange.split('-')[0]]
-        :[0,1,2];
+        :changed.hasAttribute('data-franklin-range')?[+changed.dataset.franklinRange.split('-')[0]]:[0,1,2];
       const images=root.querySelectorAll('.frnkzreblog-image img');
       for(const i of indices){
-        const image=images[i], im=state.images[i];
-        if(!image || !im)continue;
+        const image=images[i],im=state.images[i];if(!image||!im)continue;
         if(image.getAttribute('src')!==im.url)image.setAttribute('src',im.url);
-        const pos=`${im.x}% ${im.y}%`, transform=`scale(${im.zoom/100})`;
-        if(image.style.objectPosition!==pos)image.style.objectPosition=pos;
-        if(image.style.transform!==transform)image.style.transform=transform;
-        if(image.style.transformOrigin!==pos)image.style.transformOrigin=pos;
-        const filter=state.filter==='grayscale'?'grayscale(1)':'none';
-        if(image.style.filter!==filter)image.style.filter=filter;
+        const pos=`${im.x}% ${im.y}%`;
+        image.style.objectPosition=pos;
+        image.style.transform=`scale(${im.zoom/100})`;
+        image.style.transformOrigin=pos;
+        image.style.filter=state.filter==='grayscale'?'grayscale(1)':'none';
       }
     }else{
-      patch(frame,state);
-      clearTimeout(heightTimer);
-      heightTimer=setTimeout(syncEditorHeight,160);
+      syncFranklinEditor();
     }
     updateOutputs();
   }
