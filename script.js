@@ -59688,17 +59688,32 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   async function copyText(value){try {await navigator.clipboard.writeText(value);return true;}catch{}const ta=document.createElement('textarea');ta.value=value;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}
   function modalOpen(){
     if(sessionStorage.getItem('dds:franklin-reblog:unlocked')==='1'){openEditor();return;}
-    if(!lock){lock=document.createElement('div');lock.className='dds-commission-lock-modal';lock.innerHTML='<form><h3>FRANKLIN D. BLOODWORTH</h3><p>กรอกรหัสเข้าแก้ไขโคด</p><input type="password" autocomplete="off" placeholder="ACCESS CODE" required><small data-franklin-error></small><div class="dds-franklin-lock-actions"><button type="button" data-franklin-cancel>CANCEL</button><button type="submit">UNLOCK</button></div></form>';document.body.append(lock);
-      lock.querySelector('[data-franklin-cancel]').onclick=()=>lock.remove();
-      lock.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const value=lock.querySelector('input').value;
-        const data=new TextEncoder().encode(value);
-        const digest=await crypto.subtle.digest('SHA-256',data);
-        const hex=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
-        if(hex===PASSWORD_HASH){sessionStorage.setItem('dds:franklin-reblog:unlocked','1');lock.remove();openEditor();}
-        else lock.querySelector('[data-franklin-error]').textContent='รหัสไม่ถูกต้อง';
+    if(!lock){
+      lock=document.createElement('div');
+      lock.className='dds-commission-lock-modal';
+      lock.hidden=true;
+      lock.innerHTML=`<form class="dds-commission-lock-dialog" data-franklin-lock-form><small>PERSONAL ARCHIVE / FRANKLIN D. BLOODWORTH</small><h2>Protected editor</h2><p>กรอกรหัสเพื่อแก้ไขโคดโรลเพลย์</p><label class="dds-commission-lock-field"><span>รหัสผ่าน</span><input type="password" autocomplete="off" placeholder="กรอกรหัสผ่าน" required></label><p class="dds-commission-lock-error" aria-live="polite"></p><div class="dds-commission-lock-actions"><button type="submit">UNLOCK EDITOR</button><button type="button" data-franklin-cancel>CANCEL</button></div></form>`;
+      document.body.append(lock);
+      lock.querySelector('[data-franklin-cancel]').addEventListener('click',()=>{lock.hidden=true;});
+      lock.addEventListener('click',event=>{if(event.target===lock)lock.hidden=true;});
+      lock.querySelector('form').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const input=lock.querySelector('input');
+        const error=lock.querySelector('.dds-commission-lock-error');
+        try{
+          const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input.value));
+          const hex=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+          if(hex!==PASSWORD_HASH){error.textContent='รหัสไม่ถูกต้อง';input.select();return;}
+          sessionStorage.setItem('dds:franklin-reblog:unlocked','1');
+          lock.hidden=true;
+          openEditor();
+        }catch{error.textContent='ไม่สามารถตรวจสอบรหัสได้ กรุณาลองใหม่';}
       });
     }
-    document.body.append(lock);lock.querySelector('input').value='';lock.querySelector('[data-franklin-error]').textContent='';lock.querySelector('input').focus();
+    lock.hidden=false;
+    lock.querySelector('input').value='';
+    lock.querySelector('.dds-commission-lock-error').textContent='';
+    lock.querySelector('input').focus();
   }
   const PASSWORD_HASH='e90a08b006d261e2c471848503cc66a0c6410c94ed3b280888aeb80e86d847b2';
   function ensureView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-franklin-view';view.dataset.panel=VIEW;
@@ -59731,10 +59746,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function updateOutputs(){if(!editor)return;for(let i=0;i<3;i++)for(const k of ['x','y','zoom']){const out=editor.querySelector(`[data-franklin-output="${i}-${k}"]`);if(out)out.textContent=state.images[i][k]+(k==='zoom'?'%':'%');}}
   function update(){if(editor){patch(editor.querySelector('iframe'),state);requestFit(editor.querySelector('iframe'));updateOutputs();}}
-  function install(){if(card?.isConnected)return true;const grid=document.querySelector('.dds-my-own-code-grid');if(!grid)return false;
+  function install(){if(card?.isConnected)return true;const grid=document.querySelector('.dds-my-own-code-grid');if(!grid||!grid.querySelector('.dds-basil-card'))return false;
     card=document.createElement('article');card.className='dds-roleplay-card dds-commission-card dds-franklin-card';
     card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-franklin-card-stage">${frameMarkup('card')}<span class="dds-roleplay-preview-badge">ARCHIVE</span></div><div class="dds-roleplay-card-body dds-commission-card-body"><h2 class="dds-commission-card-title">MY OWN CODE</h2><p class="dds-commission-card-type">โคดประเภทโรลเพลย์</p><div class="dds-commission-card-actions"><button type="button" class="dds-roleplay-edit" data-franklin-view>VIEW WORK <span>↗</span></button><button type="button" class="dds-roleplay-edit dds-commission-protected-edit" data-franklin-edit>EDIT CODE <span>↗</span></button></div></div>`;
-    grid.append(card);card.querySelector('[data-franklin-view]').onclick=openView;card.querySelector('[data-franklin-edit]').onclick=modalOpen;
+    const basilHistory=grid.querySelector('.dds-basil-card');
+    if(!basilHistory)return false;
+    basilHistory.insertAdjacentElement('afterend',card);card.querySelector('[data-franklin-view]').onclick=openView;card.querySelector('[data-franklin-edit]').onclick=modalOpen;
     initialize(card.querySelector('iframe'),defaults);
     return true;
   }

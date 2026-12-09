@@ -1,4 +1,1 @@
-v478 — Franklin D. Bloodworth integrated into central code editor.
-Franklin functionality is now embedded in script.js; no franklin-reblog.js file or extra script reference.
-MY OWN CODE > Roleplay > Franklin: VIEW WORK / EDIT CODE, password, image fields, sliders, filter, autosave, COPY CODE remain.
-Other website modules unchanged. Replace the five site files as a set.
+v479 — Franklin D. Bloodworth uses the existing central MY OWN CODE editor. The Franklin roleplay card is placed immediately after Basil Bonnie Bloom history card. The password dialog reuses the central Protected editor markup and CSS, with the existing password and drafts preserved. All other modules unchanged.

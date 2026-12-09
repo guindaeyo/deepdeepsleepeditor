@@ -17308,7 +17308,7 @@ html body.dds-y2k-vampire .dds-panel.dds-basil-editor.is-active .dds-basil-edito
 .dds-franklin-image-set{padding:15px 13px 4px;margin:12px 0 20px;border:1px solid #4a292d;background:rgba(90,13,23,.08)}
 .dds-franklin-image-set>strong{display:block;color:#fff;font-size:14px;margin-bottom:16px}
 .dds-franklin-actions{display:flex;gap:8px;padding:14px;flex-wrap:wrap;border-top:1px solid #4a252a;background:#10090b}
-.dds-franklin-actions button,.dds-franklin-lock-actions button{cursor:pointer;border:1px solid #84333f;background:#5c1720;color:#fff;padding:11px 15px;font:600 13px 'Bai Jamjuree',sans-serif}
+.dds-franklin-actions button{cursor:pointer;border:1px solid #84333f;background:#5c1720;color:#fff;padding:11px 15px;font:600 13px 'Bai Jamjuree',sans-serif}
 .dds-franklin-actions [data-franklin-copy]{flex:1;min-width:125px;background:#9e1e2a}
 .dds-franklin-card .dds-commission-card-actions{display:flex;gap:7px;flex-wrap:wrap}
 .dds-franklin-card .dds-commission-card-actions>button{flex:1;min-width:105px;font-size:11px}
@@ -17318,5 +17318,4 @@ html body.dds-y2k-vampire .dds-panel.dds-basil-editor.is-active .dds-basil-edito
 .dds-franklin-view .dds-commission-view-toolbar{display:flex;align-items:center;gap:20px;padding:18px 25px;position:sticky;top:0;background:#100a0d;z-index:10;border-bottom:1px solid #42232b;font-size:12px}
 .dds-franklin-view .dds-commission-view-toolbar button{background:none;border:1px solid #69323b;color:white;padding:10px 18px;cursor:pointer}
 .dds-franklin-view-stage{height:calc(100dvh - 72px);min-height:300px;overflow:auto;scrollbar-width:none!important;padding:25px 8px}
-.dds-franklin-lock-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 @media(max-width:900px){.dds-franklin-editor>.dds-protected-commission-layout{grid-template-columns:1fr!important;height:auto!important;min-height:0!important}.dds-franklin-editor .dds-protected-commission-preview-column{height:57dvh!important;min-height:300px!important}.dds-franklin-editor .dds-protected-commission-controls-column{height:70dvh!important;min-height:430px!important}.dds-franklin-card .dds-commission-card-actions{flex-wrap:wrap}}
