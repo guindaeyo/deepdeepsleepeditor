@@ -28375,7 +28375,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 if(window.__ddsFloydRoleplayReady)return;window.__ddsFloydRoleplayReady=true;
 const E='editor-commission-floyd-roleplay',V='view-commission-floyd-roleplay';
 const URL='https://guindaeyo.github.io/commisdeepdcsh/comm-flozrloz.css';
-const PASS='c6fc81a6116bb70eae40389743571260487695321f09a414d77c8d6b4c1e889d';
+const PASS='9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0';
 const STORE='dds:commission:floyd-roleplay:draft:v1';
 const defaults={bg:'#f5f4f0',script:'#ba151a',nameColor:'#ba151a',textColor:'#262522',noteColor:'#77716b',metaColor:'#8a8580',frame:'#fdfcf7',frameLine:'#c5c4be',tape:'#e4e1d6',
 img1:'https://i.pinimg.com/736x/1b/ff/ac/1bffac0d00d61eafdda22602e79261aa.jpg',img2:'https://i.pinimg.com/1200x/ec/23/33/ec23332ed3ee99fd0f0ce8ae7c220948.jpg',img3:'https://i.pinimg.com/736x/29/c2/98/29c29873bc14768d06f8e16b56ec9c8d.jpg',filter1:'1',filter2:'1',filter3:'1',
@@ -57720,7 +57720,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 if(window.__ddsFloydRoleplayReady)return;window.__ddsFloydRoleplayReady=true;
 const E='editor-commission-floyd-roleplay',V='view-commission-floyd-roleplay';
 const URL='https://guindaeyo.github.io/commisdeepdcsh/comm-flozrloz.css';
-const PASS='c6fc81a6116bb70eae40389743571260487695321f09a414d77c8d6b4c1e889d';
+const PASS='9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0';
 const STORE='dds:commission:floyd-roleplay:draft:v1';
 const defaults={bg:'#f5f4f0',script:'#ba151a',nameColor:'#ba151a',textColor:'#262522',noteColor:'#77716b',metaColor:'#8a8580',frame:'#fdfcf7',frameLine:'#c5c4be',tape:'#e4e1d6',
 img1:'https://i.pinimg.com/736x/1b/ff/ac/1bffac0d00d61eafdda22602e79261aa.jpg',img2:'https://i.pinimg.com/1200x/ec/23/33/ec23332ed3ee99fd0f0ce8ae7c220948.jpg',img3:'https://i.pinimg.com/736x/29/c2/98/29c29873bc14768d06f8e16b56ec9c8d.jpg',filter1:'1',filter2:'1',filter3:'1',
