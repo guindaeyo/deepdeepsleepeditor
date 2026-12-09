@@ -59740,9 +59740,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       else if(el.hasAttribute('data-franklin-range')){const [i,k]=el.dataset.franklinRange.split('-');state.images[+i][k]=Number(el.value);}
       else if(el.hasAttribute('data-franklin-filter'))state.filter=el.value;
       else return;
-      update();save();
+      update(el);save();
     });
-    editor.addEventListener('change',e=>{if(e.target.hasAttribute('data-franklin-filter')){update();save();}});
+    editor.addEventListener('change',e=>{if(e.target.hasAttribute('data-franklin-filter')){update(e.target);save();}});
   }
   function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{}const status=editor?.querySelector('[data-franklin-status]');if(status)status.textContent='บันทึกแบบร่างแล้ว';}
   function populate(){if(!editor)return;for(const [key] of textFields){const input=editor.querySelector(`[data-franklin-field="${key}"]`);if(input)input.value=state[key];}
@@ -59751,7 +59751,60 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     updateOutputs();
   }
   function updateOutputs(){if(!editor)return;for(let i=0;i<3;i++)for(const k of ['x','y','zoom']){const out=editor.querySelector(`[data-franklin-output="${i}-${k}"]`);if(out)out.textContent=state.images[i][k]+(k==='zoom'?'%':'%');}}
-  function update(){if(editor){patch(editor.querySelector('iframe'),state);requestFit(editor.querySelector('iframe'));updateOutputs();}}
+  // V482: Franklin editor preview is persistent. Editing text never reloads or refits the iframe.
+  // Only the changed text/image is touched. Preserve the current scale and scroll position.
+  let heightTimer=0;
+  function syncEditorHeight(){
+    const frame=editor?.querySelector('iframe[data-franklin-mode="editor"]');
+    const root=frame?.contentDocument?.querySelector('.frnkzreblog-wrap');
+    if(!frame || !root || !frame.isConnected)return;
+    const doc=frame.contentDocument;
+    const nextHeight=Math.max(250,doc.body.scrollHeight,root.scrollHeight+30);
+    const currentHeight=parseFloat(frame.style.height)||0;
+    if(Math.abs(currentHeight-nextHeight)<2)return;
+    frame.style.height=nextHeight+'px';
+    const holder=frame.closest('.dds-franklin-frame-holder');
+    if(holder){
+      const scale=Number((frame.style.transform.match(/scale\(([^)]+)\)/)||[])[1])||1;
+      holder.style.height=(nextHeight*scale)+'px';
+    }
+  }
+  function update(changed){
+    if(!editor)return;
+    const frame=editor.querySelector('iframe[data-franklin-mode="editor"]');
+    const root=frame?.contentDocument?.querySelector('.frnkzreblog-wrap');
+    if(!root){updateOutputs();return;}
+    if(changed?.hasAttribute('data-franklin-field')){
+      const key=changed.dataset.franklinField;
+      const node=root.querySelector(`[data-franklin-text="${key}"]`);
+      if(node && node.textContent!==state[key])node.textContent=state[key];
+      if(['body','note','tags'].includes(key)){
+        clearTimeout(heightTimer);
+        heightTimer=setTimeout(syncEditorHeight,160);
+      }
+    }else if(changed?.hasAttribute('data-franklin-image') || changed?.hasAttribute('data-franklin-range') || changed?.hasAttribute('data-franklin-filter')){
+      const indices=changed.hasAttribute('data-franklin-image')?[+changed.dataset.franklinImage]
+        :changed.hasAttribute('data-franklin-range')?[+changed.dataset.franklinRange.split('-')[0]]
+        :[0,1,2];
+      const images=root.querySelectorAll('.frnkzreblog-image img');
+      for(const i of indices){
+        const image=images[i], im=state.images[i];
+        if(!image || !im)continue;
+        if(image.getAttribute('src')!==im.url)image.setAttribute('src',im.url);
+        const pos=`${im.x}% ${im.y}%`, transform=`scale(${im.zoom/100})`;
+        if(image.style.objectPosition!==pos)image.style.objectPosition=pos;
+        if(image.style.transform!==transform)image.style.transform=transform;
+        if(image.style.transformOrigin!==pos)image.style.transformOrigin=pos;
+        const filter=state.filter==='grayscale'?'grayscale(1)':'none';
+        if(image.style.filter!==filter)image.style.filter=filter;
+      }
+    }else{
+      patch(frame,state);
+      clearTimeout(heightTimer);
+      heightTimer=setTimeout(syncEditorHeight,160);
+    }
+    updateOutputs();
+  }
   function install(){if(card?.isConnected)return true;const grid=document.querySelector('.dds-my-own-code-grid');if(!grid||!grid.querySelector('.dds-basil-card'))return false;
     card=document.createElement('article');card.className='dds-roleplay-card dds-commission-card dds-franklin-card';
     card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-franklin-card-stage">${frameMarkup('card')}<span class="dds-roleplay-preview-badge">ARCHIVE</span></div><div class="dds-roleplay-card-body dds-commission-card-body"><h2 class="dds-commission-card-title">MY OWN CODE</h2><p class="dds-commission-card-type">โคดประเภทโรลเพลย์</p><div class="dds-commission-card-actions"><button type="button" class="dds-roleplay-edit" data-franklin-view>VIEW WORK <span>↗</span></button><button type="button" class="dds-roleplay-edit dds-commission-protected-edit" data-franklin-edit>EDIT CODE <span>↗</span></button></div></div>`;
