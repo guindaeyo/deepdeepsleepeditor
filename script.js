@@ -59653,18 +59653,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   const pending=new WeakMap();
   function fit(frame) {
-    if(!frame?.isConnected)return;
-    const {doc,root}=getParts(frame),stage=frame.parentElement;
-    if(!doc||!root||!stage)return;
+    if (!frame?.isConnected) return;
+    const {doc,root}=getParts(frame);
+    const holder=frame.closest('.dds-franklin-frame-holder');
+    const stage=holder?.parentElement;
+    if (!doc || !root || !holder || !stage) return;
+    // Measure the fixed preview container, never the already-scaled holder.
+    // The MY OWN CODE tab starts hidden, when clientWidth is 0: wait until visible.
+    const availableWidth=stage.clientWidth;
+    if (availableWidth < 20 || stage.getClientRects().length === 0) return;
     const nativeWidth=850;
-    const w=Math.max(1,stage.clientWidth-20);
-    const scale=Math.min(1,w/nativeWidth);
-    const h=Math.max(250,doc.body.scrollHeight,root.scrollHeight+30);
-    frame.style.width=nativeWidth+'px';frame.style.height=h+'px';
+    const nativeHeight=Math.max(250,doc.body.scrollHeight,root.scrollHeight+30);
+    const scale=Math.min(1,Math.max(0.08,(availableWidth-(frame.dataset.franklinMode==='card'?12:20))/nativeWidth));
+    frame.style.width=nativeWidth+'px';
+    frame.style.height=nativeHeight+'px';
     frame.style.transform=`scale(${scale})`;
     frame.style.transformOrigin='top left';
-    const holder=frame.closest('.dds-franklin-frame-holder');
-    if(holder){holder.style.width=(nativeWidth*scale)+'px';holder.style.height=(h*scale)+'px';}
+    holder.style.width=(nativeWidth*scale)+'px';
+    holder.style.height=(nativeHeight*scale)+'px';
   }
   function requestFit(frame){if(!frame||pending.get(frame))return;pending.set(frame,true);requestAnimationFrame(()=>{pending.delete(frame);fit(frame);});}
   function initialize(frame,s){
@@ -59723,7 +59729,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function control(label,field){const multiline=['body','note','tags'].includes(field);return `<label class="dds-franklin-control"><span>${htmlEscape(label)}</span>${multiline?`<textarea data-franklin-field="${field}" rows="${field==='body'?8:3}"></textarea>`:`<input type="text" data-franklin-field="${field}" data-dds-no-bbcode>`}</label>`;}
   function ensureEditor(){if(editor?.isConnected)return;editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-franklin-editor';editor.dataset.panel=EDIT;
     const imgControls=defaults.images.map((_,i)=>`<div class="dds-franklin-image-set"><strong>รูปภาพ ${String(i+1).padStart(2,'0')}</strong><label class="dds-franklin-control"><span>ลิงก์รูปภาพ</span><input type="url" data-franklin-image="${i}" data-dds-no-bbcode></label>${[['x','ซ้าย–ขวา'],['y','ขึ้น–ลง'],['zoom','ซูม']].map(([k,n])=>`<label class="dds-franklin-control"><span>${n} <output data-franklin-output="${i}-${k}"></output></span><input type="range" min="${k==='zoom'?20:0}" max="${k==='zoom'?400:100}" step="1" data-franklin-range="${i}-${k}"></label>`).join('')}</div>`).join('');
-    editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><h1>Franklin D. Bloodworth</h1><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage">${frameMarkup('editor')}</div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><div class="dds-franklin-actions"><button type="button" data-franklin-copy>COPY CODE ↗</button><button type="button" data-franklin-reset>RESET</button><button type="button" data-franklin-back>BACK</button></div></div></div>`;
+    editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage">${frameMarkup('editor')}</div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><div class="dds-franklin-actions"><button type="button" data-franklin-copy>COPY CODE ↗</button><button type="button" data-franklin-reset>RESET</button><button type="button" data-franklin-back>BACK</button></div></div></div>`;
     document.querySelector('.dds-main').append(editor);
     editor.querySelector('[data-franklin-back]').onclick=returnToOwn;
     editor.querySelector('[data-franklin-copy]').onclick=async e=>{const ok=await copyText(exportCode(state));e.target.textContent=ok?'COPIED ✓':'COPY CODE ↗';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='COPY CODE ↗';},1400);};
@@ -59752,7 +59758,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const basilHistory=grid.querySelector('.dds-basil-card');
     if(!basilHistory)return false;
     basilHistory.insertAdjacentElement('afterend',card);card.querySelector('[data-franklin-view]').onclick=openView;card.querySelector('[data-franklin-edit]').onclick=modalOpen;
-    initialize(card.querySelector('iframe'),defaults);
+    const cardFrame=card.querySelector('iframe');
+    initialize(cardFrame,defaults);
+    // Observe the actual card stage: when MY OWN CODE becomes visible,
+    // its width changes from 0 to the real size and the preview is fitted.
+    const previewStage=card.querySelector('.dds-franklin-card-stage');
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer=new ResizeObserver(()=>requestFit(cardFrame));
+      observer.observe(previewStage);
+    }
+    const ownTab=document.querySelector('[data-work-tab="my-own-code"]');
+    ownTab?.addEventListener('click',()=>requestAnimationFrame(()=>requestFit(cardFrame)));
+    requestAnimationFrame(()=>requestFit(cardFrame));
     return true;
   }
   function init(){if(!install()){let attempts=0;const timer=setInterval(()=>{if(install()||++attempts>=100)clearInterval(timer);},100);}

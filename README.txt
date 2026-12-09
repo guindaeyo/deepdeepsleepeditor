@@ -1,1 +1,1 @@
-v479 — Franklin D. Bloodworth uses the existing central MY OWN CODE editor. The Franklin roleplay card is placed immediately after Basil Bonnie Bloom history card. The password dialog reuses the central Protected editor markup and CSS, with the existing password and drafts preserved. All other modules unchanged.
+v480: Franklin MY OWN CODE roleplay card only. Align two action buttons with Basil and restore actual code thumbnail when MY OWN CODE tab becomes visible. No changes to other cards or editors.
