@@ -14055,7 +14055,7 @@ ${stylesheetLinks}
       editor: editorKey(panel),
       savedAt: Date.now(),
       fields,
-      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}) }
+      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves ? { franklinState: window.DDSFranklinNamedSaves.capture() } : {}) }
     };
   }
 
@@ -14183,6 +14183,9 @@ ${stylesheetLinks}
     if (!snapshot || !Array.isArray(snapshot.fields)) return false;
     if (panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves) {
       return window.DDSJasperNamedSaves.restore(snapshot, panel);
+    }
+    if (panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves) {
+      return window.DDSFranklinNamedSaves.restore(snapshot, panel);
     }
     rebuildSpecial(panel, snapshot.special || {});
 
@@ -43400,7 +43403,7 @@ ${stylesheetLinks}
       editor: editorKey(panel),
       savedAt: Date.now(),
       fields,
-      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}) }
+      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves ? { franklinState: window.DDSFranklinNamedSaves.capture() } : {}) }
     };
   }
 
@@ -43528,6 +43531,9 @@ ${stylesheetLinks}
     if (!snapshot || !Array.isArray(snapshot.fields)) return false;
     if (panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves) {
       return window.DDSJasperNamedSaves.restore(snapshot, panel);
+    }
+    if (panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves) {
+      return window.DDSFranklinNamedSaves.restore(snapshot, panel);
     }
     rebuildSpecial(panel, snapshot.special || {});
 
@@ -59794,6 +59800,62 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const imgControls=defaults.images.map((_,i)=>`<div class="dds-franklin-image-set"><strong>รูปภาพ ${String(i+1).padStart(2,'0')}</strong><label class="dds-franklin-control"><span>ลิงก์รูปภาพ</span><input type="url" data-franklin-image="${i}" data-dds-no-bbcode></label>${[['x','ซ้าย–ขวา'],['y','ขึ้น–ลง'],['zoom','ซูม']].map(([k,n])=>`<label class="dds-franklin-control"><span>${n} <output data-franklin-output="${i}-${k}"></output></span><input type="range" min="${k==='zoom'?20:0}" max="${k==='zoom'?400:100}" step="1" data-franklin-range="${i}-${k}"></label>`).join('')}</div>`).join('');
     editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage"></div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><div class="dds-franklin-actions"><button type="button" data-franklin-copy>COPY CODE ↗</button><button type="button" data-franklin-reset>RESET</button><button type="button" data-franklin-back>BACK</button></div></div></div>`;
     document.querySelector('.dds-main').append(editor);
+    // Handle Franklin named saves at the panel capture phase. The legacy shared
+    // library may already be installed by the remote core script; its generic
+    // field-index loader cannot reconstruct this editor's structured state.
+    const namedKey='dds:named-local-saves:v1:'+EDIT;
+    const namedLibrary=()=>{
+      try{const data=JSON.parse(localStorage.getItem(namedKey)||'null');
+        return data&&Array.isArray(data.saves)?data:{version:1,saves:[]};
+      }catch{return {version:1,saves:[]};}
+    };
+    const refreshFranklinNamed=()=>{
+      const host=editor.querySelector('.dds-named-save-library');
+      const select=host?.querySelector('[data-named-save-select]');
+      if(!select)return;
+      const active=select.value, saves=namedLibrary().saves.slice().sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
+      select.replaceChildren(new Option(saves.length?'กดเพื่อเลือกไฟล์ที่บันทึก':'ยังไม่มีไฟล์บันทึก',''));
+      for(const item of saves)select.add(new Option(item.name||'ไม่มีชื่อ',item.id));
+      select.value=saves.some(x=>x.id===active)?active:'';
+      select.disabled=!saves.length;
+      host.querySelector('[data-named-save-load-selected]')?.toggleAttribute('disabled',!saves.length);
+      host.querySelector('[data-named-save-delete-selected]')?.toggleAttribute('disabled',!saves.length);
+      const empty=host.querySelector('[data-named-save-empty]');if(empty)empty.hidden=Boolean(saves.length);
+    };
+    const saveFranklinNamed=()=>{
+      const input=editor.querySelector('[data-named-save-name]');
+      const name=String(input?.value||'').trim().slice(0,80);
+      if(!name){input?.focus();return;}
+      const lib=namedLibrary(),now=Date.now();
+      const previous=lib.saves.find(x=>String(x.name||'').toLowerCase()===name.toLowerCase());
+      if(previous&&!confirm(`มีเซฟชื่อ “${name}” อยู่แล้ว ต้องการเขียนทับหรือไม่?`))return;
+      const snapshot={version:1,editor:EDIT,savedAt:now,fields:[],special:{franklinState:clone(state)}};
+      if(previous){previous.snapshot=snapshot;previous.savedAt=now;}
+      else lib.saves.push({id:`save-${now}-${Math.random().toString(36).slice(2,8)}`,name,savedAt:now,snapshot});
+      try{localStorage.setItem(namedKey,JSON.stringify(lib));}catch{alert('บันทึกไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บ');return;}
+      if(input)input.value='';refreshFranklinNamed();save();
+      const status=editor.querySelector('[data-franklin-status]');if(status)status.textContent=`บันทึก “${name}” แล้ว`;
+    };
+    const loadFranklinNamed=()=>{
+      const select=editor.querySelector('[data-named-save-select]');
+      const chosen=namedLibrary().saves.find(x=>x.id===select?.value);
+      if(!chosen){select?.focus();return;}
+      if(!window.DDSFranklinNamedSaves.restore(chosen.snapshot,editor)){
+        alert('ไม่สามารถคืนค่าเซฟนี้ได้ กรุณาอย่าลบเซฟเดิม');return;
+      }
+      const status=editor.querySelector('[data-franklin-status]');
+      if(status)status.textContent=`โหลด “${chosen.name}” แล้ว`;
+    };
+    editor.addEventListener('click',event=>{
+      const target=event.target.closest('[data-named-save-create],[data-named-save-load-selected]');
+      if(!target)return;
+      event.preventDefault();event.stopImmediatePropagation();
+      if(target.matches('[data-named-save-create]'))saveFranklinNamed();else loadFranklinNamed();
+    },true);
+    editor.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'||!event.target.matches('[data-named-save-name]'))return;
+      event.preventDefault();event.stopImmediatePropagation();saveFranklinNamed();
+    },true);
     editor.querySelector('[data-franklin-back]').onclick=returnToOwn;
     editor.querySelector('[data-franklin-copy]').onclick=async e=>{const ok=await copyText(exportCode(state));e.target.textContent=ok?'COPIED ✓':'COPY CODE ↗';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='COPY CODE ↗';},1400);};
     editor.querySelector('[data-franklin-reset]').onclick=()=>{if(!confirm('รีเซ็ตโคด Franklin กลับเป็นค่าเริ่มต้น?'))return;state=clone(defaults);save();populate();update();};
@@ -59807,6 +59869,54 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     });
     editor.addEventListener('change',e=>{if(e.target.hasAttribute('data-franklin-filter')){update(e.target);save();}});
   }
+  // Named save library integration: always save the complete structured Franklin state.
+  // Older v477-v483 saves used generic numeric field indexes; restore those by the
+  // original unfiltered DOM index, not by the filtered index used by the old loader.
+  window.DDSFranklinNamedSaves = {
+    capture(){ return clone(state); },
+    restore(snapshot, panel){
+      try {
+        let recovered=snapshot?.special?.franklinState;
+        if(!recovered && Array.isArray(snapshot?.fields)){
+          const next=clone(defaults);
+          const allFields=Array.from(panel.querySelectorAll("input, textarea, select, [contenteditable='true']"));
+          let hits=0;
+          for(const entry of snapshot.fields){
+            const identity=entry.identity||{};
+            let field=null;
+            if(identity.type==='index') field=allFields[Number(identity.value)];
+            else if(identity.type==='id') field=panel.querySelector(`#${CSS.escape(identity.value)}`);
+            else if(identity.type==='name') field=panel.querySelector(`[name="${CSS.escape(identity.value)}"]`);
+            if(!field || !('value' in entry)) continue;
+            const value=entry.value;
+            if(field.hasAttribute('data-franklin-field')){
+              const key=field.dataset.franklinField;
+              if(Object.prototype.hasOwnProperty.call(next,key)){next[key]=String(value);hits++;}
+            }else if(field.hasAttribute('data-franklin-image')){
+              const i=Number(field.dataset.franklinImage);
+              if(next.images[i]){next.images[i].url=String(value);hits++;}
+            }else if(field.hasAttribute('data-franklin-range')){
+              const [i,key]=field.dataset.franklinRange.split('-');
+              if(next.images[Number(i)] && ['x','y','zoom'].includes(key)){
+                next.images[Number(i)][key]=Number(value);hits++;
+              }
+            }else if(field.hasAttribute('data-franklin-filter')){
+              next.filter=String(value);hits++;
+            }
+          }
+          // Never replace a valid current draft with defaults if a legacy save
+          // cannot be mapped back to the original fields.
+          if(hits>0) recovered=next;
+        }
+        if(!recovered)return false;
+        state=validate(recovered);
+        populate();
+        syncFranklinEditor();
+        save();
+        return true;
+      }catch(error){console.warn('Franklin saved draft restore failed',error);return false;}
+    }
+  };
   function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{}const status=editor?.querySelector('[data-franklin-status]');if(status)status.textContent='บันทึกแบบร่างแล้ว';}
   function populate(){if(!editor)return;for(const [key] of textFields){const input=editor.querySelector(`[data-franklin-field="${key}"]`);if(input)input.value=state[key];}
     editor.querySelector('[data-franklin-filter]').value=state.filter;
