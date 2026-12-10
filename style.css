@@ -17388,9 +17388,9 @@ html body .dds-franklin-editor .dds-franklin-static-host{display:block!important
 .dds-cartier-editor .dds-cartier-image-group>strong{display:block;color:#f4e8ea;font:600 14px 'Bai Jamjuree',sans-serif;margin:0 0 15px}
 .dds-cartier-view .dds-cartier-view-surface{position:relative;width:100%;min-height:650px;margin:22px auto 60px;overflow:hidden;}
 .dds-cartier-card .dds-cartier-card-preview{position:relative;overflow:hidden!important;min-height:225px;}
-.dds-cartier-card .dds-commission-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
-.dds-cartier-card .dds-commission-card-actions button{width:100%;min-width:0;display:flex;justify-content:space-between;align-items:center}
-.dds-cartier-card .dds-commission-card-body{display:flex;flex-direction:column;min-height:170px}
+
+
+
 @media(max-width:900px){.dds-cartier-editor .dds-protected-commission-layout{grid-template-columns:1fr}.dds-cartier-editor .dds-cartier-viewport{height:550px}.dds-cartier-editor .dds-cartier-named{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
 @media(max-width:480px){.dds-cartier-editor .dds-cartier-grid{grid-template-columns:1fr}.dds-cartier-editor .dds-cartier-named{grid-template-columns:1fr 1fr}.dds-cartier-editor .dds-cartier-named input,.dds-cartier-editor .dds-cartier-named select{grid-column:span 2}}
 
@@ -17441,4 +17441,34 @@ html body .dds-cartier-view .dds-cartier-view-surface > iframe{
   border:0!important;
   max-width:none!important;
   max-height:none!important;
+}
+
+/* v488 Cartier card footer matches the standard COMMISSION card geometry */
+html body .dds-commission-grid > .dds-cartier-card > .dds-commission-card-body{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:205px;
+  height:auto;
+  justify-content:flex-start;
+}
+html body .dds-commission-grid > .dds-cartier-card .dds-commission-card-client{
+  margin-bottom:12px;
+}
+html body .dds-commission-grid > .dds-cartier-card .dds-commission-card-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:auto;
+  margin-bottom:0;
+  padding:0;
+}
+html body .dds-commission-grid > .dds-cartier-card .dds-commission-card-actions > .dds-roleplay-edit{
+  min-width:0;
+  width:100%;
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
 }
