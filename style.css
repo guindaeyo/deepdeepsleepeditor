@@ -17632,3 +17632,14 @@ html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected
   html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-preview-column{height:65dvh!important;min-height:300px!important;}
   html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-controls-column{height:72dvh!important;min-height:450px!important;}
 }
+
+/* v493 — Cartier editor only: match frame bottoms to the visible browser viewport */
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protected-commission-layout{
+  height:var(--cartier-editor-full-height,calc(100dvh - 85px))!important;
+  min-height:0!important;
+}
+@media(max-width:900px){
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protected-commission-layout{
+    height:auto!important;min-height:0!important;
+  }
+}
