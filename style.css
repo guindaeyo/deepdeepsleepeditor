@@ -17574,3 +17574,61 @@ html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-complete-art{
  display:block!important;position:absolute!important;top:0!important;left:0!important;
  overflow:visible!important;max-width:none!important;transform-origin:top left!important;
 }
+
+/* v492 — Cartier PROFILE editor only: uniform full-height panels, compact heading, one functional save toolbar */
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-editor-heading h1{
+  font-size:clamp(15px,1.1vw,18px)!important;
+  line-height:1.2!important;
+  font-weight:500!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protected-commission-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,3fr) minmax(320px,2fr)!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  height:calc(100dvh - 123px)!important;
+  min-height:520px!important;
+  margin-top:8px!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-preview-column,
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-controls-column{
+  height:100%!important;min-height:0!important;min-width:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+  border:1px solid #38252b!important;border-radius:5px!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-preview-column{
+  display:flex!important;flex-direction:column!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-cartier-viewport{
+  flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-cartier-viewport::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-controls-column{
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+  background:#10090c!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-cartier-save-header{
+  display:block!important;min-width:0!important;padding:10px 12px!important;
+  border-bottom:1px solid #4a242a!important;background:#12090c!important;
+}
+.dds-cartier-editor .dds-cartier-save-status{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0;}
+.dds-cartier-editor .dds-cartier-save-status strong{font:600 11px 'Bai Jamjuree',sans-serif;color:#f5e9ec;}
+.dds-cartier-editor .dds-cartier-save-status small{font:10px 'Bai Jamjuree',sans-serif;color:#948589;}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-cartier-named{
+  padding:0!important;border:0!important;background:transparent!important;
+  margin:0!important;min-width:0!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-cartier-controls{
+  min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-copy{
+  min-height:0!important;flex:none!important;
+}
+@media(max-width:900px){
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protected-commission-layout{
+    grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important;
+  }
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-preview-column{height:65dvh!important;min-height:300px!important;}
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-controls-column{height:72dvh!important;min-height:450px!important;}
+}

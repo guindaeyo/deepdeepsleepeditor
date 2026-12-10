@@ -1,1 +1,1 @@
-v491: Cartier De Pelissier PROFILE VIEW WORK only: removes the fixed-height iframe and measures the complete 10-photo artwork, enabling native full-length vertical scrolling with hidden scrollbar. Other editors, previews, draft data and commission cards unchanged.
+v492 Cartier profile editor only: full viewport-height aligned left/right panels, 50%-smaller heading, and one upper native Cartier save toolbar (SAVE AS/LOAD/DELETE); no duplicate lower save controls. Based on v491. Other code editors and View Work unchanged.
