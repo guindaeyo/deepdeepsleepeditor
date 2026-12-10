@@ -17530,3 +17530,31 @@ html body .dds-cartier-view.dds-commission-view-panel.is-active{
 }
 html body .dds-cartier-view.dds-commission-view-panel.is-active::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 html body .dds-cartier-view .dds-cartier-view-surface{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:50px!important;box-sizing:content-box!important}
+
+/* v490 — Cartier VIEW WORK: dedicated independent scroll viewport, no shared preview scrollbar rules. */
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view.is-active{
+ position:fixed!important;inset:0!important;width:100%!important;
+ height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ padding:0!important;margin:0!important;z-index:10020!important;
+ background:#080708!important;transform:none!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-work-scroll{
+ display:block!important;position:relative!important;flex:1 1 0!important;
+ height:100%!important;max-height:100%!important;min-height:0!important;
+ width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior-y:contain!important;touch-action:pan-y!important;
+ -webkit-overflow-scrolling:touch!important;scroll-behavior:auto!important;
+ scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-work-scroll::-webkit-scrollbar{
+ display:none!important;width:0!important;height:0!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-work-scroll > .dds-cartier-view-surface{
+ display:block!important;position:relative!important;min-height:0!important;
+ margin:18px auto 40px!important;padding:0!important;overflow:visible!important;
+ height:auto!important;max-height:none!important;box-sizing:border-box!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-work-scroll iframe{
+ pointer-events:none!important;
+}

@@ -1,1 +1,1 @@
-v489 — COMMISSION card action rows aligned with bottom edge; Cartier De Pelissier VIEW WORK full-height scrolling. Based on v488. Other editors, passwords and saves unchanged.
+v490: Cartier De Pelissier VIEW WORK only — dedicated scroll container with hidden scrollbar; wheel, touch and keyboard scroll preserved. All commission card layout, editors and saved content unchanged.
