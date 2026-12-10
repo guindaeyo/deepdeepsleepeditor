@@ -60107,7 +60107,49 @@ if(!key||key.startsWith('layout.'))scheduleFit()}
 function fit(){if(!panel?.classList.contains('is-active')||!editorRoot)return;const viewport=panel.querySelector('[data-cartier-viewport]'),art=panel.querySelector('[data-cartier-artboard]');const available=viewport.clientWidth-28;if(available<10)return;const width=val(state.layout.width,750),scale=Math.min(1,available/width);const height=Math.max(300,editorRoot.scrollHeight);editorMount.style.width=width+'px';editorMount.style.transform=`scale(${scale})`;art.style.width=width*scale+'px';art.style.height=height*scale+'px';editorMount.style.transformOrigin='top left'}
 function scheduleFit(){if(scaleRaf)cancelAnimationFrame(scaleRaf);scaleRaf=requestAnimationFrame(()=>{scaleRaf=0;fit()})}
 function openEdit(routed=false){attachEditor();state=read();refreshControls();applyState();show(EDIT);if(!routed)history.pushState({},'','#'+EDIT);scheduleFit()}
-function makeView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-cartier-view';view.dataset.panel=VIEW;view.innerHTML='<div class="dds-commission-view-toolbar"><button type="button" class="dds-back-button" data-cartier-back>←</button></div><div class="dds-cartier-work-scroll" data-cartier-work-scroll tabindex="0"><div class="dds-cartier-view-surface"></div></div>';(document.querySelector('.dds-footer')||document.querySelector('.dds-main')||document.body).before(view);view.querySelector('[data-cartier-back]').onclick=back;view.__fit=mountReadonly(view.querySelector('.dds-cartier-view-surface'),'view')}
+function mountCartierCompleteView(host){
+  // VIEW WORK intentionally does not use an iframe: fixed iframe heights truncate the film grid.
+  host.replaceChildren();
+  const space=document.createElement('div');
+  space.className='dds-cartier-complete-space';
+  space.style.cssText='position:relative;display:block;margin:0 auto;min-height:1px;';
+  const art=document.createElement('div');
+  art.className='dds-cartier-complete-art';
+  art.style.cssText='position:absolute;top:0;left:0;width:750px;transform-origin:top left;';
+  space.append(art);host.append(space);
+  const shadow=art.attachShadow({mode:'open'});
+  shadow.innerHTML=`${links}<style>:host{display:block;width:750px;position:relative;}*,*::before,*::after{box-sizing:border-box}${scopedCSS}</style>${inner(defaults())}`;
+  const root=shadow.querySelector('.ddfilmz-post');
+  let raf=0;
+  function fit(){
+    if(!host.isConnected||!root)return;
+    const available=host.clientWidth;
+    if(available<2)return;
+    const naturalWidth=750;
+    const scale=Math.min(1,Math.max(.05,available/naturalWidth));
+    // Measure the actual rendered contents, including all nine lower photos.
+    const naturalHeight=Math.max(1,root.scrollHeight,root.offsetHeight,Math.ceil(root.getBoundingClientRect().height));
+    const displayWidth=Math.ceil(naturalWidth*scale);
+    space.style.width=displayWidth+'px';
+    space.style.height=Math.ceil(naturalHeight*scale+12)+'px';
+    art.style.transform=`scale(${scale})`;
+  }
+  function scheduleFit(){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{raf=0;fit()})}
+  if(typeof ResizeObserver==='function'){
+    const ro=new ResizeObserver(scheduleFit);
+    ro.observe(root);
+    ro.observe(host);
+  }
+  shadow.querySelectorAll('link[rel="stylesheet"]').forEach(link=>link.addEventListener('load',scheduleFit));
+  shadow.querySelectorAll('img').forEach(img=>{
+    img.addEventListener('load',scheduleFit);
+    img.addEventListener('error',scheduleFit);
+  });
+  document.fonts?.ready?.then(scheduleFit);
+  scheduleFit();
+  return scheduleFit;
+}
+function makeView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-cartier-view';view.dataset.panel=VIEW;view.innerHTML='<div class="dds-commission-view-toolbar"><button type="button" class="dds-back-button" data-cartier-back>←</button></div><div class="dds-cartier-work-scroll" data-cartier-work-scroll tabindex="0"><div class="dds-cartier-view-surface"></div></div>';(document.querySelector('.dds-footer')||document.querySelector('.dds-main')||document.body).before(view);view.querySelector('[data-cartier-back]').onclick=back;view.__fit=mountCartierCompleteView(view.querySelector('.dds-cartier-view-surface'))}
 function openView(routed=false){makeView();show(VIEW);if(!routed)history.pushState({},'','#'+VIEW);const scroll=view.querySelector('[data-cartier-work-scroll]');if(scroll)scroll.scrollTop=0;requestAnimationFrame(()=>view.__fit?.())}
 async function verifyPassword(value){if(!crypto?.subtle)return value==='sexotic6969';const enc=new TextEncoder();const hash=await crypto.subtle.digest('SHA-256',enc.encode(value));const hex=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');return hex==='5504b94bbc0ead4407d70ad3c6bb0f5b224c6a182f20ec44f54d947c60120d79'}
 function passwordModal(){const old=document.querySelector('.dds-cartier-lock-modal');if(old)old.remove();const modal=document.createElement('div');modal.className='dds-commission-lock-modal dds-cartier-lock-modal';modal.innerHTML='<form class="dds-commission-lock-dialog"><small>CLIENT ACCESS / CARTIER DE PELISSIER</small><h2>Protected editor</h2><p>กรอกรหัสเพื่อแก้ไขโคดโปรไฟล์</p><label class="dds-commission-lock-field"><span>PASSWORD</span><input type="password" placeholder="กรอกรหัสผ่าน" autocomplete="off"></label><p class="dds-commission-lock-error" aria-live="polite"></p><div class="dds-commission-lock-actions"><button type="submit">UNLOCK EDITOR</button><button type="button" data-cartier-cancel>CANCEL</button></div></form>';document.body.append(modal);modal.querySelector('[data-cartier-cancel]').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const pwd=modal.querySelector('input').value;if(await verifyPassword(pwd)){modal.remove();openEdit()}else modal.querySelector('.dds-commission-lock-error').textContent='รหัสผ่านไม่ถูกต้อง'};modal.querySelector('input').focus()}

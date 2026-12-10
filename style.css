@@ -17558,3 +17558,19 @@ html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-work-scroll >
 html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-work-scroll iframe{
  pointer-events:none!important;
 }
+
+/* v491 Cartier profile VIEW WORK: height is determined by the complete rendered film, never an iframe. */
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-work-scroll > .dds-cartier-view-surface{
+ width:calc(100% - 32px)!important;max-width:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;padding:0 0 36px!important;
+ margin:18px auto 48px!important;box-sizing:border-box!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-complete-space{
+ display:block!important;position:relative!important;max-width:none!important;
+ overflow:visible!important;margin:0 auto!important;flex:none!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-cartier-view .dds-cartier-complete-art{
+ display:block!important;position:absolute!important;top:0!important;left:0!important;
+ overflow:visible!important;max-width:none!important;transform-origin:top left!important;
+}

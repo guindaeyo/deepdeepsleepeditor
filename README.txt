@@ -1,1 +1,1 @@
-v490: Cartier De Pelissier VIEW WORK only — dedicated scroll container with hidden scrollbar; wheel, touch and keyboard scroll preserved. All commission card layout, editors and saved content unchanged.
+v491: Cartier De Pelissier PROFILE VIEW WORK only: removes the fixed-height iframe and measures the complete 10-photo artwork, enabling native full-length vertical scrolling with hidden scrollbar. Other editors, previews, draft data and commission cards unchanged.
