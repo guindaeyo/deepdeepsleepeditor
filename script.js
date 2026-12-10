@@ -60041,7 +60041,7 @@ const fit=()=>{
   if(w<5)return;
   const doc=iframe.contentDocument;
   const root=doc?.querySelector('.ddfilmz-post');
-  const natural=Math.max(450,root?.scrollHeight||doc?.body?.scrollHeight||1100);
+  const natural=Math.max(450,root?.scrollHeight||0,Math.ceil(root?.getBoundingClientRect().height||0),doc?.body?.scrollHeight||0,doc?.documentElement?.scrollHeight||0,1100);
   const available=Math.max(1,w-(mode==='view'?32:0));
   const scale=mode==='card'
     ? Math.min(available/750,(host.clientHeight||Math.round(w*10/16))/natural)
@@ -60056,11 +60056,32 @@ const fit=()=>{
   iframe.style.transformOrigin='top left';
   if(mode==='view'){
     // Reserve the entire scaled artwork height so the outer viewer can scroll.
-    host.style.height=Math.ceil(natural*scale+32)+'px';
+    host.style.setProperty('height',Math.ceil(natural*scale+70)+'px','important');
     host.style.minHeight='0';
   }
 };
-iframe.addEventListener('load',()=>{fit();iframe.contentDocument?.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit,{once:true}));iframe.contentDocument?.fonts?.ready?.then(fit);},{once:true});if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(host);requestAnimationFrame(fit);return fit}
+iframe.addEventListener('load',()=>{fit();iframe.contentDocument?.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit,{once:true}));iframe.contentDocument?.fonts?.ready?.then(fit);},{once:true});if(mode==='view'){
+  let next=0;
+  const delayedFit=()=>{if(next)cancelAnimationFrame(next);next=requestAnimationFrame(()=>{next=0;fit()})};
+  iframe.addEventListener('load',()=>{
+    const d=iframe.contentDocument;
+    const root=d?.querySelector('.ddfilmz-post');
+    if(root&&typeof ResizeObserver==='function')new ResizeObserver(delayedFit).observe(root);
+    d?.querySelectorAll('img').forEach(img=>{img.addEventListener('load',delayedFit);img.addEventListener('error',delayedFit)});
+    d?.fonts?.ready?.then(delayedFit);
+    delayedFit();
+  },{once:true});
+  const panel=host.closest('.dds-cartier-view');
+  if(panel){panel.addEventListener('wheel',e=>{
+    if(!panel.classList.contains('is-active'))return;
+    const max=panel.scrollHeight-panel.clientHeight;
+    if(max<=0)return;
+    const before=panel.scrollTop;
+    panel.scrollTop+=e.deltaY;
+    if(panel.scrollTop!==before)e.preventDefault();
+  },{passive:false});}
+}
+if(typeof ResizeObserver==='function'){let prevWidth=0;new ResizeObserver(()=>{const current=host.clientWidth;if(current!==prevWidth){prevWidth=current;fit()}}).observe(host)}requestAnimationFrame(fit);return fit}
 function attachEditor(){if(panel?.isConnected)return;panel=document.createElement('section');panel.className='dds-panel dds-protected-commission-editor dds-cartier-editor';panel.dataset.panel=EDIT;
 panel.innerHTML=`<div class="dds-editor-heading"><button type="button" class="dds-back-button" data-cartier-back>←</button><div><p class="dds-eyebrow">PROFILE CODE EDITOR</p><h1>COMMISSION — โคดประเภทโปรไฟล์</h1><p>ผู้จ้าง · Cartier De Pelissier</p></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CARTIER / PROFILE</strong></div><div class="dds-cartier-viewport" data-cartier-viewport><div class="dds-cartier-artboard" data-cartier-artboard><div class="dds-cartier-shadow" data-cartier-canvas></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><div><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-cartier-status>พร้อมแก้ไข</small></div></div><div class="dds-cartier-named"><input data-cartier-save-name placeholder="ชื่อแบบร่าง"><button type="button" data-cartier-save-as>SAVE AS</button><select data-cartier-saves><option value="">ยังไม่มีไฟล์บันทึก</option></select><button type="button" data-cartier-load>LOAD</button><button type="button" data-cartier-delete>DELETE</button></div><div class="dds-protected-commission-scroll dds-cartier-controls">${section('01','สีทั้งหมด',colorRows())}${section('02','รูปปกและภาพทั้งหมด',imageRows())}${section('03','ข้อความทั้งหมด',textRows())}${section('04','ขนาดและการจัดวาง',layoutRows())}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>05</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-cartier-copy>COPY CODE ↗</button><button type="button" class="dds-reset-button" data-cartier-reset>RESET</button></div></section></div></div>`;
 (document.querySelector('.dds-footer')||document.querySelector('.dds-main')||document.body).before(panel);

@@ -1,1 +1,1 @@
-v488: Cartier COMMISSION card action spacing aligned to standard cards; HANS Pine Woods subtitle text updated. Other editors unchanged.
+v489 — COMMISSION card action rows aligned with bottom edge; Cartier De Pelissier VIEW WORK full-height scrolling. Based on v488. Other editors, passwords and saves unchanged.

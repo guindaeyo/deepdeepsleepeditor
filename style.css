@@ -17472,3 +17472,61 @@ html body .dds-commission-grid > .dds-cartier-card .dds-commission-card-actions 
   align-items:center;
   justify-content:space-between;
 }
+
+/* v489 — COMMISSION card footer geometry: button row at the lower edge */
+html body.dds-y2k-vampire [data-work-panel="commission"] > .dds-commission-grid > .dds-commission-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:stretch!important;
+  height:auto!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+}
+html body.dds-y2k-vampire [data-work-panel="commission"] > .dds-commission-grid > .dds-commission-card > .dds-commission-card-body{
+  box-sizing:border-box!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  padding:15px 15px 14px!important;
+}
+html body.dds-y2k-vampire [data-work-panel="commission"] > .dds-commission-grid > .dds-commission-card .dds-commission-card-client{
+  margin-bottom:0!important;
+}
+html body.dds-y2k-vampire [data-work-panel="commission"] > .dds-commission-grid > .dds-commission-card .dds-commission-card-actions{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  margin:15px 0 0!important;
+  margin-top:auto!important;
+  padding:15px 0 0!important;
+}
+html body.dds-y2k-vampire [data-work-panel="commission"] > .dds-commission-grid > .dds-commission-card .dds-commission-card-actions > button{
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  box-sizing:border-box!important;
+}
+/* Cartier VIEW WORK is a single fixed-height scrolling viewport. */
+html body .dds-cartier-view.dds-commission-view-panel.is-active{
+  display:block!important;
+  position:fixed!important;
+  inset:0!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-width:none!important;
+}
+html body .dds-cartier-view.dds-commission-view-panel.is-active::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html body .dds-cartier-view .dds-cartier-view-surface{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:50px!important;box-sizing:content-box!important}
