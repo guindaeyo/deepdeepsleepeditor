@@ -17361,3 +17361,35 @@ html body .dds-franklin-editor .dds-franklin-editor-stage{overflow-y:auto!import
 html body .dds-franklin-editor .dds-franklin-editor-stage::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important;}
 html body .dds-franklin-editor .dds-franklin-static-holder{position:relative!important;display:block!important;margin:0 auto!important;flex:none!important;transform:none!important;overflow:visible!important;}
 html body .dds-franklin-editor .dds-franklin-static-host{display:block!important;position:relative!important;width:850px!important;min-width:850px!important;transform-origin:top left!important;will-change:auto!important;overflow:visible!important;}
+
+
+/* Cartier De Pelissier — centralized profile editor v485 */
+.dds-cartier-editor .dds-protected-commission-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.dds-cartier-editor .dds-protected-commission-preview-column{min-width:0;overflow:hidden!important;display:flex;flex-direction:column}
+.dds-cartier-editor .dds-cartier-viewport{position:relative;flex:1;min-width:0;min-height:300px;height:calc(100vh - 155px);max-height:none;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none!important;-ms-overflow-style:none!important;padding:18px 14px 28px;box-sizing:border-box;}
+.dds-cartier-editor .dds-cartier-viewport::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.dds-cartier-editor .dds-cartier-artboard{position:relative;flex:none;margin:0 auto!important;min-width:0;max-width:100%;}
+.dds-cartier-editor .dds-cartier-shadow{position:absolute;left:0;top:0;display:block;transform-origin:top left;max-width:none;overflow:visible}
+.dds-cartier-editor .dds-cartier-named{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto;gap:6px;padding:9px 12px;background:#12090c;border-bottom:1px solid #4a242a}
+.dds-cartier-editor .dds-cartier-named input,.dds-cartier-editor .dds-cartier-named select{min-width:0;background:#0b0708;border:1px solid #49272c;color:#f1e8e8;padding:9px;font:12px 'Bai Jamjuree',sans-serif}
+.dds-cartier-editor .dds-cartier-named button{background:#750b16;border:1px solid #8f2434;color:white;padding:9px 11px;font:600 11px 'Bai Jamjuree',sans-serif;cursor:pointer}
+.dds-cartier-editor .dds-cartier-named button[data-cartier-delete]{background:#1c1012}
+.dds-cartier-editor .dds-cartier-controls{min-height:0;overflow-y:auto;scrollbar-width:thin}
+.dds-cartier-editor .dds-cartier-field{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0 0 13px;color:#b8abb0;font:12px 'Bai Jamjuree',sans-serif}
+.dds-cartier-editor .dds-cartier-field>input,.dds-cartier-editor .dds-cartier-field>select{display:block;min-width:0;width:100%;padding:9px 10px;color:#e9e5e6;background:#090607;border:1px solid #45252d;border-radius:3px;font:13px 'Bai Jamjuree',sans-serif}
+.dds-cartier-editor .dds-cartier-field input[type=range]{accent-color:#ba1630;width:100%;min-width:0}
+.dds-cartier-editor .dds-cartier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.dds-cartier-editor .dds-cartier-range{display:grid;grid-template-columns:minmax(0,1fr) 70px;align-items:center;gap:10px}
+.dds-cartier-editor .dds-cartier-range input[type=number]{width:100%;min-width:0;padding:8px;background:#0b0708;border:1px solid #45252d;color:white}
+.dds-cartier-editor .dds-cartier-color{display:flex;align-items:center;gap:8px;min-width:0}
+.dds-cartier-editor .dds-cartier-color input[type=color]{height:34px;width:40px;flex:none;background:#0b0708;border:1px solid #45252d}
+.dds-cartier-editor .dds-cartier-color input[type=text]{min-width:0;flex:1;padding:9px;background:#0b0708;border:1px solid #45252d;color:white}
+.dds-cartier-editor .dds-cartier-image-group{padding:18px 12px;border:1px solid #45252d;margin:12px 0;border-radius:4px}
+.dds-cartier-editor .dds-cartier-image-group>strong{display:block;color:#f4e8ea;font:600 14px 'Bai Jamjuree',sans-serif;margin:0 0 15px}
+.dds-cartier-view .dds-cartier-view-surface{position:relative;width:100%;min-height:650px;margin:22px auto 60px;overflow:hidden;}
+.dds-cartier-card .dds-cartier-card-preview{position:relative;overflow:hidden!important;min-height:225px;}
+.dds-cartier-card .dds-commission-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
+.dds-cartier-card .dds-commission-card-actions button{width:100%;min-width:0;display:flex;justify-content:space-between;align-items:center}
+.dds-cartier-card .dds-commission-card-body{display:flex;flex-direction:column;min-height:170px}
+@media(max-width:900px){.dds-cartier-editor .dds-protected-commission-layout{grid-template-columns:1fr}.dds-cartier-editor .dds-cartier-viewport{height:550px}.dds-cartier-editor .dds-cartier-named{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
+@media(max-width:480px){.dds-cartier-editor .dds-cartier-grid{grid-template-columns:1fr}.dds-cartier-editor .dds-cartier-named{grid-template-columns:1fr 1fr}.dds-cartier-editor .dds-cartier-named input,.dds-cartier-editor .dds-cartier-named select{grid-column:span 2}}

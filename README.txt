@@ -1,1 +1,1 @@
-v483 — Franklin MY OWN CODE roleplay editor preview only. Replaces editor iframe with permanent Shadow DOM artboard. Text/images update in place. Preview scrolls vertically without a visible scrollbar. Card and View Work unchanged.
+v485: Added Cartier De Pelissier profile commission into central script.js editor with preview, VIEW WORK, EDIT CODE, password, image and color controls, named drafts and COPY CODE. Other work preserved.
