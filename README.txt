@@ -1,1 +1,1 @@
-v485: Added Cartier De Pelissier profile commission into central script.js editor with preview, VIEW WORK, EDIT CODE, password, image and color controls, named drafts and COPY CODE. Other work preserved.
+v487 — Cartier De Pelissier profile only. Commission card preview 16:10 matches others, View Work scrolls full-height artwork with invisible scrollbar, EDIT CODE asks sexotic6969 every time. Other commissions and editors unchanged.

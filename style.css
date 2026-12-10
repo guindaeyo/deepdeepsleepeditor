@@ -17393,3 +17393,52 @@ html body .dds-franklin-editor .dds-franklin-static-host{display:block!important
 .dds-cartier-card .dds-commission-card-body{display:flex;flex-direction:column;min-height:170px}
 @media(max-width:900px){.dds-cartier-editor .dds-protected-commission-layout{grid-template-columns:1fr}.dds-cartier-editor .dds-cartier-viewport{height:550px}.dds-cartier-editor .dds-cartier-named{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
 @media(max-width:480px){.dds-cartier-editor .dds-cartier-grid{grid-template-columns:1fr}.dds-cartier-editor .dds-cartier-named{grid-template-columns:1fr 1fr}.dds-cartier-editor .dds-cartier-named input,.dds-cartier-editor .dds-cartier-named select{grid-column:span 2}}
+
+/* v487 Cartier profile only: match commission preview card size, full-height View Work */
+html body .dds-commission-grid .dds-cartier-card > .dds-cartier-card-preview{
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:16/10!important;
+  overflow:hidden!important;
+  flex:none!important;
+  padding:0!important;
+}
+html body .dds-cartier-card-preview > iframe{
+  border:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  pointer-events:none!important;
+}
+html body .dds-cartier-view.dds-commission-view-panel.is-active{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1000!important;
+  display:block!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  background:#080708!important;
+}
+html body .dds-cartier-view.dds-commission-view-panel.is-active::-webkit-scrollbar{
+  display:none!important;width:0!important;height:0!important;
+}
+html body .dds-cartier-view .dds-cartier-view-surface{
+  position:relative!important;
+  width:100%!important;
+  height:auto;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:20px auto 60px!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+html body .dds-cartier-view .dds-cartier-view-surface > iframe{
+  border:0!important;
+  max-width:none!important;
+  max-height:none!important;
+}
