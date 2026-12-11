@@ -1,1 +1,1 @@
-v503 CODE016 font loading only. Uses the original Google Fonts link, and original ddsh-psluvu.css unchanged. No font-family, font-size, previews or other code edited.
+v505: MY OWN CODE / Franklin ROLEPLAY editor only. Standard compact save and copy docks, native invisible preview scroll, width-locked scaled artboard. Existing storage keys, export, artwork, card/view and other editors retained.
