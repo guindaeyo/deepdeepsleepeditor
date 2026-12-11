@@ -1,1 +1,1 @@
-v505: MY OWN CODE / Franklin ROLEPLAY editor only. Standard compact save and copy docks, native invisible preview scroll, width-locked scaled artboard. Existing storage keys, export, artwork, card/view and other editors retained.
+v506: CODE016 editor layout bottom only. Desktop editor uses the available grid row height; removed redundant bottom margin. All scripts, other editors, copy buttons, and artwork unchanged.

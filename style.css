@@ -17965,3 +17965,15 @@ html body .dds-panel.dds-franklin-editor .dds-franklin-control{margin-bottom:12p
   html body.dds-y2k-vampire .dds-panel.dds-franklin-editor.is-active .dds-protected-commission-preview-column{height:58dvh!important;min-height:320px!important;}
   html body.dds-y2k-vampire .dds-panel.dds-franklin-editor.is-active .dds-protected-commission-controls-column{height:74dvh!important;min-height:440px!important;}
 }
+
+/* v506 — CODE016 only: extend the editor frame to the standard bottom edge. */
+@media (min-width:901px){
+  html body.dds-y2k-vampire .dds-panel.dds-code016-editor.is-active > .dds-protected-commission-layout{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin-bottom:0!important;
+    align-self:stretch!important;
+    grid-template-rows:minmax(0,1fr)!important;
+  }
+}
