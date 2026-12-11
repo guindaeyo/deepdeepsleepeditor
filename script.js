@@ -60207,10 +60207,36 @@ a.push("--ps-photo:url('"+safeURL(s.photo).replace(/'/g,'%27')+"')");a.push('--p
 const html=s=>`<div class="ddspslove-wrap" style="${vars(s)}"><div class="ddspslove-rp"><div class="ddspslove-inner"><div class="ddspslove-header"><div class="ddspslove-photowrap"><div class="ddspslove-stamp"></div><div class="ddspslove-frame"><div class="ddspslove-photoview"><div class="ddspslove-photo"></div></div></div><div class="ddspslove-sticker" data-ps-text="stickerText">${esc(s.stickerText)}</div></div><div class="ddspslove-heading"><div class="ddspslove-star"></div><div class="ddspslove-name" data-ps-text="nameText">${esc(s.nameText)}</div><div class="ddspslove-quote" data-ps-text="quoteText">${esc(s.quoteText)}</div></div></div><div class="ddspslove-content" data-ps-text="rp">${rich(s.rp)}</div><div class="ddspslove-notebox"><div class="ddspslove-notelabel" data-ps-text="noteLabel">${esc(s.noteLabel)}</div><div class="ddspslove-note" data-ps-text="noteText">${rich(s.noteText)}</div></div></div></div><div class="ddspslove-credit"><span></span></div></div>`;
 const exportHTML=s=>`<link href="${CSS}" rel="stylesheet"><link href="${FONTS.replace(/&/g,'&amp;')}" rel="stylesheet">${html(s)}`;
 function makeShadow(host,s){const shadow=host.attachShadow({mode:'open'});shadow.innerHTML=`<link rel="stylesheet" href="${CSS}"><link rel="stylesheet" href="${FONTS.replace(/&/g,'&amp;')}"><style>:host{display:block;width:${num(s.width,400,1100,700)}px;}*,*::before,*::after{box-sizing:border-box}</style><div data-ps-art>${html(s)}</div>`;return shadow;}
-function fit(){if(!panel?.classList.contains('is-active')||!art)return;const holder=panel.querySelector('[data-ps-preview-viewport]'),stage=panel.querySelector('[data-ps-preview-scale]');if(!holder||!stage)return;const w=num(state.width,400,1100,700);const avail=Math.max(100,holder.clientWidth-34);const h=Math.max(250,art.scrollHeight||700);const availableHeight=Math.max(180,holder.clientHeight-36);const sc=Math.min(1,avail/w,availableHeight/h);previewScale=sc;stage.style.width=(w*sc)+'px';stage.style.height=(h*sc)+'px';art.parentElement.host.style.width=w+'px';art.parentElement.host.style.transform=`scale(${sc})`;}
-function renderInitial(){if(!panel||live)return;live=panel.querySelector('[data-ps-preview-scale]');const host=document.createElement('div');host.className='dds-pslove-livehost';live.append(host);const shadow=makeShadow(host,state);art=shadow.querySelector('[data-ps-art]');shadow.querySelectorAll('link').forEach(x=>x.addEventListener('load',fit,{once:true}));if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(art);requestAnimationFrame(fit);}
-function patch(key){if(!live)return;const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;if(!shadow)return;if(textItems.some(([k])=>k===key)){const el=shadow.querySelector(`[data-ps-text="${key}"]`);if(el){const next=key==='rp'||key==='noteText'?rich(state[key]):esc(state[key]);if(el.innerHTML!==next)el.innerHTML=next;}}else{shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));}if(key==='width'||key==='rp'||key==='noteText')requestAnimationFrame(fit);}
-function fullSync(){if(!panel)return;panel.querySelectorAll('[data-ps-key]').forEach(el=>{const k=el.dataset.psKey;el.type==='checkbox'?el.checked=!!state[k]:el.value=state[k]??''});panel.querySelectorAll('[data-ps-swatch]').forEach(el=>el.value=state[el.dataset.psSwatch]);panel.querySelectorAll('[data-ps-out]').forEach(el=>{const k=el.dataset.psOut;el.textContent=state[k]+(k==='photoZoom'||k==='photoX'||k==='photoY'?'%':'')});if(live){const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));textItems.forEach(([k])=>patch(k));requestAnimationFrame(fit);}}
+function syncPreviewHeight(){
+  if(!art||!panel)return;
+  const stage=panel.querySelector('[data-ps-preview-scale]');
+  if(!stage)return;
+  const h=Math.max(250,art.scrollHeight||700);
+  const next=Math.ceil(h*previewScale);
+  if(stage.style.height!==next+'px')stage.style.height=next+'px';
+}
+function fit(){
+  if(!panel?.classList.contains('is-active')||!art)return;
+  const holder=panel.querySelector('[data-ps-preview-viewport]');
+  const stage=panel.querySelector('[data-ps-preview-scale]');
+  if(!holder||!stage||holder.clientWidth<80)return;
+  const w=num(state.width,400,1100,700);
+  const availableWidth=Math.max(100,holder.clientWidth-32);
+  const sc=availableWidth/w;
+  if(!Number.isFinite(sc)||sc<=0)return;
+  previewScale=sc;
+  stage.style.width=Math.round(w*sc)+'px';
+  const host=live?.querySelector('.dds-pslove-livehost');
+  if(host){
+    host.style.width=w+'px';
+    host.style.transformOrigin='top left';
+    host.style.transform='scale('+sc+')';
+  }
+  syncPreviewHeight();
+}
+function renderInitial(){if(!panel||live)return;live=panel.querySelector('[data-ps-preview-scale]');const host=document.createElement('div');host.className='dds-pslove-livehost';live.append(host);const shadow=makeShadow(host,state);art=shadow.querySelector('[data-ps-art]');shadow.querySelectorAll('link').forEach(x=>x.addEventListener('load',()=>requestAnimationFrame(syncPreviewHeight),{once:true}));if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(syncPreviewHeight)).observe(art);requestAnimationFrame(fit);}
+function patch(key){if(!live)return;const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;if(!shadow)return;if(textItems.some(([k])=>k===key)){const el=shadow.querySelector(`[data-ps-text="${key}"]`);if(el){const next=key==='rp'||key==='noteText'?rich(state[key]):esc(state[key]);if(el.innerHTML!==next)el.innerHTML=next;}}else{shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));}if(key==='width')requestAnimationFrame(fit);else if(key==='rp'||key==='noteText')requestAnimationFrame(syncPreviewHeight);}
+function fullSync(){if(!panel)return;panel.querySelectorAll('[data-ps-key]').forEach(el=>{const k=el.dataset.psKey;el.type==='checkbox'?el.checked=!!state[k]:el.value=state[k]??''});panel.querySelectorAll('[data-ps-swatch]').forEach(el=>el.value=state[el.dataset.psSwatch]);panel.querySelectorAll('[data-ps-out]').forEach(el=>{const k=el.dataset.psOut;el.textContent=state[k]+(k==='photoZoom'||k==='photoX'||k==='photoY'?'%':'')});if(live){const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));textItems.forEach(([k])=>patch(k));requestAnimationFrame(syncPreviewHeight);}}
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(STORE,JSON.stringify(state));panel.querySelector('[data-ps-status]').textContent='บันทึกอัตโนมัติแล้ว';}catch{}},200)}
 function field(label,key,type='text'){return `<label class="dds-field"><span>${label}</span><input type="${type}" data-ps-key="${key}" data-dds-field-key="code016-${key}"></label>`;}
 function slider(label,key,min,max,step=1){return `<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-ps-key="${key}" min="${min}" max="${max}" step="${step}"><output data-ps-out="${key}"></output></label>`;}

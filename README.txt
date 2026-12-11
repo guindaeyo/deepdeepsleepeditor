@@ -1,1 +1,1 @@
-v500 CODE016 only: fit complete preview within left viewport; remove Size and Effects controls; move p.s. label before note textarea; long image position/zoom sliders. No other editor modified.
+CODE016 v501: Preview is scaled to available left-column width only. Text edits update DOM in-place without iframe/recomputing scale. Taller content scrolls vertically with invisible scrollbar. Other editors unchanged.
