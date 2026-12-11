@@ -17688,21 +17688,205 @@ html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protect
 }
 
 
-/* CODE016 central editor isolated layout */
-.dds-code016-editor .dds-protected-commission-layout{min-height:min(780px,calc(100dvh - 115px));align-items:stretch}
-.dds-code016-editor .dds-protected-commission-preview-column,.dds-code016-editor .dds-protected-commission-controls-column{min-width:0;min-height:0}
-.dds-code016-editor .dds-protected-commission-controls-column{display:flex;flex-direction:column}
-.dds-code016-editor .dds-protected-commission-scroll{flex:1;min-height:0;overflow-y:auto}
-.dds-code016-editor .dds-pslove-stage{height:100%;min-height:460px;max-height:calc(100dvh - 190px);overflow-y:auto;overflow-x:hidden;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px 32px;scrollbar-width:none;-ms-overflow-style:none;background:#1d1d1d}
-.dds-code016-editor .dds-pslove-stage::-webkit-scrollbar,.dds-code016-editor .dds-pslove-stage *::-webkit-scrollbar{width:0;height:0;display:none}
-.dds-code016-editor .dds-pslove-scale{flex:none;position:relative;min-width:0}
-.dds-code016-editor .dds-pslove-livehost{display:block;transform-origin:top left;position:relative}
-.dds-code016-editor .dds-ps-savebar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.12);padding:12px}
-.dds-code016-editor .dds-ps-savebar strong{font-size:12px}.dds-code016-editor .dds-ps-savebar small{font-size:10px;color:#a79a9e}.dds-code016-editor .dds-ps-savebar input{flex:1 1 125px;min-width:0}.dds-code016-editor .dds-ps-savebar select{flex:1 1 170px;min-width:0}
-.dds-code016-editor .dds-ps-savebar button{padding:10px 13px;background:#72121d;border:1px solid #a22230;color:#fff;cursor:pointer;font:600 11px 'Bai Jamjuree',sans-serif}
-.dds-code016-editor .dds-ps-color>div{display:flex;gap:8px;align-items:center}.dds-code016-editor .dds-ps-color input[type=color]{flex:none;width:37px;height:35px;padding:2px}.dds-code016-editor .dds-ps-color input[type=text]{min-width:0;width:100%;flex:1}
-.dds-code016-editor .dds-ps-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.dds-code016-editor textarea[data-ps-key]{display:block;width:100%;min-height:150px;resize:vertical;max-height:360px;overflow-y:auto;line-height:1.7}
-.dds-code016-editor .dds-field-full{display:block;margin-top:12px}
-.dds-ps016-card{position:relative;overflow:hidden!important}.dds-ps016-card iframe{border:0;pointer-events:none;background:transparent}
-@media(max-width:800px){.dds-code016-editor .dds-protected-commission-layout{display:block}.dds-code016-editor .dds-pslove-stage{max-height:65vh;min-height:350px}.dds-code016-editor .dds-ps-sliders{grid-template-columns:1fr}}
+/* CODE016 — unified central roleplay editor (v498) */
+html body.dds-y2k-vampire .dds-panel.dds-code016-editor.is-active > .dds-protected-commission-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,3fr) minmax(350px,2fr)!important;
+  column-gap:12px!important;
+  align-items:stretch!important;
+  height:calc(100dvh - 132px)!important;
+  min-height:440px!important;
+  max-height:none!important;
+  margin:8px 0 12px!important;
+  padding:0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-editor-heading{
+  margin:0 0 8px!important;
+  padding:0!important;
+  min-height:0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-editor-heading h1{
+  font-size:clamp(23px,2vw,32px)!important;
+  line-height:1.2!important;
+  margin:0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-editor-heading .dds-eyebrow{
+  margin:0 0 5px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-preview-column,
+html body .dds-panel.dds-code016-editor .dds-protected-commission-controls-column{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid rgba(255,255,255,.12);
+  background:#100b0d;
+}
+html body .dds-panel.dds-code016-editor .dds-editor-preview-top{
+  flex:none!important;
+  min-height:42px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-pslove-stage{
+  position:relative!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:24px 12px 36px!important;
+  margin:0!important;
+  background:#202020!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+html body .dds-panel.dds-code016-editor .dds-pslove-stage::-webkit-scrollbar,
+html body .dds-panel.dds-code016-editor .dds-pslove-stage *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html body .dds-panel.dds-code016-editor .dds-pslove-scale{
+  position:relative!important;
+  display:block!important;
+  flex:none!important;
+  min-width:0!important;
+  margin:0 auto!important;
+}
+html body .dds-panel.dds-code016-editor .dds-pslove-livehost{
+  display:block!important;
+  position:relative!important;
+  transform-origin:top left!important;
+}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-scroll{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  padding:14px 16px 24px!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#a0192a #100b0d!important;
+}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-scroll .dds-control-section{
+  margin:0 0 13px!important;
+  padding:16px!important;
+  border:1px solid #43252c!important;
+  background:#150e11!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:none!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  flex-wrap:nowrap!important;
+  gap:8px!important;
+  padding:12px 14px!important;
+  margin:0!important;
+  background:#100a0c!important;
+  border-bottom:1px solid #4e2a30!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-heading{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+  font-size:12px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-heading strong{font-size:12px!important;color:#fff!important}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-heading small{font-size:11px!important;color:#9e8f92!important}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields{
+  display:grid!important;
+  grid-template-columns:minmax(85px,1.1fr) auto minmax(105px,1.2fr) auto auto!important;
+  align-items:stretch!important;
+  gap:6px!important;
+  min-width:0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields :is(input,select,button){
+  display:block!important;
+  flex:none!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:36px!important;
+  height:36px!important;
+  margin:0!important;
+  padding:5px 8px!important;
+  font:500 12px/1.3 'Bai Jamjuree',sans-serif!important;
+  box-sizing:border-box!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields :is(input,select){
+  background:#0a0708!important;
+  color:#f0e5e7!important;
+  border:1px solid #5b343c!important;
+  border-radius:3px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields button{
+  width:auto!important;
+  color:#fff!important;
+  border:1px solid #90313f!important;
+  background:#741422!important;
+  cursor:pointer;
+  white-space:nowrap!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields button[data-ps-delete]{background:#1d1014!important}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-scroll :is(input:not([type=range]):not([type=color]),textarea,select){
+  background:#110b0d!important;
+  color:#f1e4e7!important;
+  border:1px solid #553038!important;
+  border-radius:3px!important;
+  font:400 14px/1.65 'Bai Jamjuree',sans-serif!important;
+  box-sizing:border-box!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-color>div{display:flex!important;gap:8px!important;align-items:center!important}
+html body .dds-panel.dds-code016-editor .dds-ps-color input[type=color]{flex:none!important;width:38px!important;height:36px!important;padding:2px!important}
+html body .dds-panel.dds-code016-editor .dds-ps-color input[type=text]{min-width:0!important;width:100%!important;flex:1!important}
+html body .dds-panel.dds-code016-editor .dds-ps-sliders{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+html body .dds-panel.dds-code016-editor textarea[data-ps-key]{display:block!important;width:100%!important;min-height:150px!important;max-height:360px!important;resize:vertical!important;overflow:auto!important;line-height:1.75!important}
+html body .dds-panel.dds-code016-editor .dds-field-full{display:block!important;margin-top:12px!important}
+html body .dds-panel.dds-code016-editor > .dds-protected-commission-layout .dds-control-section:last-child{margin-bottom:0!important}
+html body .dds-panel.dds-code016-editor > .dds-protected-commission-layout .dds-protected-commission-controls-column > .dds-control-section{
+  flex:none!important;
+  padding:12px 14px!important;
+  margin:0!important;
+  background:#100a0c!important;
+  border-top:1px solid #4a2930!important;
+}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  gap:9px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions button{
+  cursor:pointer!important;
+  min-height:39px!important;
+  padding:9px 13px!important;
+  background:#a10e20!important;
+  color:white!important;
+  border:1px solid #be3243!important;
+}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions button[data-ps-reset]{background:#1c1014!important;border-color:#513039!important}
+.dds-ps016-card{position:relative;overflow:hidden!important}
+.dds-ps016-card iframe{border:0;pointer-events:none;background:transparent}
+@media(max-width:900px){
+  html body.dds-y2k-vampire .dds-panel.dds-code016-editor.is-active > .dds-protected-commission-layout{grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important}
+  html body .dds-panel.dds-code016-editor .dds-protected-commission-preview-column{height:58dvh!important;min-height:320px!important}
+  html body .dds-panel.dds-code016-editor .dds-protected-commission-controls-column{height:74dvh!important;min-height:440px!important}
+}
+@media(max-width:560px){
+  html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields{grid-template-columns:minmax(0,1fr) auto auto!important}
+  html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields [data-ps-saves]{grid-column:1/2}
+  html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields [data-ps-save]{grid-column:2}
+  html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields [data-ps-load]{grid-column:2}
+  html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields [data-ps-delete]{grid-column:3}
+  html body .dds-panel.dds-code016-editor .dds-ps-sliders{grid-template-columns:1fr!important}
+}
