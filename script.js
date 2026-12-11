@@ -59619,6 +59619,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     ['prev','ข้อความเมนูย้อนหลัง'], ['home','ข้อความเมนูหลัก'], ['next','ข้อความเมนูถัดไป']
   ];
   const htmlEscape = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Franklin only: convert the BBCode shown in the textarea to safe, ready-to-post HTML.
+  // Escaping first prevents pasted HTML from becoming executable markup.
+  function franklinRichText(value) {
+    let result = htmlEscape(String(value ?? '').replace(/\r\n?/g,'\n').trim())
+      .replace(/\n[ \t]*\n(?:[ \t]*\n)*/g,'\n\n');
+    const tags = {b:'strong',i:'em',u:'u',s:'s'};
+    for (const [bb,html] of Object.entries(tags)) {
+      const re = new RegExp('\\['+bb+'\\]([\\s\\S]*?)\\[/'+bb+'\\]','gi');
+      result = result.replace(re, (_,inside) => '<'+html+'>'+inside+'</'+html+'>');
+    }
+    return result.replace(/\n/g,'<br>');
+  }
   const attrEscape = htmlEscape;
   const clone = o => JSON.parse(JSON.stringify(o));
   const validate = o => {
@@ -59641,14 +59653,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const sourceText = s => `\n${String(s).replace(/\r\n?/g,'\n')}\n`;
   function artwork(s) {
     const imgs=s.images.map((im,i)=>`<div><img alt="ภาพที่ ${i+1}" src="${attrEscape(im.url)}" style="object-fit:cover;object-position:${im.x}% ${im.y}%;transform:scale(${im.zoom/100});transform-origin:${im.x}% ${im.y}%;filter:${s.filter==='grayscale'?'grayscale(1)':'none'};"></div>`).join('');
-    return `<div class="frnkzreblog-wrap"><div class="frnkzreblog-card"><div class="frnkzreblog-meta"><span class="frnkztime" data-franklin-text="time">${htmlEscape(s.time)}</span>• <span data-franklin-text="name">${htmlEscape(s.name)}</span></div><div class="frnkzreblog-tags" data-franklin-text="tags">${htmlEscape(s.tags)}</div><div class="frnkzreblog-image">${imgs}</div><div class="frnkzreblog-text" data-franklin-text="body" style="white-space:pre-wrap">${htmlEscape(s.body)}</div><div class="frnkzreblog-note"><b data-franklin-text="noteTitle">${htmlEscape(s.noteTitle)}</b><span data-franklin-text="note">${htmlEscape(s.note)}</span></div><div class="frnkzreblog-stats"><span data-franklin-text="likes">${htmlEscape(s.likes)}</span> <span data-franklin-text="stats">${htmlEscape(s.stats)}</span></div></div><div class="frnkzreblog-nav"><div data-franklin-text="prev">${htmlEscape(s.prev)}</div><div class="frnkzcenter" data-franklin-text="home">${htmlEscape(s.home)}</div><div data-franklin-text="next">${htmlEscape(s.next)}</div></div></div>`;
+    return `<div class="frnkzreblog-wrap"><div class="frnkzreblog-card"><div class="frnkzreblog-meta"><span class="frnkztime" data-franklin-text="time">${htmlEscape(s.time)}</span>• <span data-franklin-text="name">${htmlEscape(s.name)}</span></div><div class="frnkzreblog-tags" data-franklin-text="tags">${htmlEscape(s.tags)}</div><div class="frnkzreblog-image">${imgs}</div><div class="frnkzreblog-text" data-franklin-text="body" style="white-space:normal!important">${franklinRichText(s.body)}</div><div class="frnkzreblog-note"><b data-franklin-text="noteTitle">${htmlEscape(s.noteTitle)}</b><span data-franklin-text="note">${franklinRichText(s.note)}</span></div><div class="frnkzreblog-stats"><span data-franklin-text="likes">${htmlEscape(s.likes)}</span> <span data-franklin-text="stats">${htmlEscape(s.stats)}</span></div></div><div class="frnkzreblog-nav"><div data-franklin-text="prev">${htmlEscape(s.prev)}</div><div class="frnkzcenter" data-franklin-text="home">${htmlEscape(s.home)}</div><div data-franklin-text="next">${htmlEscape(s.next)}</div></div></div>`;
   }
   function exportCode(s) { return `<link href="${CSS_URL}" rel="stylesheet">${artwork(s)}`; }
   function previewDoc(s) { return `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${CSS_URL}"><style>html,body{padding:0;margin:0;width:850px;min-width:850px;max-width:850px;background:transparent;overflow:hidden}body{display:flow-root}.frnkzreblog-wrap{margin-left:auto!important;margin-right:auto!important}.frnkzreblog-image img{display:block;max-width:none}</style></head><body>${artwork(s)}</body></html>`; }
   const getParts = frame => ({doc:frame?.contentDocument,root:frame?.contentDocument?.querySelector('.frnkzreblog-wrap')});
   function patch(frame,s) {
     const {root}=getParts(frame); if (!root) return false;
-    for (const [key] of textFields) {const node=root.querySelector(`[data-franklin-text="${key}"]`);if(node && node.textContent!==s[key])node.textContent=s[key];}
+    for (const [key] of textFields) {const node=root.querySelector(`[data-franklin-text="${key}"]`);if(node) { if(key==='body'||key==='note'){const rich=franklinRichText(s[key]);if(node.innerHTML!==rich)node.innerHTML=rich;}else if(node.textContent!==s[key])node.textContent=s[key]; }}
     root.querySelectorAll('.frnkzreblog-image img').forEach((image,i)=>{
       const im=s.images[i]; if(image.getAttribute('src')!==im.url)image.setAttribute('src',im.url);
       image.style.objectFit='cover'; image.style.objectPosition=`${im.x}% ${im.y}%`;
@@ -59742,7 +59754,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const root=editorPreviewRoot();if(!root)return;
     for(const [key] of textFields){
       const el=root.querySelector(`[data-franklin-text="${key}"]`);
-      if(el&&el.textContent!==state[key])el.textContent=state[key];
+      if(el){if(key==='body'||key==='note'){const rich=franklinRichText(state[key]);if(el.innerHTML!==rich)el.innerHTML=rich;}else if(el.textContent!==state[key])el.textContent=state[key];}
     }
     const images=root.querySelectorAll('.frnkzreblog-image img');
     images.forEach((image,i)=>{
@@ -59932,7 +59944,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(changed?.hasAttribute('data-franklin-field')){
       const key=changed.dataset.franklinField;
       const node=root.querySelector(`[data-franklin-text="${key}"]`);
-      if(node&&node.textContent!==state[key])node.textContent=state[key];
+      if(node){if(key==='body'||key==='note'){const rich=franklinRichText(state[key]);if(node.innerHTML!==rich)node.innerHTML=rich;}else if(node.textContent!==state[key])node.textContent=state[key];}
     }else if(changed?.hasAttribute('data-franklin-image')||changed?.hasAttribute('data-franklin-range')||changed?.hasAttribute('data-franklin-filter')){
       const indices=changed.hasAttribute('data-franklin-image')?[+changed.dataset.franklinImage]
         :changed.hasAttribute('data-franklin-range')?[+changed.dataset.franklinRange.split('-')[0]]:[0,1,2];

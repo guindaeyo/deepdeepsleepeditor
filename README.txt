@@ -1,1 +1,1 @@
-v493 — Cartier profile editor ONLY: panels align with bottom viewport edge; new editor defaults have blank images/text while retaining palette/layout controls. VIEW WORK and commission card still show the original portfolio. Named saves remain available; previous v1 autosave remains in localStorage (not overwritten). No other editors changed.
+v496 Franklin BBCode & spacing fix. Only script.js Franklin editor/preview/export formatter updated and index.html script cache key bumped. Existing CSS and cloud files unchanged.
