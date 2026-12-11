@@ -1,1 +1,1 @@
-v502 — CODE016 only: preview centered; empty initial image and text fields; color guide retained. Existing named saves preserved, prior autosave backed up under dds-code-draft-v3:code016:pre-v502-backup. Other editors unchanged.
+v503 CODE016 font loading only. Uses the original Google Fonts link, and original ddsh-psluvu.css unchanged. No font-family, font-size, previews or other code edited.

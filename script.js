@@ -60190,6 +60190,26 @@ window.__DDS_CODE016_CENTRAL__=true;
 const EDIT='editor-code016', STORE='dds-code-draft-v3:code016', NAMED=STORE+':named';
 const CSS='https://guindaeyo.github.io/deepdshop/ddsh-psluvu.css';
 const FONTS='https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Caveat:wght@400;500&display=swap';
+// v503: load the ORIGINAL code's font stylesheet in the host document too.
+// No font-family declarations are overridden; the external design CSS remains authoritative.
+function ensureOriginalFonts(){
+  if(!document.querySelector('link[data-ps016-original-fonts]')){
+    const link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href=FONTS;
+    link.setAttribute('data-ps016-original-fonts','');
+    document.head.appendChild(link);
+  }
+  if(document.fonts){
+    Promise.allSettled([
+      document.fonts.load('400 16px "Bai Jamjuree"'),
+      document.fonts.load('italic 500 16px "Cormorant Garamond"'),
+      document.fonts.load('400 16px "DM Sans"'),
+      document.fonts.load('400 16px "Caveat"')
+    ]).then(()=>{if(panel?.classList.contains('is-active'))requestAnimationFrame(fit);});
+  }
+}
+
 const colors=[['bg','พื้นหลัง','#191919'],['panel','พื้นหลังแผง','#202020'],['text','ข้อความหลัก','#e5e5e5'],['name','สีชื่อ','#ffffff'],['quote','สีโควต','#dddddd'],['border','สีเส้นขอบ','#d5d5d5'],['paper','สีกระดาษ','#e9e9e9'],['frame','สีกรอบภาพ','#f5f5f5'],['sticker','สีสติกเกอร์','#e2e2e2'],['sticker-text','ข้อความสติกเกอร์','#222222'],['star','สีดาว','#eeeeee'],['light','สีแสง','#ffffff'],['note','สีหมายเหตุ','#cccccc'],['credit','สีเครดิต','#999999']];
 const textItems=[['nameText','ชื่อ'],['quoteText','โควต'],['stickerText','ข้อความบนรูป'],['rp','เนื้อหาโรลเพลย์'],['noteLabel','หัวข้อหมายเหตุ (p.s.)'],['noteText','ข้อความหมายเหตุ']];
 const samples={nameText:'Dwight Cruze',quoteText:'I collect kisses, not promises.',stickerText:'p.s. i love u',rp:'คนนั้นเป็นใครกันนะ ใส ๆ อ๊ะ ๆ น่ากิ๊นน่ากิน เหมือนเนื้อโกเบไหมหนอ ที่มันนุ่มคอ ที่มันนุ่มลิ้น อย่างนี้สิเทรนด์เกาหลี มองดูดี ๆ นึกว่าวอนบิน โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน ชักช้าลีลามากนัก ยึกยัก ยึกยัก จะไม่ทันกิน เหมือน ๆ นั่งกินก๋วยเตี๋ยว หันหลังแว้บเดียวถูกฉกลูกชิ้น ต้องสู้ ต้องสู้ ต้องซ่า ต้องกล้า ต้องกล้า ต้องกินบ้าบิ่น โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน แต่แบบอุ๊ยดันมีจงอาง ยืนข้าง ๆ เป็นงูหวงไข่ ประมาณว่าใครแย่งแฟน ใครแย่งไปเอาตาย หวงสุดฤทธิ์ ไม่ให้ใกล้ ไม่ให้ชิดเข้าวงใน ก็แล้วใคร ใครล่ะใครจะกล้ากับเขา เจ้าที่แรง อ๊า จ้องแย่งซีน อ๊า เท้าเอววีน อ๊า ตาเขียวปั้ด อ๊า ดุคะดุ แถมหึงสู้ฟัด ก็เลยเลิกแลกหมัดกับเจ๊',noteLabel:'p.s.',noteText:'เจ้าที่แรง - สโมสรชิมิ'};
@@ -60279,6 +60299,6 @@ function fitCard(){if(!cardFrame?.contentDocument)return;const wrapper=cardFrame
 function insertCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-ps016-card]'))return;card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.ps016Card='';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-ps016-card"><iframe title="p.s. i love you preview" scrolling="no" tabindex="-1" aria-hidden="true"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE016</span><h2 class="dds-roleplay-name">p.s. i love you</h2><button class="dds-roleplay-edit" type="button" data-ps016-open>EDIT CODE <span>↗</span></button></div>`;const prev=grid.querySelector('[data-015-open]')?.closest('.dds-roleplay-card');if(prev)prev.after(card);else grid.append(card);card.querySelector('[data-ps016-open]').onclick=open;cardFrame=card.querySelector('iframe');cardFrame.addEventListener('load',()=>{fitCard();cardFrame.contentDocument?.fonts?.ready?.then(fitCard);cardFrame.contentDocument?.querySelectorAll('link,img').forEach(el=>el.addEventListener('load',fitCard,{once:true}));});cardFrame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+CSS+'"><link rel="stylesheet" href="'+FONTS.replace(/&/g,'&amp;')+'"><style>html,body{margin:0;width:700px;overflow:hidden;background:transparent}</style></head><body>'+html(galleryDefaults())+'</body></html>';if(window.ResizeObserver)new ResizeObserver(fitCard).observe(card.querySelector('.dds-ps016-card'));}
 function open(){if(!panel)createPanel();document.querySelectorAll('.dds-panel.is-active').forEach(x=>x.classList.remove('is-active'));panel.classList.add('is-active');document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');if(location.hash!=='#editor-code016')history.pushState({code016:true},'','#editor-code016');window.scrollTo(0,0);requestAnimationFrame(fit);}
 function route(){if(location.hash==='#editor-code016'){open();}else if(panel){panel.classList.remove('is-active');}}
-function init(){insertCard();createPanel();route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);if(window.ResizeObserver)new ResizeObserver(fit).observe(panel.querySelector('[data-ps-preview-viewport]'));window.addEventListener('resize',fit);}
+function init(){ensureOriginalFonts();insertCard();createPanel();route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);if(window.ResizeObserver)new ResizeObserver(fit).observe(panel.querySelector('[data-ps-preview-viewport]'));window.addEventListener('resize',fit);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
