@@ -1,1 +1,1 @@
-v499: Reduced excess whitespace below titles and above EDIT CODE buttons in the Roleplay, Profile and Review catalog cards only. Commission and all editors remain unchanged.
+v500 CODE016 only: fit complete preview within left viewport; remove Size and Effects controls; move p.s. label before note textarea; long image position/zoom sliders. No other editor modified.

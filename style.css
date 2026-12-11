@@ -17910,3 +17910,58 @@ html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions b
 :is([data-panel="roleplay"],[data-panel="profile"],[data-panel="review"]) .dds-roleplay-grid > .dds-roleplay-card > .dds-roleplay-card-body > .dds-roleplay-edit {
   margin-top:0!important;
 }
+
+/* CODE016 v500 — fit complete artboard and full-width photo controls only */
+html body .dds-panel.dds-code016-editor .dds-pslove-stage{
+  align-items:center!important;
+  justify-content:center!important;
+  padding:16px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-protected-commission-scroll .dds-ps-photo-slider{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 66px!important;
+  align-items:center!important;
+  column-gap:14px!important;
+  row-gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:13px 0 0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-photo-slider>span{
+  grid-column:1/-1!important;
+  color:#b8a6ab!important;
+  font-size:13px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-photo-slider input[type=range]{
+  display:block!important;
+  grid-column:1!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:22px!important;
+  margin:0!important;
+  padding:0!important;
+  cursor:pointer!important;
+  pointer-events:auto!important;
+  accent-color:#c11724!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-photo-slider output{
+  display:block!important;
+  grid-column:2!important;
+  min-width:0!important;
+  padding:6px!important;
+  color:#fff!important;
+  font-size:12px!important;
+  text-align:center!important;
+  border:1px solid #553038!important;
+  background:#100b0d!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-note-heading{
+  margin-top:16px!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-note-heading .dds-field{
+  display:block!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-note-heading input{
+  width:100%!important;
+}
