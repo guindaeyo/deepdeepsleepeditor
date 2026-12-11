@@ -17686,3 +17686,23 @@ html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protect
     min-height:0!important;
   }
 }
+
+
+/* CODE016 central editor isolated layout */
+.dds-code016-editor .dds-protected-commission-layout{min-height:min(780px,calc(100dvh - 115px));align-items:stretch}
+.dds-code016-editor .dds-protected-commission-preview-column,.dds-code016-editor .dds-protected-commission-controls-column{min-width:0;min-height:0}
+.dds-code016-editor .dds-protected-commission-controls-column{display:flex;flex-direction:column}
+.dds-code016-editor .dds-protected-commission-scroll{flex:1;min-height:0;overflow-y:auto}
+.dds-code016-editor .dds-pslove-stage{height:100%;min-height:460px;max-height:calc(100dvh - 190px);overflow-y:auto;overflow-x:hidden;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px 32px;scrollbar-width:none;-ms-overflow-style:none;background:#1d1d1d}
+.dds-code016-editor .dds-pslove-stage::-webkit-scrollbar,.dds-code016-editor .dds-pslove-stage *::-webkit-scrollbar{width:0;height:0;display:none}
+.dds-code016-editor .dds-pslove-scale{flex:none;position:relative;min-width:0}
+.dds-code016-editor .dds-pslove-livehost{display:block;transform-origin:top left;position:relative}
+.dds-code016-editor .dds-ps-savebar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.12);padding:12px}
+.dds-code016-editor .dds-ps-savebar strong{font-size:12px}.dds-code016-editor .dds-ps-savebar small{font-size:10px;color:#a79a9e}.dds-code016-editor .dds-ps-savebar input{flex:1 1 125px;min-width:0}.dds-code016-editor .dds-ps-savebar select{flex:1 1 170px;min-width:0}
+.dds-code016-editor .dds-ps-savebar button{padding:10px 13px;background:#72121d;border:1px solid #a22230;color:#fff;cursor:pointer;font:600 11px 'Bai Jamjuree',sans-serif}
+.dds-code016-editor .dds-ps-color>div{display:flex;gap:8px;align-items:center}.dds-code016-editor .dds-ps-color input[type=color]{flex:none;width:37px;height:35px;padding:2px}.dds-code016-editor .dds-ps-color input[type=text]{min-width:0;width:100%;flex:1}
+.dds-code016-editor .dds-ps-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dds-code016-editor textarea[data-ps-key]{display:block;width:100%;min-height:150px;resize:vertical;max-height:360px;overflow-y:auto;line-height:1.7}
+.dds-code016-editor .dds-field-full{display:block;margin-top:12px}
+.dds-ps016-card{position:relative;overflow:hidden!important}.dds-ps016-card iframe{border:0;pointer-events:none;background:transparent}
+@media(max-width:800px){.dds-code016-editor .dds-protected-commission-layout{display:block}.dds-code016-editor .dds-pslove-stage{max-height:65vh;min-height:350px}.dds-code016-editor .dds-ps-sliders{grid-template-columns:1fr}}
