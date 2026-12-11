@@ -60107,15 +60107,7 @@ if(!key||key.startsWith('texts.')){Object.entries({month:state.texts.month,year:
 if(!key||key.startsWith('layout.'))scheduleFit()}
 function fit(){if(!panel?.classList.contains('is-active')||!editorRoot)return;const viewport=panel.querySelector('[data-cartier-viewport]'),art=panel.querySelector('[data-cartier-artboard]');const available=viewport.clientWidth-28;if(available<10)return;const width=val(state.layout.width,750),scale=Math.min(1,available/width);const height=Math.max(300,editorRoot.scrollHeight);editorMount.style.width=width+'px';editorMount.style.transform=`scale(${scale})`;art.style.width=width*scale+'px';art.style.height=height*scale+'px';editorMount.style.transformOrigin='top left'}
 function scheduleFit(){if(scaleRaf)cancelAnimationFrame(scaleRaf);scaleRaf=requestAnimationFrame(()=>{scaleRaf=0;fit()})}
-function fitCartierEditorBounds(){
-  if(!panel?.classList.contains('is-active')||window.innerWidth<=900)return;
-  const layout=panel.querySelector(':scope > .dds-protected-commission-layout');
-  if(!layout)return;
-  const top=layout.getBoundingClientRect().top;
-  if(top<=0)return;
-  const available=Math.floor((window.visualViewport?.height||window.innerHeight)-top-7);
-  if(available>260)layout.style.setProperty('--cartier-editor-full-height',available+'px');
-}
+function fitCartierEditorBounds(){/* v494: CSS grid owns the Cartier editor height; no JS pixel overrides. */}
 function openEdit(routed=false){attachEditor();state=read();refreshControls();applyState();show(EDIT);if(!routed)history.pushState({},'','#'+EDIT);requestAnimationFrame(()=>{fitCartierEditorBounds();scheduleFit()});setTimeout(fitCartierEditorBounds,500)}
 function mountCartierCompleteView(host){
   // VIEW WORK intentionally does not use an iframe: fixed iframe heights truncate the film grid.

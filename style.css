@@ -17643,3 +17643,46 @@ html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protect
     height:auto!important;min-height:0!important;
   }
 }
+
+/* v494: Cartier EDIT CODE only — make both columns meet the actual bottom edge. */
+@media (min-width:901px){
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active{
+    position:fixed!important;
+    inset:0!important;
+    z-index:10030!important;
+    box-sizing:border-box!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    padding:10px 18px 0!important;
+    margin:0!important;
+    display:grid!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    row-gap:8px!important;
+    overflow:hidden!important;
+    transform:none!important;
+    background:#090608!important;
+  }
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-editor-heading{
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    align-self:start!important;
+  }
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active > .dds-protected-commission-layout{
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    margin:0!important;
+    padding:0!important;
+    align-self:stretch!important;
+    overflow:hidden!important;
+  }
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-preview-column,
+  html body.dds-y2k-vampire .dds-panel.dds-cartier-editor.is-active .dds-protected-commission-controls-column{
+    height:100%!important;
+    max-height:100%!important;
+    min-height:0!important;
+  }
+}
