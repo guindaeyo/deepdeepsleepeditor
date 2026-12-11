@@ -17988,3 +17988,7 @@ html body .dds-panel.dds-code016-editor .dds-pslove-livehost{
   max-width:none!important;
   transform-origin:top left!important;
 }
+
+/* CODE016 v502: horizontal lock on the preview artboard; no changes to other editors */
+html body .dds-panel.dds-code016-editor .dds-pslove-stage{position:relative!important;}
+html body .dds-panel.dds-code016-editor .dds-pslove-scale{position:relative!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;max-width:none!important;}

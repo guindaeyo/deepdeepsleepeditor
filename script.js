@@ -60193,9 +60193,23 @@ const FONTS='https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;
 const colors=[['bg','พื้นหลัง','#191919'],['panel','พื้นหลังแผง','#202020'],['text','ข้อความหลัก','#e5e5e5'],['name','สีชื่อ','#ffffff'],['quote','สีโควต','#dddddd'],['border','สีเส้นขอบ','#d5d5d5'],['paper','สีกระดาษ','#e9e9e9'],['frame','สีกรอบภาพ','#f5f5f5'],['sticker','สีสติกเกอร์','#e2e2e2'],['sticker-text','ข้อความสติกเกอร์','#222222'],['star','สีดาว','#eeeeee'],['light','สีแสง','#ffffff'],['note','สีหมายเหตุ','#cccccc'],['credit','สีเครดิต','#999999']];
 const textItems=[['nameText','ชื่อ'],['quoteText','โควต'],['stickerText','ข้อความบนรูป'],['rp','เนื้อหาโรลเพลย์'],['noteLabel','หัวข้อหมายเหตุ (p.s.)'],['noteText','ข้อความหมายเหตุ']];
 const samples={nameText:'Dwight Cruze',quoteText:'I collect kisses, not promises.',stickerText:'p.s. i love u',rp:'คนนั้นเป็นใครกันนะ ใส ๆ อ๊ะ ๆ น่ากิ๊นน่ากิน เหมือนเนื้อโกเบไหมหนอ ที่มันนุ่มคอ ที่มันนุ่มลิ้น อย่างนี้สิเทรนด์เกาหลี มองดูดี ๆ นึกว่าวอนบิน โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน ชักช้าลีลามากนัก ยึกยัก ยึกยัก จะไม่ทันกิน เหมือน ๆ นั่งกินก๋วยเตี๋ยว หันหลังแว้บเดียวถูกฉกลูกชิ้น ต้องสู้ ต้องสู้ ต้องซ่า ต้องกล้า ต้องกล้า ต้องกินบ้าบิ่น โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน แต่แบบอุ๊ยดันมีจงอาง ยืนข้าง ๆ เป็นงูหวงไข่ ประมาณว่าใครแย่งแฟน ใครแย่งไปเอาตาย หวงสุดฤทธิ์ ไม่ให้ใกล้ ไม่ให้ชิดเข้าวงใน ก็แล้วใคร ใครล่ะใครจะกล้ากับเขา เจ้าที่แรง อ๊า จ้องแย่งซีน อ๊า เท้าเอววีน อ๊า ตาเขียวปั้ด อ๊า ดุคะดุ แถมหึงสู้ฟัด ก็เลยเลิกแลกหมัดกับเจ๊',noteLabel:'p.s.',noteText:'เจ้าที่แรง - สโมสรชิมิ'};
-const defaults=()=>Object.assign(Object.fromEntries(colors.map(([key,,v])=>[key,v])),samples,{width:700,coverRatio:1.21,paperWidth:100,photoRatio:1.28,radius:15,gap:20,captionSize:12,numberSize:10,coverTextSize:25,lightSize:1.4,lightBlur:18,lightOpacity:0.75,grainOpacity:0.20,fontSize:15,lineHeight:1.9,rpMinHeight:300,photo:'https://i.pinimg.com/736x/bc/cc/15/bccc150889cdbbbde669640398946f2e.jpg',photoX:0,photoY:0,photoZoom:100,photoGray:true});
+const defaults=()=>Object.assign(Object.fromEntries(colors.map(([key,,v])=>[key,v])),Object.fromEntries(textItems.map(([key])=>[key,''])),{width:700,coverRatio:1.21,paperWidth:100,photoRatio:1.28,radius:15,gap:20,captionSize:12,numberSize:10,coverTextSize:25,lightSize:1.4,lightBlur:18,lightOpacity:0.75,grainOpacity:0.20,fontSize:15,lineHeight:1.9,rpMinHeight:300,photo:'',photoX:0,photoY:0,photoZoom:100,photoGray:true});
+const galleryDefaults=()=>({...defaults(),...samples,photo:'https://i.pinimg.com/736x/bc/cc/15/bccc150889cdbbbde669640398946f2e.jpg'});
 let state=defaults(),panel=null,live=null,art=null,card=null,cardFrame=null,previewScale=1,saveTimer=0;
-try{const v=JSON.parse(localStorage.getItem(STORE)||'null');if(v&&typeof v==='object')state={...defaults(),...v};}catch{}
+// One-time migration: keep the user's previous automatic draft in a backup,
+// start the CODE016 editor empty as requested, and never delete named drafts.
+const BLANK_MARKER='dds:code016:v502:blank-defaults-applied';
+try{
+  if(localStorage.getItem(BLANK_MARKER)==='1'){
+    const v=JSON.parse(localStorage.getItem(STORE)||'null');
+    if(v&&typeof v==='object')state={...defaults(),...v};
+  }else{
+    const previous=localStorage.getItem(STORE);
+    if(previous!==null)localStorage.setItem(STORE+':pre-v502-backup',previous);
+    localStorage.setItem(STORE,JSON.stringify(state));
+    localStorage.setItem(BLANK_MARKER,'1');
+  }
+}catch{}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeURL=v=>/^https?:\/\//i.test(String(v||'').trim())?String(v).trim().replace(/["<>]/g,''):'';
 const num=(v,min,max,def)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):def};
@@ -60225,7 +60239,10 @@ function fit(){
   const sc=availableWidth/w;
   if(!Number.isFinite(sc)||sc<=0)return;
   previewScale=sc;
-  stage.style.width=Math.round(w*sc)+'px';
+  stage.style.width=(w*sc)+'px';
+  stage.style.left='50%';
+  stage.style.transform='translateX(-50%)';
+  stage.style.margin='0';
   const host=live?.querySelector('.dds-pslove-livehost');
   if(host){
     host.style.width=w+'px';
@@ -60259,7 +60276,7 @@ panel.querySelector('[data-ps-delete]').onclick=()=>{const name=panel.querySelec
 for(const key of ['rp','noteText']){const t=panel.querySelector(`[data-ps-key="${key}"]`);if(typeof window.__ddsInstallBbcodeToolbarForTarget==='function')window.__ddsInstallBbcodeToolbarForTarget(t);}
 refresh();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';renderInitial();return panel;}
 function fitCard(){if(!cardFrame?.contentDocument)return;const wrapper=cardFrame.parentElement;const art=cardFrame.contentDocument.querySelector('.ddspslove-wrap');if(!art||!wrapper)return;const w=Math.max(400,art.scrollWidth||700),h=Math.max(450,art.scrollHeight||900),scale=Math.min(1,(wrapper.clientWidth||300)/w,(wrapper.clientHeight||230)/h);cardFrame.style.width=w+'px';cardFrame.style.height=h+'px';cardFrame.style.position='absolute';cardFrame.style.left='50%';cardFrame.style.top='50%';cardFrame.style.transformOrigin='top left';cardFrame.style.transform=`translate(-${w*scale/2}px,-${h*scale/2}px) scale(${scale})`;}
-function insertCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-ps016-card]'))return;card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.ps016Card='';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-ps016-card"><iframe title="p.s. i love you preview" scrolling="no" tabindex="-1" aria-hidden="true"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE016</span><h2 class="dds-roleplay-name">p.s. i love you</h2><button class="dds-roleplay-edit" type="button" data-ps016-open>EDIT CODE <span>↗</span></button></div>`;const prev=grid.querySelector('[data-015-open]')?.closest('.dds-roleplay-card');if(prev)prev.after(card);else grid.append(card);card.querySelector('[data-ps016-open]').onclick=open;cardFrame=card.querySelector('iframe');cardFrame.addEventListener('load',()=>{fitCard();cardFrame.contentDocument?.fonts?.ready?.then(fitCard);cardFrame.contentDocument?.querySelectorAll('link,img').forEach(el=>el.addEventListener('load',fitCard,{once:true}));});cardFrame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+CSS+'"><link rel="stylesheet" href="'+FONTS.replace(/&/g,'&amp;')+'"><style>html,body{margin:0;width:700px;overflow:hidden;background:transparent}</style></head><body>'+html(defaults())+'</body></html>';if(window.ResizeObserver)new ResizeObserver(fitCard).observe(card.querySelector('.dds-ps016-card'));}
+function insertCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-ps016-card]'))return;card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.ps016Card='';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-ps016-card"><iframe title="p.s. i love you preview" scrolling="no" tabindex="-1" aria-hidden="true"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE016</span><h2 class="dds-roleplay-name">p.s. i love you</h2><button class="dds-roleplay-edit" type="button" data-ps016-open>EDIT CODE <span>↗</span></button></div>`;const prev=grid.querySelector('[data-015-open]')?.closest('.dds-roleplay-card');if(prev)prev.after(card);else grid.append(card);card.querySelector('[data-ps016-open]').onclick=open;cardFrame=card.querySelector('iframe');cardFrame.addEventListener('load',()=>{fitCard();cardFrame.contentDocument?.fonts?.ready?.then(fitCard);cardFrame.contentDocument?.querySelectorAll('link,img').forEach(el=>el.addEventListener('load',fitCard,{once:true}));});cardFrame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+CSS+'"><link rel="stylesheet" href="'+FONTS.replace(/&/g,'&amp;')+'"><style>html,body{margin:0;width:700px;overflow:hidden;background:transparent}</style></head><body>'+html(galleryDefaults())+'</body></html>';if(window.ResizeObserver)new ResizeObserver(fitCard).observe(card.querySelector('.dds-ps016-card'));}
 function open(){if(!panel)createPanel();document.querySelectorAll('.dds-panel.is-active').forEach(x=>x.classList.remove('is-active'));panel.classList.add('is-active');document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');if(location.hash!=='#editor-code016')history.pushState({code016:true},'','#editor-code016');window.scrollTo(0,0);requestAnimationFrame(fit);}
 function route(){if(location.hash==='#editor-code016'){open();}else if(panel){panel.classList.remove('is-active');}}
 function init(){insertCard();createPanel();route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);if(window.ResizeObserver)new ResizeObserver(fit).observe(panel.querySelector('[data-ps-preview-viewport]'));window.addEventListener('resize',fit);}

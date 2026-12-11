@@ -1,1 +1,1 @@
-CODE016 v501: Preview is scaled to available left-column width only. Text edits update DOM in-place without iframe/recomputing scale. Taller content scrolls vertically with invisible scrollbar. Other editors unchanged.
+v502 — CODE016 only: preview centered; empty initial image and text fields; color guide retained. Existing named saves preserved, prior autosave backed up under dds-code-draft-v3:code016:pre-v502-backup. Other editors unchanged.
