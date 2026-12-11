@@ -17890,3 +17890,23 @@ html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions b
   html body .dds-panel.dds-code016-editor .dds-ps-savebar-fields [data-ps-delete]{grid-column:3}
   html body .dds-panel.dds-code016-editor .dds-ps-sliders{grid-template-columns:1fr!important}
 }
+
+/* v499 — compact catalog card footers; COMMISSION is intentionally excluded */
+:is([data-panel="roleplay"],[data-panel="profile"],[data-panel="review"]) .dds-roleplay-grid > .dds-roleplay-card {
+  min-height:0!important;
+  height:auto!important;
+  justify-content:flex-start!important;
+}
+:is([data-panel="roleplay"],[data-panel="profile"],[data-panel="review"]) .dds-roleplay-grid > .dds-roleplay-card > .dds-roleplay-card-body {
+  min-height:0!important;
+  flex:0 0 auto!important;
+  padding:13px 15px 14px!important;
+  gap:0!important;
+}
+:is([data-panel="roleplay"],[data-panel="profile"],[data-panel="review"]) .dds-roleplay-grid > .dds-roleplay-card > .dds-roleplay-card-body > .dds-roleplay-name {
+  margin:8px 0 12px!important;
+  line-height:1.5!important;
+}
+:is([data-panel="roleplay"],[data-panel="profile"],[data-panel="review"]) .dds-roleplay-grid > .dds-roleplay-card > .dds-roleplay-card-body > .dds-roleplay-edit {
+  margin-top:0!important;
+}

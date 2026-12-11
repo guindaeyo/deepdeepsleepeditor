@@ -1,1 +1,1 @@
-v498 — CODE016 editor layout unified with central editor. Only CODE016 panel markup and scoped CSS changed. Existing saved drafts and all other editors preserved.
+v499: Reduced excess whitespace below titles and above EDIT CODE buttons in the Roleplay, Profile and Review catalog cards only. Commission and all editors remain unchanged.
