@@ -17861,20 +17861,9 @@ html body .dds-panel.dds-code016-editor > .dds-protected-commission-layout .dds-
   background:#100a0c!important;
   border-top:1px solid #4a2930!important;
 }
-html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto!important;
-  gap:9px!important;
-}
-html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions button{
-  cursor:pointer!important;
-  min-height:39px!important;
-  padding:9px 13px!important;
-  background:#a10e20!important;
-  color:white!important;
-  border:1px solid #be3243!important;
-}
-html body .dds-panel.dds-code016-editor .dds-protected-commission-copy-actions button[data-ps-reset]{background:#1c1014!important;border-color:#513039!important}
+
+
+
 .dds-ps016-card{position:relative;overflow:hidden!important}
 .dds-ps016-card iframe{border:0;pointer-events:none;background:transparent}
 @media(max-width:900px){
@@ -18055,112 +18044,10 @@ html body .dds-panel.dds-code016-editor .dds-pslove-scale{position:relative!impo
   .dds-panel[data-panel^="editor-"] .dds-preview-zoom-tools button {min-width:33px;font-size:9px;}
 }
 
-/* v506 — CODE016: match the standard central editor copy dock only. */
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-protected-commission-controls-column > .dds-code016-copy{
-  flex:0 0 auto!important;
-  width:100%!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:12px 14px!important;
-  border:0!important;
-  border-top:1px solid #39252b!important;
-  border-radius:0!important;
-  background:#10090c!important;
-  box-shadow:none!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-control-title{
-  margin:0 0 10px!important;
-  padding:0 0 8px!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-protected-commission-copy-actions{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto!important;
-  gap:10px!important;
-  align-items:stretch!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-protected-commission-copy-actions>button{
-  min-height:38px!important;
-  height:38px!important;
-  font-family:var(--dds-font-main,'Bai Jamjuree',sans-serif)!important;
-  font-size:11px!important;
-  font-weight:600!important;
-  line-height:1!important;
-  white-space:nowrap!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy button[data-ps-copy]{
-  width:100%!important;
-  min-width:0!important;
-  background:linear-gradient(135deg,#ae0e22,#760a18)!important;
-  border:1px solid #bd263d!important;
-  color:#fff!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy button[data-ps-reset]{
-  width:auto!important;
-  background:#0a0809!important;
-  background-image:none!important;
-  color:#9c9395!important;
-  border:1px solid #392b30!important;
-  box-shadow:none!important;
-}
-
-/* v507 — CODE016: match the boxed copy-code panel used by the other editors. */
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-protected-commission-controls-column > .dds-code016-copy{
-  flex:0 0 auto!important;
-  display:block!important;
-  width:calc(100% - 24px)!important;
-  box-sizing:border-box!important;
-  min-height:0!important;
-  margin:0 12px 12px!important;
-  padding:13px 14px 11px!important;
-  border:1px solid #39242b!important;
-  border-radius:6px!important;
-  background:#110a0e!important;
-  box-shadow:none!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy > .dds-control-title{
-  display:flex!important;
-  align-items:center!important;
-  gap:14px!important;
-  margin:0 0 8px!important;
-  padding:0 0 9px!important;
-  border-bottom:1px dashed rgba(255,255,255,.10)!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy > .dds-control-title > span{
-  width:36px!important;
-  flex:none!important;
-  color:#d51c34!important;
-  font-size:17px!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-protected-commission-copy-actions{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:10px!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-protected-commission-copy-actions > button{
-  height:46px!important;
-  min-height:46px!important;
-  border-radius:5px!important;
-  padding:0 17px!important;
-  font-family:var(--dds-font-main,'Bai Jamjuree',sans-serif)!important;
-  font-size:11px!important;
-  letter-spacing:.11em!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy button[data-ps-copy]{
-  display:flex!important;
-  justify-content:space-between!important;
-  align-items:center!important;
-  text-align:left!important;
-  width:100%!important;
-  background:linear-gradient(180deg,#b2112c,#770b20)!important;
-  border:1px solid #c32a44!important;
-  color:#fff!important;
-}
-html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy button[data-ps-reset]{
-  background:#0b0809!important;
-  border:1px solid #3c3034!important;
-  color:#9b9296!important;
-}
-@media(max-width:560px){
- html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-protected-commission-controls-column > .dds-code016-copy{width:calc(100% - 16px)!important;margin:0 8px 8px!important;padding:10px!important;}
+/* v508 CODE016: share the central editor copy panel layout. */
+.dds-panel.dds-code016-editor .dds-protected-commission-controls-column > .dds-code016-copy {
+  flex: 0 0 auto;
+  width: calc(100% - 24px);
+  margin: 0 12px 12px;
+  box-sizing: border-box;
 }
