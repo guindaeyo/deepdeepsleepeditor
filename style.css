@@ -18054,3 +18054,51 @@ html body .dds-panel.dds-code016-editor .dds-pslove-scale{position:relative!impo
   .dds-panel[data-panel^="editor-"] .dds-preview-zoom-label {display:none;}
   .dds-panel[data-panel^="editor-"] .dds-preview-zoom-tools button {min-width:33px;font-size:9px;}
 }
+
+/* v506 — CODE016: match the standard central editor copy dock only. */
+html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-protected-commission-controls-column > .dds-code016-copy{
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:12px 14px!important;
+  border:0!important;
+  border-top:1px solid #39252b!important;
+  border-radius:0!important;
+  background:#10090c!important;
+  box-shadow:none!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-control-title{
+  margin:0 0 10px!important;
+  padding:0 0 8px!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-protected-commission-copy-actions{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  gap:10px!important;
+  align-items:stretch!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy .dds-protected-commission-copy-actions>button{
+  min-height:38px!important;
+  height:38px!important;
+  font-family:var(--dds-font-main,'Bai Jamjuree',sans-serif)!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy button[data-ps-copy]{
+  width:100%!important;
+  min-width:0!important;
+  background:linear-gradient(135deg,#ae0e22,#760a18)!important;
+  border:1px solid #bd263d!important;
+  color:#fff!important;
+}
+html body.dds-y2k-vampire .dds-panel.dds-code016-editor .dds-code016-copy button[data-ps-reset]{
+  width:auto!important;
+  background:#0a0809!important;
+  background-image:none!important;
+  color:#9c9395!important;
+  border:1px solid #392b30!important;
+  box-shadow:none!important;
+}
