@@ -60315,6 +60315,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const permitted = [50, 75, 100];
   const isEditor = panel => panel && /^editor-/.test(panel.dataset.panel || '');
   const previousTargets = new WeakMap();
+  const originalVisualStyles = new WeakMap();
+  const centeredColumns = new WeakSet();
 
   function contentStage(column) {
     return Array.from(column.children).find(element =>
@@ -60334,39 +60336,79 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return stage;
   }
 
+  function remember(target) {
+    if (!originalVisualStyles.has(target)) {
+      originalVisualStyles.set(target, {
+        scale: target.style.getPropertyValue('scale'),
+        scalePriority: target.style.getPropertyPriority('scale'),
+        origin: target.style.getPropertyValue('transform-origin'),
+        originPriority: target.style.getPropertyPriority('transform-origin'),
+        translate: target.style.getPropertyValue('translate'),
+        translatePriority: target.style.getPropertyPriority('translate')
+      });
+    }
+    return originalVisualStyles.get(target);
+  }
+  function restore(target) {
+    const saved = originalVisualStyles.get(target);
+    if (!saved) return;
+    for (const [property, value, priority] of [
+      ['scale',saved.scale,saved.scalePriority],
+      ['transform-origin',saved.origin,saved.originPriority],
+      ['translate',saved.translate,saved.translatePriority]
+    ]) {
+      if (value) target.style.setProperty(property,value,priority);
+      else target.style.removeProperty(property);
+    }
+  }
+  function usableVisual(stage) {
+    const visual = selectVisual(stage);
+    if (visual !== stage) return visual;
+    // In editors with an artboard directly inside a scroll stage, centre the
+    // actual drawing, not the viewport (whose bounding box is always centred).
+    return stage.querySelector(':scope > iframe,:scope > [data-ps-preview-scale],:scope > [data-015-preview],:scope > [class*="fit"],:scope > [class*="visual"]') || stage;
+  }
   function apply(column) {
     if (!column.isConnected) return;
     const panel = column.closest('.dds-panel');
     if (!isEditor(panel)) return;
     const percent = settings.get(column) || 100;
     const stage = contentStage(column);
-    const target = selectVisual(stage);
+    if (!stage) return;
+    const target = usableVisual(stage);
     const previous = previousTargets.get(column);
-    if (previous && previous !== target && previous.isConnected) {
-      previous.style.removeProperty('scale');
-      previous.style.removeProperty('transform-origin');
-    }
+    if (previous && previous !== target) restore(previous);
     if (!target) return;
+    remember(target);
     previousTargets.set(column, target);
-    // CSS independent `scale` composes with existing transform used by each editor.
-    // It doesn't modify layout widths, image zoom settings, or exported HTML.
-    if (percent === 100) {
-      target.style.removeProperty('scale');
-      target.style.removeProperty('transform-origin');
-    } else {
+    // Always restore the editor's native position FIRST. v504 left an old
+    // translate behind and then skipped centring on subsequent zoom changes.
+    restore(target);
+    if (percent !== 100) {
       target.style.setProperty('scale', String(percent / 100));
-      target.style.setProperty('transform-origin', 'center top');
+      target.style.setProperty('transform-origin','center top');
     }
-    // Center the entire displayed code without modifying the editor's own
-    // transform/scale/size. Only correct a measurable visual offset.
-    if (panel.classList.contains('is-active') && target !== stage &&
-        getComputedStyle(target).translate === 'none') {
-      const outer = stage.getBoundingClientRect();
-      const inner = target.getBoundingClientRect();
-      if (outer.width > 40 && inner.width > 20) {
-        const correction = Math.round((outer.left + outer.width / 2) - (inner.left + inner.width / 2));
-        if (Math.abs(correction) > 2 && Math.abs(correction) < outer.width) {
-          target.style.setProperty('translate', correction + 'px 0px');
+    // Calculate from the original, uncorrected geometry at EVERY zoom level.
+    // The independent CSS `translate` property does not replace editor-specific
+    // transforms (which position and zoom images inside the artboard).
+    if (panel.classList.contains('is-active')) {
+      const bounds = stage.getBoundingClientRect();
+      const visual = target.getBoundingClientRect();
+      if (bounds.width > 40 && visual.width > 10) {
+        const delta = (bounds.left + bounds.width / 2) - (visual.left + visual.width / 2);
+        if (Number.isFinite(delta) && Math.abs(delta) > .5) {
+          const saved = originalVisualStyles.get(target);
+          const nativeTranslate = saved?.translate || '';
+          // CSS translate X is screen-space even when scale changes. Preserve
+          // any editor-defined Y translation rather than overwriting it.
+          if (!nativeTranslate || nativeTranslate === 'none') {
+            target.style.setProperty('translate', `${Math.round(delta * 100) / 100}px 0px`);
+          } else {
+            // When the editor owns translate already, centre by adjusting
+            // stage scroll instead of clobbering its layout transform.
+            const room = stage.scrollWidth - stage.clientWidth;
+            if (room > 1) stage.scrollLeft = Math.max(0,Math.min(room,stage.scrollLeft - delta));
+          }
         }
       }
     }
@@ -60376,7 +60418,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       button.setAttribute('aria-pressed', String(selected));
     });
   }
-
 
   // Existing iframe editors may still assign srcdoc on every keystroke.
   // Reconcile only compatible, script-free HTML snapshots in place. Initial
