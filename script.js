@@ -59381,7 +59381,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   let scanQueued=false;
   const normalize=(e)=>e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?window.innerHeight:1);
   function scrollElements(column){
-    if(!column||column.closest('.dds-jasper-editor,.dds-basil-editor,.dds-franklin-editor'))return [];
+    if(!column||column.closest('.dds-jasper-editor,.dds-basil-editor'))return [];
     const nodes=[...column.querySelectorAll('*'),column];
     return nodes.filter(el=>{
       if(el.tagName==='IFRAME'||el.classList.contains('dds-jasper-stage')||el.closest('.dds-protected-commission-controls-column'))return false;
@@ -59398,7 +59398,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     el.style.setProperty('-ms-overflow-style','none','important');
   }
   function scrollColumn(column,delta){
-    if(!column||!delta||column.closest('.dds-jasper-editor,.dds-basil-editor,.dds-franklin-editor'))return false;
+    if(!column||!delta||column.closest('.dds-jasper-editor,.dds-basil-editor'))return false;
     const elements=scrollElements(column);
     // Prefer the deepest (inner) scroll surface so that a large artboard remains stationary horizontally.
     for(const el of elements){
@@ -59711,15 +59711,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function editorPreviewRoot(){return franklinEditorArt;}
   function fitFranklinEditor(){
     if(!franklinEditorHost?.isConnected || !franklinEditorStage?.isConnected || !franklinEditorArt)return;
-    const cs=getComputedStyle(franklinEditorStage);
-    const available=franklinEditorStage.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);
+    const available=franklinEditorStage.clientWidth;
     if(available<30)return;
-    const scale=Math.min(1,Math.max(.08,available/850));
-    const height=Math.max(250,franklinEditorHost.scrollHeight,franklinEditorArt.offsetTop+Math.max(franklinEditorArt.offsetHeight,franklinEditorArt.scrollHeight)+24);
-    franklinEditorWidth=850*scale;
+    const scale=Math.min(1,Math.max(.08,(available-20)/850));
+    const height=Math.max(250,franklinEditorArt.scrollHeight+24);
     franklinEditorHost.style.transform=`scale(${scale})`;
-    franklinEditorHolder.style.width=franklinEditorWidth+'px';
-    franklinEditorHolder.style.height=Math.ceil(height*scale)+'px';
+    franklinEditorHolder.style.width=(850*scale)+'px';
+    franklinEditorHolder.style.height=(height*scale)+'px';
   }
   function createFranklinEditorPreview(){
     if(franklinEditorHost?.isConnected)return;
@@ -59812,7 +59810,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function control(label,field){const multiline=['body','note','tags'].includes(field);return `<label class="dds-franklin-control"><span>${htmlEscape(label)}</span>${multiline?`<textarea data-franklin-field="${field}" rows="${field==='body'?8:3}"></textarea>`:`<input type="text" data-franklin-field="${field}" data-dds-no-bbcode>`}</label>`;}
   function ensureEditor(){if(editor?.isConnected)return;editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-franklin-editor';editor.dataset.panel=EDIT;
     const imgControls=defaults.images.map((_,i)=>`<div class="dds-franklin-image-set"><strong>รูปภาพ ${String(i+1).padStart(2,'0')}</strong><label class="dds-franklin-control"><span>ลิงก์รูปภาพ</span><input type="url" data-franklin-image="${i}" data-dds-no-bbcode></label>${[['x','ซ้าย–ขวา'],['y','ขึ้น–ลง'],['zoom','ซูม']].map(([k,n])=>`<label class="dds-franklin-control"><span>${n} <output data-franklin-output="${i}-${k}"></output></span><input type="range" min="${k==='zoom'?20:0}" max="${k==='zoom'?400:100}" step="1" data-franklin-range="${i}-${k}"></label>`).join('')}</div>`).join('');
-    editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage"></div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-franklin-savebar"><div class="dds-franklin-savebar-heading"><strong>บันทึกแบบร่าง</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-named-save-library dds-franklin-savebar-fields"><input type="text" maxlength="80" data-named-save-name data-dds-no-bbcode placeholder="กรอกชื่อการบันทึก" aria-label="ชื่อการบันทึก" autocomplete="off"><button type="button" data-named-save-create>SAVE AS</button><select data-named-save-select aria-label="เลือกไฟล์ที่บันทึก"><option value="">ยังไม่มีไฟล์บันทึก</option></select><button type="button" data-named-save-load-selected disabled>LOAD</button><button type="button" data-named-save-delete-selected disabled>DELETE</button></div></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><section class="dds-control-section dds-copy-section dds-franklin-copy-dock"><div class="dds-control-title"><span>07</span><h2>คัดลอกโคด</h2></div><div class="dds-editor-actions"><button class="dds-copy-button" type="button" data-franklin-copy>COPY CODE <span>↗</span></button><button class="dds-reset-button" type="button" data-franklin-reset>RESET</button><button class="dds-reset-button" type="button" data-franklin-back>BACK</button></div></section></div></div>`;
+    editor.innerHTML=`<div class="dds-editor-heading"><p class="dds-eyebrow">PERSONAL CODE ARCHIVE · MY OWN CODE</p><p>โคดประเภทโรลเพลย์</p></div><div class="dds-protected-commission-layout dds-franklin-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>FRANKLIN / REBLOG</strong></div><div class="dds-franklin-editor-stage"></div></div><div class="dds-protected-commission-controls-column dds-franklin-controls"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-franklin-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll dds-franklin-controls-scroll"><section class="dds-control-section"><div class="dds-control-title"><span>01</span><h2>รูปภาพและตำแหน่ง</h2></div>${imgControls}</section><section class="dds-control-section"><div class="dds-control-title"><span>02</span><h2>ฟิลเตอร์รูปภาพ</h2></div><label class="dds-franklin-control"><span>แสดงสีรูปภาพ</span><select data-franklin-filter><option value="original">สีเดิม</option><option value="grayscale">ขาวดำ</option></select></label></section><section class="dds-control-section"><div class="dds-control-title"><span>03</span><h2>ข้อความส่วนหัวและแท็ก</h2></div>${textFields.slice(0,3).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>04</span><h2>เนื้อหาโรลเพลย์</h2></div>${control('เนื้อหาโรลเพลย์','body')}</section><section class="dds-control-section"><div class="dds-control-title"><span>05</span><h2>ข้อความหมายเหตุ</h2></div>${textFields.slice(4,6).map(([key,label])=>control(label,key)).join('')}</section><section class="dds-control-section"><div class="dds-control-title"><span>06</span><h2>สถิติและเมนู</h2></div>${textFields.slice(6).map(([key,label])=>control(label,key)).join('')}</section></div><div class="dds-franklin-actions"><button type="button" data-franklin-copy>COPY CODE ↗</button><button type="button" data-franklin-reset>RESET</button><button type="button" data-franklin-back>BACK</button></div></div></div>`;
     document.querySelector('.dds-main').append(editor);
     // Handle Franklin named saves at the panel capture phase. The legacy shared
     // library may already be installed by the remote core script; its generic
@@ -59823,11 +59821,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         return data&&Array.isArray(data.saves)?data:{version:1,saves:[]};
       }catch{return {version:1,saves:[]};}
     };
-    const updateFranklinSaveButtons=()=>{
-      const select=editor.querySelector('[data-named-save-select]');
-      const valid=namedLibrary().saves.some(item=>item.id===select?.value);
-      for(const button of editor.querySelectorAll('[data-named-save-load-selected],[data-named-save-delete-selected]'))button.disabled=!valid;
-    };
     const refreshFranklinNamed=()=>{
       const host=editor.querySelector('.dds-named-save-library');
       const select=host?.querySelector('[data-named-save-select]');
@@ -59837,7 +59830,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       for(const item of saves)select.add(new Option(item.name||'ไม่มีชื่อ',item.id));
       select.value=saves.some(x=>x.id===active)?active:'';
       select.disabled=!saves.length;
-      updateFranklinSaveButtons();
+      host.querySelector('[data-named-save-load-selected]')?.toggleAttribute('disabled',!saves.length);
+      host.querySelector('[data-named-save-delete-selected]')?.toggleAttribute('disabled',!saves.length);
       const empty=host.querySelector('[data-named-save-empty]');if(empty)empty.hidden=Boolean(saves.length);
     };
     const saveFranklinNamed=()=>{
@@ -59851,7 +59845,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(previous){previous.snapshot=snapshot;previous.savedAt=now;}
       else lib.saves.push({id:`save-${now}-${Math.random().toString(36).slice(2,8)}`,name,savedAt:now,snapshot});
       try{localStorage.setItem(namedKey,JSON.stringify(lib));}catch{alert('บันทึกไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บ');return;}
-      if(input)input.value='';refreshFranklinNamed();editor.querySelector('[data-named-save-select]').value=lib.saves.find(x=>String(x.name||'').toLowerCase()===name.toLowerCase()).id;updateFranklinSaveButtons();save();
+      if(input)input.value='';refreshFranklinNamed();save();
       const status=editor.querySelector('[data-franklin-status]');if(status)status.textContent=`บันทึก “${name}” แล้ว`;
     };
     const loadFranklinNamed=()=>{
@@ -59864,29 +59858,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const status=editor.querySelector('[data-franklin-status]');
       if(status)status.textContent=`โหลด “${chosen.name}” แล้ว`;
     };
-    const deleteFranklinNamed=()=>{
-      const select=editor.querySelector('[data-named-save-select]'),lib=namedLibrary();
-      const chosen=lib.saves.find(x=>x.id===select?.value);
-      if(!chosen||!confirm(`ลบเซฟ “${chosen.name}” ออกจากเครื่องนี้หรือไม่?`))return;
-      lib.saves=lib.saves.filter(x=>x.id!==chosen.id);
-      try{localStorage.setItem(namedKey,JSON.stringify(lib));}catch{alert('ลบเซฟไม่สำเร็จ');return;}
-      refreshFranklinNamed();
-      editor.querySelector('[data-franklin-status]').textContent=`ลบ “${chosen.name}” แล้ว`;
-    };
-    editor.querySelector('[data-named-save-select]').addEventListener('change',updateFranklinSaveButtons);
-    refreshFranklinNamed();
     editor.addEventListener('click',event=>{
-      const target=event.target.closest('[data-named-save-create],[data-named-save-load-selected],[data-named-save-delete-selected]');
+      const target=event.target.closest('[data-named-save-create],[data-named-save-load-selected]');
       if(!target)return;
       event.preventDefault();event.stopImmediatePropagation();
-      if(target.matches('[data-named-save-create]'))saveFranklinNamed();else if(target.matches('[data-named-save-load-selected]'))loadFranklinNamed();else deleteFranklinNamed();
+      if(target.matches('[data-named-save-create]'))saveFranklinNamed();else loadFranklinNamed();
     },true);
     editor.addEventListener('keydown',event=>{
       if(event.key!=='Enter'||!event.target.matches('[data-named-save-name]'))return;
       event.preventDefault();event.stopImmediatePropagation();saveFranklinNamed();
     },true);
     editor.querySelector('[data-franklin-back]').onclick=returnToOwn;
-    editor.querySelector('[data-franklin-copy]').onclick=async e=>{const button=e.currentTarget;const ok=await copyText(exportCode(state));button.innerHTML=ok?'COPIED <span>✓</span>':'COPY FAILED <span>!</span>';clearTimeout(button._franklinCopyTimer);button._franklinCopyTimer=setTimeout(()=>{if(button.isConnected)button.innerHTML='COPY CODE <span>↗</span>';},1400);};
+    editor.querySelector('[data-franklin-copy]').onclick=async e=>{const ok=await copyText(exportCode(state));e.target.textContent=ok?'COPIED ✓':'COPY CODE ↗';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='COPY CODE ↗';},1400);};
     editor.querySelector('[data-franklin-reset]').onclick=()=>{if(!confirm('รีเซ็ตโคด Franklin กลับเป็นค่าเริ่มต้น?'))return;state=clone(defaults);save();populate();update();};
     editor.addEventListener('input',event=>{
       const el=event.target;if(el.hasAttribute('data-franklin-field'))state[el.dataset.franklinField]=el.value;
@@ -59946,7 +59929,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }catch(error){console.warn('Franklin saved draft restore failed',error);return false;}
     }
   };
-  function save(){const status=editor?.querySelector('[data-franklin-status]');try{localStorage.setItem(STORAGE,JSON.stringify(state));if(status)status.textContent='บันทึกล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',hour12:false});}catch{if(status)status.textContent='บันทึกไม่สำเร็จ';}}
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{}const status=editor?.querySelector('[data-franklin-status]');if(status)status.textContent='บันทึกแบบร่างแล้ว';}
   function populate(){if(!editor)return;for(const [key] of textFields){const input=editor.querySelector(`[data-franklin-field="${key}"]`);if(input)input.value=state[key];}
     editor.querySelector('[data-franklin-filter]').value=state.filter;
     for(let i=0;i<3;i++){editor.querySelector(`[data-franklin-image="${i}"]`).value=state.images[i].url;for(const k of ['x','y','zoom'])editor.querySelector(`[data-franklin-range="${i}-${k}"]`).value=state.images[i][k];}
@@ -59978,7 +59961,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }else{
       syncFranklinEditor();
     }
-    fitFranklinEditor();
     updateOutputs();
   }
   function install(){if(card?.isConnected)return true;const grid=document.querySelector('.dds-my-own-code-grid');if(!grid||!grid.querySelector('.dds-basil-card'))return false;
@@ -60292,37 +60274,241 @@ function fit(){
 function renderInitial(){if(!panel||live)return;live=panel.querySelector('[data-ps-preview-scale]');const host=document.createElement('div');host.className='dds-pslove-livehost';live.append(host);const shadow=makeShadow(host,state);art=shadow.querySelector('[data-ps-art]');shadow.querySelectorAll('link').forEach(x=>x.addEventListener('load',()=>requestAnimationFrame(syncPreviewHeight),{once:true}));if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(syncPreviewHeight)).observe(art);requestAnimationFrame(fit);}
 function patch(key){if(!live)return;const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;if(!shadow)return;if(textItems.some(([k])=>k===key)){const el=shadow.querySelector(`[data-ps-text="${key}"]`);if(el){const next=key==='rp'||key==='noteText'?rich(state[key]):esc(state[key]);if(el.innerHTML!==next)el.innerHTML=next;}}else{shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));}if(key==='width')requestAnimationFrame(fit);else if(key==='rp'||key==='noteText')requestAnimationFrame(syncPreviewHeight);}
 function fullSync(){if(!panel)return;panel.querySelectorAll('[data-ps-key]').forEach(el=>{const k=el.dataset.psKey;el.type==='checkbox'?el.checked=!!state[k]:el.value=state[k]??''});panel.querySelectorAll('[data-ps-swatch]').forEach(el=>el.value=state[el.dataset.psSwatch]);panel.querySelectorAll('[data-ps-out]').forEach(el=>{const k=el.dataset.psOut;el.textContent=state[k]+(k==='photoZoom'||k==='photoX'||k==='photoY'?'%':'')});if(live){const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));textItems.forEach(([k])=>patch(k));requestAnimationFrame(syncPreviewHeight);}}
-const TIME_KEY=STORE+':updatedAt';
-function showDraftTime(){let t=0;try{t=Number(localStorage.getItem(TIME_KEY)||0)}catch{}const status=panel?.querySelector('[data-ps-status]');if(status)status.textContent=t?'บันทึกล่าสุด '+new Date(t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',hour12:false}):'ยังไม่มีแบบร่าง';}
-function persistDraft(){try{localStorage.setItem(STORE,JSON.stringify(state));localStorage.setItem(TIME_KEY,String(Date.now()));showDraftTime();}catch{panel.querySelector('[data-ps-status]').textContent='บันทึกไม่สำเร็จ';}}
-function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(persistDraft,200)}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(STORE,JSON.stringify(state));panel.querySelector('[data-ps-status]').textContent='บันทึกอัตโนมัติแล้ว';}catch{}},200)}
 function field(label,key,type='text'){return `<label class="dds-field"><span>${label}</span><input type="${type}" data-ps-key="${key}" data-dds-field-key="code016-${key}"></label>`;}
 function slider(label,key,min,max,step=1){return `<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-ps-key="${key}" min="${min}" max="${max}" step="${step}"><output data-ps-out="${key}"></output></label>`;}
 function section(n,title,contents){return `<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${contents}</section>`;}
 function createPanel(){panel=document.createElement('section');panel.className='dds-panel dds-protected-commission-editor dds-code016-editor';panel.dataset.panel=EDIT;
-const colorFields=colors.map(([key,label])=>`<label class="dds-color-field dds-ps-color"><span>${label}</span><div><input type="color" data-ps-swatch="${key}"><input data-ps-key="${key}" type="text" spellcheck="false"></div></label>`).join('');
-const savebar=`<div class="dds-ps-savebar"><div class="dds-ps-savebar-heading"><strong>บันทึกแบบร่าง</strong><small data-ps-status>ยังไม่มีแบบร่าง</small></div><div class="dds-ps-savebar-fields"><input type="text" data-ps-save-name placeholder="กรอกชื่อการบันทึก" aria-label="ชื่อการบันทึก" autocomplete="off"><button type="button" data-ps-save>SAVE AS</button><select data-ps-saves aria-label="เลือกไฟล์ที่บันทึก"><option value="">ยังไม่มีไฟล์บันทึก</option></select><button type="button" data-ps-load>LOAD</button><button type="button" data-ps-delete>DELETE</button></div></div>`;
-panel.innerHTML=`<div class="dds-editor-heading"><div><p class="dds-eyebrow">ROLEPLAY CODE EDITOR · CODE016</p><h1>p.s. i love you</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE016 / ROLEPLAY</strong></div><div class="dds-pslove-stage" data-ps-preview-viewport><div class="dds-pslove-scale" data-ps-preview-scale></div></div></div><div class="dds-protected-commission-controls-column">${savebar}<div class="dds-protected-commission-scroll">${section('01','สีของโคด',`<div class="dds-color-grid">${colorFields}</div>`)}${section('02','รูปภาพ',`<div class="dds-form-grid">${field('URL รูปภาพ','photo','url')}<label class="dds-field"><span>ฟิลเตอร์รูปภาพ</span><select data-ps-filter><option value="gray">ขาวดำ</option><option value="normal">สีปกติ</option></select></label></div>${slider('ซ้าย–ขวา','photoX',0,100)}${slider('ขึ้น–ลง','photoY',0,100)}${slider('ซูมรูป','photoZoom',30,400)}`)}${section('03','ข้อความ',`<div class="dds-form-grid">${field('ชื่อ','nameText')}${field('โควต','quoteText')}${field('ข้อความบนรูป','stickerText')}</div><label class="dds-field dds-field-full"><span>เนื้อหาโรลเพลย์ (รองรับ BBCode)</span><textarea rows="8" data-ps-key="rp" data-dds-field-key="code016-rp"></textarea></label><div class="dds-ps-note-heading">${field('หัวข้อหมายเหตุ / p.s.','noteLabel')}</div><label class="dds-field dds-field-full"><span>หมายเหตุ (รองรับ BBCode)</span><textarea rows="4" data-ps-key="noteText" data-dds-field-key="code016-noteText"></textarea></label>`)}</div><section class="dds-control-section dds-copy-section dds-ps-copy-dock"><div class="dds-control-title"><span>04</span><h2>คัดลอกโคด</h2></div><div class="dds-editor-actions"><button class="dds-copy-button" type="button" data-ps-copy>COPY CODE <span>↗</span></button><button class="dds-reset-button" type="button" data-ps-reset>RESET</button></div></section></div></div>`;
+const colorFields=colors.map(([key,label])=>`<label class="dds-field dds-ps-color"><span>${label}</span><div><input type="color" data-ps-swatch="${key}"><input data-ps-key="${key}" type="text" spellcheck="false"></div></label>`).join('');
+const savebar=`<div class="dds-ps-savebar"><div class="dds-ps-savebar-heading"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-ps-status>พร้อมแก้ไข</small></div><div class="dds-ps-savebar-fields"><input data-ps-save-name placeholder="ชื่อแบบร่าง" aria-label="ชื่อแบบร่าง"><button type="button" data-ps-save>SAVE AS</button><select data-ps-saves aria-label="เลือกแบบร่าง"><option value="">เลือกแบบร่าง</option></select><button type="button" data-ps-load>LOAD</button><button type="button" data-ps-delete>DELETE</button></div></div>`;
+panel.innerHTML=`<div class="dds-editor-heading"><div><p class="dds-eyebrow">ROLEPLAY CODE EDITOR · CODE016</p><h1>p.s. i love you</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE016 / ROLEPLAY</strong></div><div class="dds-pslove-stage" data-ps-preview-viewport><div class="dds-pslove-scale" data-ps-preview-scale></div></div></div><div class="dds-protected-commission-controls-column">${savebar}<div class="dds-protected-commission-scroll">${section('01','สีทั้งหมด',`<div class="dds-form-grid">${colorFields}</div>`)}${section('02','รูปภาพ',`<div class="dds-form-grid">${field('URL รูปภาพ','photo','url')}<label class="dds-field"><span>ฟิลเตอร์รูปภาพ</span><select data-ps-filter><option value="gray">ขาวดำ</option><option value="normal">สีปกติ</option></select></label></div>${slider('ซ้าย–ขวา','photoX',0,100)}${slider('ขึ้น–ลง','photoY',0,100)}${slider('ซูมรูป','photoZoom',30,400)}`)}${section('03','ข้อความ',`<div class="dds-form-grid">${field('ชื่อ','nameText')}${field('โควต','quoteText')}${field('ข้อความบนรูป','stickerText')}</div><label class="dds-field dds-field-full"><span>เนื้อหาโรลเพลย์ (รองรับ BBCode)</span><textarea rows="8" data-ps-key="rp" data-dds-field-key="code016-rp"></textarea></label><div class="dds-ps-note-heading">${field('หัวข้อหมายเหตุ / p.s.','noteLabel')}</div><label class="dds-field dds-field-full"><span>หมายเหตุ (รองรับ BBCode)</span><textarea rows="4" data-ps-key="noteText" data-dds-field-key="code016-noteText"></textarea></label>`)}</div>${section('04','คัดลอกโคด','<div class="dds-protected-commission-copy-actions"><button type="button" data-ps-copy>COPY CODE ↗</button><button type="button" data-ps-reset>RESET</button></div>')}</div></div>`;
 document.querySelector('.dds-main')?.append(panel);
 panel.querySelectorAll('[data-ps-key]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.psKey;state[k]=el.type==='range'?Number(el.value):el.value;if(colors.some(([c])=>c===k)){if(/^#[a-f0-9]{6}$/i.test(el.value))panel.querySelector(`[data-ps-swatch="${k}"]`).value=el.value;}const out=panel.querySelector(`[data-ps-out="${k}"]`);if(out)out.textContent=state[k]+(['photoX','photoY','photoZoom'].includes(k)?'%':'');patch(k);scheduleSave();}));
 panel.querySelectorAll('[data-ps-swatch]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.psSwatch;state[k]=el.value;panel.querySelector(`[data-ps-key="${k}"]`).value=el.value;patch(k);scheduleSave()}));
 panel.querySelector('[data-ps-filter]').onchange=e=>{state.photoGray=e.target.value==='gray';patch('photoGray');scheduleSave();};
-panel.querySelector('[data-ps-copy]').onclick=async()=>{const value=exportHTML(state),button=panel.querySelector('[data-ps-copy]');let copied=false;try{await navigator.clipboard.writeText(value);copied=true;}catch{const input=document.createElement('textarea');input.value=value;document.body.append(input);input.select();try{copied=document.execCommand('copy');}catch{}finally{input.remove();}}button.innerHTML=copied?'COPIED <span>✓</span>':'COPY FAILED <span>!</span>';clearTimeout(button._psCopyTimer);button._psCopyTimer=setTimeout(()=>{button.innerHTML='COPY CODE <span>↗</span>';},1200);};
+panel.querySelector('[data-ps-copy]').onclick=async()=>{const value=exportHTML(state);try{await navigator.clipboard.writeText(value);panel.querySelector('[data-ps-status]').textContent='คัดลอกโคดแล้ว';}catch{const input=document.createElement('textarea');input.value=value;document.body.append(input);input.select();document.execCommand('copy');input.remove();panel.querySelector('[data-ps-status]').textContent='คัดลอกโคดแล้ว';}};
 panel.querySelector('[data-ps-reset]').onclick=()=>{state=defaults();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';scheduleSave()};
 const named=()=>{try{return JSON.parse(localStorage.getItem(NAMED)||'{}')||{}}catch{return {}}};
-const select=panel.querySelector('[data-ps-saves]');
-const updateSaveButtons=()=>{const valid=!!select.value&&Object.prototype.hasOwnProperty.call(named(),select.value);panel.querySelector('[data-ps-load]').disabled=!valid;panel.querySelector('[data-ps-delete]').disabled=!valid;};
-const refresh=()=>{const selected=select.value;const names=Object.keys(named());select.replaceChildren(new Option(names.length?'กดเพื่อเลือกไฟล์ที่บันทึก':'ยังไม่มีไฟล์บันทึก',''));names.forEach(name=>select.add(new Option(name,name)));select.value=names.includes(selected)?selected:'';updateSaveButtons();};
-select.addEventListener('change',updateSaveButtons);
-panel.querySelector('[data-ps-save]').onclick=()=>{const name=panel.querySelector('[data-ps-save-name]').value.trim();if(!name){panel.querySelector('[data-ps-status]').textContent='กรุณากรอกชื่อแบบร่าง';return;}const saves=named();saves[name]={...state};localStorage.setItem(NAMED,JSON.stringify(saves));refresh();select.value=name;updateSaveButtons();clearTimeout(saveTimer);persistDraft();};
+const refresh=()=>{const select=panel.querySelector('[data-ps-saves]');const selected=select.value;select.innerHTML='<option value="">เลือกแบบร่าง</option>';Object.keys(named()).forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;select.append(option)});select.value=selected;};
+panel.querySelector('[data-ps-save]').onclick=()=>{const name=panel.querySelector('[data-ps-save-name]').value.trim();if(!name){panel.querySelector('[data-ps-status]').textContent='กรุณากรอกชื่อแบบร่าง';return;}const saves=named();saves[name]={...state};localStorage.setItem(NAMED,JSON.stringify(saves));refresh();panel.querySelector('[data-ps-saves]').value=name;panel.querySelector('[data-ps-status]').textContent='บันทึก '+name+' แล้ว';};
 panel.querySelector('[data-ps-load]').onclick=()=>{const name=panel.querySelector('[data-ps-saves]').value;const saved=named()[name];if(!saved)return;state={...defaults(),...saved};fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';scheduleSave();};
 panel.querySelector('[data-ps-delete]').onclick=()=>{const name=panel.querySelector('[data-ps-saves]').value;if(!name)return;const saves=named();delete saves[name];localStorage.setItem(NAMED,JSON.stringify(saves));refresh();};
 for(const key of ['rp','noteText']){const t=panel.querySelector(`[data-ps-key="${key}"]`);if(typeof window.__ddsInstallBbcodeToolbarForTarget==='function')window.__ddsInstallBbcodeToolbarForTarget(t);}
-refresh();showDraftTime();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';renderInitial();return panel;}
+refresh();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';renderInitial();return panel;}
 function fitCard(){if(!cardFrame?.contentDocument)return;const wrapper=cardFrame.parentElement;const art=cardFrame.contentDocument.querySelector('.ddspslove-wrap');if(!art||!wrapper)return;const w=Math.max(400,art.scrollWidth||700),h=Math.max(450,art.scrollHeight||900),scale=Math.min(1,(wrapper.clientWidth||300)/w,(wrapper.clientHeight||230)/h);cardFrame.style.width=w+'px';cardFrame.style.height=h+'px';cardFrame.style.position='absolute';cardFrame.style.left='50%';cardFrame.style.top='50%';cardFrame.style.transformOrigin='top left';cardFrame.style.transform=`translate(-${w*scale/2}px,-${h*scale/2}px) scale(${scale})`;}
 function insertCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-ps016-card]'))return;card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.ps016Card='';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-ps016-card"><iframe title="p.s. i love you preview" scrolling="no" tabindex="-1" aria-hidden="true"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE016</span><h2 class="dds-roleplay-name">p.s. i love you</h2><button class="dds-roleplay-edit" type="button" data-ps016-open>EDIT CODE <span>↗</span></button></div>`;const prev=grid.querySelector('[data-015-open]')?.closest('.dds-roleplay-card');if(prev)prev.after(card);else grid.append(card);card.querySelector('[data-ps016-open]').onclick=open;cardFrame=card.querySelector('iframe');cardFrame.addEventListener('load',()=>{fitCard();cardFrame.contentDocument?.fonts?.ready?.then(fitCard);cardFrame.contentDocument?.querySelectorAll('link,img').forEach(el=>el.addEventListener('load',fitCard,{once:true}));});cardFrame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+CSS+'"><link rel="stylesheet" href="'+FONTS.replace(/&/g,'&amp;')+'"><style>html,body{margin:0;width:700px;overflow:hidden;background:transparent}</style></head><body>'+html(galleryDefaults())+'</body></html>';if(window.ResizeObserver)new ResizeObserver(fitCard).observe(card.querySelector('.dds-ps016-card'));}
 function open(){if(!panel)createPanel();document.querySelectorAll('.dds-panel.is-active').forEach(x=>x.classList.remove('is-active'));panel.classList.add('is-active');document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');if(location.hash!=='#editor-code016')history.pushState({code016:true},'','#editor-code016');window.scrollTo(0,0);requestAnimationFrame(fit);}
 function route(){if(location.hash==='#editor-code016'){open();}else if(panel){panel.classList.remove('is-active');}}
 function init(){ensureOriginalFonts();insertCard();createPanel();route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);if(window.ResizeObserver)new ResizeObserver(fit).observe(panel.querySelector('[data-ps-preview-viewport]'));window.addEventListener('resize',fit);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+
+/* v504 — Universal editor preview viewing scale. This never changes exported code. */
+(() => {
+  'use strict';
+  if (window.__DDS_EDITOR_PREVIEW_VIEW_ZOOM_V504__) return;
+  window.__DDS_EDITOR_PREVIEW_VIEW_ZOOM_V504__ = true;
+
+  const columnSelector = '.dds-editor-preview-column,.dds-protected-commission-preview-column,.dds-aph-preview-column,[class*="preview-column"]';
+  const settings = new WeakMap();
+  const permitted = [50, 75, 100];
+  const isEditor = panel => panel && /^editor-/.test(panel.dataset.panel || '');
+  const previousTargets = new WeakMap();
+
+  function contentStage(column) {
+    return Array.from(column.children).find(element =>
+      !element.matches('.dds-editor-preview-top,.dds-preview-zoom-tools,.dds-code015-top') &&
+      !element.hasAttribute('data-dds-preview-zoom-bar') &&
+      !/preview-top|editor-preview-top/.test(element.className || '')
+    ) || null;
+  }
+
+  function selectVisual(stage) {
+    if (!stage) return null;
+    const direct = Array.from(stage.children).filter(el =>
+      !el.matches('[data-dds-preview-zoom-bar],.dds-preview-zoom-tools')
+    );
+    if (direct.length === 1) return direct[0];
+    // Preview types without an inner artboard can scale their viewport directly.
+    return stage;
+  }
+
+  function apply(column) {
+    if (!column.isConnected) return;
+    const panel = column.closest('.dds-panel');
+    if (!isEditor(panel)) return;
+    const percent = settings.get(column) || 100;
+    const stage = contentStage(column);
+    const target = selectVisual(stage);
+    const previous = previousTargets.get(column);
+    if (previous && previous !== target && previous.isConnected) {
+      previous.style.removeProperty('scale');
+      previous.style.removeProperty('transform-origin');
+    }
+    if (!target) return;
+    previousTargets.set(column, target);
+    // CSS independent `scale` composes with existing transform used by each editor.
+    // It doesn't modify layout widths, image zoom settings, or exported HTML.
+    if (percent === 100) {
+      target.style.removeProperty('scale');
+      target.style.removeProperty('transform-origin');
+    } else {
+      target.style.setProperty('scale', String(percent / 100));
+      target.style.setProperty('transform-origin', 'center top');
+    }
+    // Center the entire displayed code without modifying the editor's own
+    // transform/scale/size. Only correct a measurable visual offset.
+    if (panel.classList.contains('is-active') && target !== stage &&
+        getComputedStyle(target).translate === 'none') {
+      const outer = stage.getBoundingClientRect();
+      const inner = target.getBoundingClientRect();
+      if (outer.width > 40 && inner.width > 20) {
+        const correction = Math.round((outer.left + outer.width / 2) - (inner.left + inner.width / 2));
+        if (Math.abs(correction) > 2 && Math.abs(correction) < outer.width) {
+          target.style.setProperty('translate', correction + 'px 0px');
+        }
+      }
+    }
+    column.querySelectorAll('[data-dds-preview-zoom]').forEach(button => {
+      const selected = Number(button.dataset.ddsPreviewZoom) === percent;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+
+  // Existing iframe editors may still assign srcdoc on every keystroke.
+  // Reconcile only compatible, script-free HTML snapshots in place. Initial
+  // navigation, scripts and stylesheet changes deliberately use native loading.
+  const nativeSrcdoc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc');
+  function patchTree(current, next) {
+    if (!current || !next || current.nodeType !== next.nodeType || current.nodeName !== next.nodeName) {
+      current?.replaceWith(next.cloneNode(true)); return;
+    }
+    if (current.nodeType === Node.TEXT_NODE || current.nodeType === Node.COMMENT_NODE) {
+      if (current.nodeValue !== next.nodeValue) current.nodeValue = next.nodeValue;
+      return;
+    }
+    if (current.nodeType !== Node.ELEMENT_NODE) return;
+    for (const a of Array.from(current.attributes)) {
+      if (!next.hasAttribute(a.name)) current.removeAttribute(a.name);
+    }
+    for (const a of Array.from(next.attributes)) {
+      if (current.getAttribute(a.name) !== a.value) current.setAttribute(a.name, a.value);
+    }
+    const a = Array.from(current.childNodes), b = Array.from(next.childNodes);
+    for (let i = 0; i < Math.min(a.length, b.length); i++) patchTree(a[i], b[i]);
+    for (let i = a.length - 1; i >= b.length; i--) current.childNodes[i].remove();
+    for (let i = a.length; i < b.length; i++) current.appendChild(b[i].cloneNode(true));
+  }
+  function safeInPlaceUpdate(frame, source) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc?.body || doc.readyState !== 'complete' || !doc.head || !source.includes('<')) return false;
+      const replacement = new DOMParser().parseFromString(source, 'text/html');
+      if (!replacement?.body || !replacement.head || !doc.body.children.length) return false;
+      const links = head => Array.from(head.querySelectorAll('link[rel="stylesheet"]')).map(x => x.href).join('\n');
+      if (links(doc.head) !== links(replacement.head)) return false;
+      const scripts = head => Array.from(head.querySelectorAll('script')).map(x => x.outerHTML).join('\n');
+      if (scripts(doc) !== scripts(replacement)) return false;
+      if (doc.head.querySelectorAll('style').length !== replacement.head.querySelectorAll('style').length) return false;
+      // Different body element counts/types imply a full layout change: don't alter navigation semantics.
+      if (doc.body.firstElementChild?.tagName !== replacement.body.firstElementChild?.tagName) return false;
+      const before = doc.scrollingElement?.scrollTop || 0;
+      doc.head.querySelectorAll('style').forEach((oldStyle, index) => {
+        const nextStyle = replacement.head.querySelectorAll('style')[index];
+        if (oldStyle.textContent !== nextStyle.textContent) oldStyle.textContent = nextStyle.textContent;
+      });
+      patchTree(doc.body, replacement.body);
+      if (doc.scrollingElement) doc.scrollingElement.scrollTop = before;
+      return true;
+    } catch { return false; }
+  }
+  function stabilizeFrame(frame) {
+    if (!nativeSrcdoc?.get || !nativeSrcdoc?.set || frame.dataset.ddsStableIframeV504) return;
+    frame.dataset.ddsStableIframeV504 = 'true';
+    let lastSource = nativeSrcdoc.get.call(frame);
+    try {
+      Object.defineProperty(frame, 'srcdoc', {
+        configurable: true,
+        get() { return lastSource; },
+        set(value) {
+          const next = String(value ?? '');
+          if (next === lastSource) return;
+          if (safeInPlaceUpdate(frame, next)) { lastSource = next; return; }
+          lastSource = next;
+          nativeSrcdoc.set.call(frame, next);
+        }
+      });
+    } catch { /* Browser doesn't allow instance accessors: keep native behavior. */ }
+  }
+  function attach(column) {
+    if (!column || !column.isConnected || !isEditor(column.closest('.dds-panel'))) return;
+    const head = column.querySelector(':scope > .dds-editor-preview-top, :scope > [class*="preview-top"]');
+    if (!head) return;
+    if (!settings.has(column)) settings.set(column, 100);
+    column.querySelectorAll('iframe').forEach(stabilizeFrame);
+    if (!head.querySelector('[data-dds-preview-zoom-bar]')) {
+      const bar = document.createElement('div');
+      bar.className = 'dds-preview-zoom-tools';
+      bar.dataset.ddsPreviewZoomBar = 'true';
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', 'ขนาดพรีวิว');
+      bar.innerHTML = '<span class="dds-preview-zoom-label">ขนาดพรีวิว</span>' + permitted.map(value =>
+        `<button type="button" data-dds-preview-zoom="${value}" aria-label="ขนาดพรีวิว ${value}%" aria-pressed="${value === 100}">${value}%</button>`
+      ).join('');
+      bar.addEventListener('click', event => {
+        const button = event.target.closest('[data-dds-preview-zoom]');
+        if (!button) return;
+        const next = Number(button.dataset.ddsPreviewZoom);
+        if (!permitted.includes(next)) return;
+        settings.set(column, next);
+        apply(column);
+      });
+      const centerLabel = head.querySelector(':scope > span');
+      if (centerLabel) centerLabel.after(bar);
+      else head.append(bar);
+    }
+    apply(column);
+  }
+
+  function scan() {
+    document.querySelectorAll('.dds-panel[data-panel^="editor-"]').forEach(panel => {
+      panel.querySelectorAll(columnSelector).forEach(attach);
+    });
+  }
+
+  let scanFrame = 0;
+  function queueScan() {
+    if (scanFrame) return;
+    scanFrame = requestAnimationFrame(() => { scanFrame = 0; scan(); });
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type !== 'childList') continue;
+      const panel = record.target.nodeType === 1 && record.target.closest?.('.dds-panel');
+      const addedEditor = Array.from(record.addedNodes).some(node => node.nodeType === 1 &&
+        (node.matches?.('.dds-panel[data-panel^="editor-"],'+columnSelector) ||
+         node.querySelector?.('.dds-panel[data-panel^="editor-"],'+columnSelector)));
+      if (addedEditor || (!panel && Array.from(record.addedNodes).some(node=>node.nodeType===1))) {
+        queueScan(); return;
+      }
+      // If an editor replaced its preview visual, reapply only the viewing scale.
+      if (panel && isEditor(panel)) {
+        const column = record.target.closest?.(columnSelector);
+        if (column && Array.from(record.addedNodes).some(n => n.nodeType === 1 && (n.matches?.('iframe') || n.querySelector?.('iframe')))) { queueScan(); return; }
+        if (column && previousTargets.get(column) && !previousTargets.get(column).isConnected) {
+          queueScan(); return;
+        }
+      }
+    }
+  });
+  function init() {
+    scan();
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
+  window.addEventListener('hashchange', queueScan);
 })();
