@@ -1,1 +1,1 @@
-v530 — Farewell 2026 VIEW WORK scroll: forward wheel/touch/keyboard events from the preview iframe to its outer scroll viewport. Based on v529. No other editor or save changes.
+v531 — Cartier De Pelissier COMMISSION PROFILE: replace only showcase card preview and VIEW WORK image links (cover, #6, #8, #9) with supplied iili.io URLs. Existing editor state, saved drafts, CSS and Cloud unchanged. Based on v530.
