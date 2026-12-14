@@ -14043,9 +14043,10 @@ ${stylesheetLinks}
     const occurrence = new Map();
     const candidates = Array.from(panel.querySelectorAll("input, textarea, select, [contenteditable='true']"));
 
-    candidates.forEach((field, index) => {
+    let eligibleIndex=0;
+    candidates.forEach((field) => {
       if (!isSavableField(field)) return;
-      const identity = fieldIdentity(field, index);
+      const identity = fieldIdentity(field, eligibleIndex++);
       const sig = `${identity.type}:${identity.value}`;
       const count = occurrence.get(sig) || 0;
       occurrence.set(sig, count + 1);
@@ -14213,7 +14214,7 @@ ${stylesheetLinks}
     let session = undoSessions.get(panel);
     if (!session) {
       const first = captureSnapshot(panel);
-      session = {steps:[first], signature:normalizedSnapshot(first), timer:null, restoring:false};
+      session = {steps:[first], redo:[], signature:normalizedSnapshot(first), timer:null, restoring:false};
       undoSessions.set(panel,session);
     }
     return session;
@@ -14228,9 +14229,9 @@ ${stylesheetLinks}
     if(signature===session.signature) return;
     session.steps.push(next);
     if(session.steps.length>UNDO_LIMIT) session.steps.shift();
+    session.redo=[];
     session.signature=signature;
-    const button=panel.querySelector('[data-named-save-undo]');
-    if(button) button.disabled=session.steps.length<2;
+    updateHistoryButtons(panel);
   }
 
   function scheduleUndoCheckpoint(panel, now=false) {
@@ -14241,42 +14242,69 @@ ${stylesheetLinks}
     else session.timer=setTimeout(()=>saveUndoCheckpoint(panel),350);
   }
 
+  function updateHistoryButtons(panel){
+    const session=undoSession(panel);
+    panel.querySelectorAll('[data-named-save-undo]').forEach(btn=>btn.disabled=session.steps.length<2);
+    panel.querySelectorAll('[data-named-save-redo]').forEach(btn=>btn.disabled=!session.redo.length);
+  }
+
+  function applyHistorySnapshot(host,panel,snapshot,message){
+    const session=undoSession(panel);
+    session.restoring=true;
+    let okay=false;
+    try { okay=restoreSnapshot(panel,snapshot); }
+    finally {
+      if(okay)session.signature=normalizedSnapshot(snapshot);
+      window.setTimeout(()=>{session.restoring=false;updateHistoryButtons(panel);},240);
+      updateHistoryButtons(panel);
+    }
+    if(okay)notify(message);
+    return okay;
+  }
+
   function undoLastEdit(host,panel) {
     const session=undoSession(panel);
-    if(session.restoring) return;
+    if(session.restoring)return;
     clearTimeout(session.timer);
-    // Take the latest in-progress change into account before undoing.
     saveUndoCheckpoint(panel);
     if(session.steps.length<2){notify('ยังไม่มีการแก้ไขให้ย้อนกลับ');return;}
     const current=session.steps.pop();
     const previous=session.steps[session.steps.length-1];
-    session.restoring=true;
-    try {
-      if(!restoreSnapshot(panel,previous)) {
-        session.steps.push(current);
-        notify('ไม่สามารถย้อนการแก้ไขนี้ได้');
-        return;
-      }
-      session.signature=normalizedSnapshot(previous);
-      notify('ย้อนกลับไปก่อนการแก้ไขล่าสุดแล้ว');
-    } finally {
-      // input events emitted by the editor during restore must not be recorded as edits.
-      setTimeout(()=>{session.restoring=false;},200);
-      const btn=host.querySelector('[data-named-save-undo]');
-      if(btn) btn.disabled=session.steps.length<2;
+    session.redo.push(current);
+    if(session.redo.length>UNDO_LIMIT)session.redo.shift();
+    if(!applyHistorySnapshot(host,panel,previous,'UNDO — ย้อนการแก้ไขแล้ว')){
+      session.redo.pop();session.steps.push(current);session.signature=normalizedSnapshot(current);
+      notify('ไม่สามารถย้อนการแก้ไขนี้ได้');
     }
+    updateHistoryButtons(panel);
+  }
+
+  function redoLastEdit(host,panel){
+    const session=undoSession(panel);
+    if(session.restoring)return;
+    clearTimeout(session.timer);
+    if(!session.redo.length){notify('ไม่มีการแก้ไขให้ทำซ้ำ');return;}
+    const next=session.redo.pop();
+    session.steps.push(next);
+    if(session.steps.length>UNDO_LIMIT)session.steps.shift();
+    if(!applyHistorySnapshot(host,panel,next,'REDO — กลับไปใช้การแก้ไขถัดไปแล้ว')){
+      session.steps.pop();session.redo.push(next);
+      notify('ไม่สามารถทำซ้ำการแก้ไขนี้ได้');
+    }
+    updateHistoryButtons(panel);
   }
 
   function beginUndoTracking(host,panel) {
-    undoSession(panel);
+    const session=undoSession(panel);
+    if(session.tracking){updateHistoryButtons(panel);return;}
+    session.tracking=true;
     panel.addEventListener('focusin',event=>{
       if(!isSavableField(event.target))return;
-      const session=undoSession(panel);
-      // The editor may populate saved state after constructing its panel.
-      if(session.steps.length===1){
+      const current=undoSession(panel);
+      if(current.steps.length===1 && !current.redo.length){
         const latest=captureSnapshot(panel);
-        session.steps[0]=latest;
-        session.signature=normalizedSnapshot(latest);
+        current.steps[0]=latest;
+        current.signature=normalizedSnapshot(latest);
       }
     },true);
     panel.addEventListener('input',event=>{
@@ -14287,7 +14315,11 @@ ${stylesheetLinks}
       if(!isSavableField(event.target))return;
       scheduleUndoCheckpoint(panel,true);
     },true);
-    host.querySelector('[data-named-save-undo]')?.addEventListener('click',()=>undoLastEdit(host,panel));
+    panel.addEventListener('click',event=>{
+      if(event.target.closest('[data-named-save-undo]')){event.preventDefault();undoLastEdit(host,panel);}
+      else if(event.target.closest('[data-named-save-redo]')){event.preventDefault();redoLastEdit(host,panel);}
+    });
+    updateHistoryButtons(panel);
   }
 
   function updateSelected(host,panel) {
@@ -14441,6 +14473,7 @@ ${stylesheetLinks}
     saveUndoCheckpoint(panel);
     const historySession=undoSession(panel);
     historySession.restoring=true;
+    historySession.redo=[];
     if (!restoreSnapshot(panel, save.snapshot)) {
       historySession.restoring=false;
       notify("โหลดไฟล์บันทึกไม่สำเร็จ");
@@ -14487,7 +14520,7 @@ ${stylesheetLinks}
         <button type="button" data-named-save-update-selected disabled>UPDATE</button>
         <button type="button" data-named-save-delete-selected>DELETE</button>
       </div>
-      <div class="dds-named-save-history"><button type="button" data-named-save-undo disabled>↶ UNDO</button><small>ย้อนการแก้ไขล่าสุด (ไม่เขียนทับเซฟ)</small></div>
+      <div class="dds-named-save-history"><button type="button" data-named-save-undo disabled>↶ UNDO</button><button type="button" data-named-save-redo disabled>↷ REDO</button><small>UNDO ย้อนกลับ · REDO ทำซ้ำ (ไม่ทับเซฟ)</small></div>
       <p class="dds-named-save-empty" data-named-save-empty>ยังไม่มีไฟล์บันทึก</p>
     `;
 
@@ -14550,18 +14583,42 @@ ${stylesheetLinks}
     buildNamedUi(host, panel);
   }
 
-  function scan(root = document) {
-    root.querySelectorAll?.(".dds-draft-manager, .dds-protected-commission-draft").forEach(upgradeHost);
+  function isEditorPanelForSharedTools(panel){
+    if(!panel || !panel.matches('.dds-panel') || !panel.dataset.panel)return false;
+    const key=panel.dataset.panel;
+    return (key.startsWith('editor-') || key.endsWith('-editor') || panel.classList.contains('dds-protected-commission-editor'))
+      && !!panel.querySelector('input:not([type="hidden"]),textarea,select,[contenteditable="true"]');
   }
 
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (!(node instanceof Element)) return;
-        if (node.matches(".dds-draft-manager, .dds-protected-commission-draft")) upgradeHost(node);
-        scan(node);
-      });
-    });
+  function addSharedToolsToUnmanagedEditor(panel){
+    if(!isEditorPanelForSharedTools(panel))return;
+    if(panel.querySelector('.dds-named-save-library, .dds-draft-manager, .dds-protected-commission-draft'))return;
+    if(panel.querySelector('[data-dds-shared-save-host]'))return;
+    const column=panel.querySelector('.dds-protected-commission-controls-column,.dds-editor-tools-column,.dds-editor-controls,.dds-editor-sidebar,.dds-ps-controls,[class*="controls-column"],[class*="tools-column"],.dds-editor-heading');
+    if(!column)return;
+    const host=document.createElement('div');
+    host.className='dds-draft-manager dds-central-generic-save-host';
+    host.dataset.ddsSharedSaveHost='';
+    host.innerHTML='<div class="dds-draft-manager-copy"><strong>บันทึกแบบร่างกลาง</strong></div>';
+    if(column.matches('.dds-editor-controls'))column.parentElement?.insertBefore(host,column);
+    else if(column.matches('.dds-editor-heading'))column.after(host);
+    else column.prepend(host);
+    upgradeHost(host);
+  }
+
+  function scan(root = document) {
+    if(root instanceof Element){
+      if(root.matches('.dds-draft-manager, .dds-protected-commission-draft'))upgradeHost(root);
+      if(root.matches('.dds-panel'))addSharedToolsToUnmanagedEditor(root);
+    }
+    root.querySelectorAll?.('.dds-draft-manager, .dds-protected-commission-draft').forEach(upgradeHost);
+    root.querySelectorAll?.('.dds-panel').forEach(addSharedToolsToUnmanagedEditor);
+  }
+
+  let scanFrame=0;
+  const observer = new MutationObserver(()=>{
+    if(scanFrame)return;
+    scanFrame=requestAnimationFrame(()=>{scanFrame=0;scan();});
   });
 
   function install() {

@@ -18098,3 +18098,11 @@ html body .dds-panel.dds-code016-editor .dds-ps-savebar :is(.dds-named-save-crea
 @media(max-width:700px){.dds-named-save-picker{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dds-named-save-picker select{grid-column:1/-1!important}.dds-named-save-picker button{min-width:0}}
 .dds-named-save-library>.dds-named-save-history{grid-column:1/-1!important}
 @media(min-width:701px){.dds-named-save-picker{grid-template-columns:minmax(0,1fr) repeat(3,auto)!important}}
+
+/* v517 — common editor UPDATE / UNDO / REDO */
+.dds-named-save-history [data-named-save-redo]{min-height:28px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);background:#161012;color:#f4eded;font:600 10px var(--dds-font-main,'Bai Jamjuree',sans-serif);cursor:pointer;white-space:nowrap}
+.dds-named-save-history [data-named-save-redo]:disabled{opacity:.35;cursor:not-allowed}
+.dds-central-generic-save-host{display:block;width:100%;margin:0 0 12px;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(255,255,255,.12);background:#130b0e}
+.dds-central-generic-save-host>.dds-draft-manager-copy{margin-bottom:8px}
+.dds-central-generic-save-host .dds-named-save-library{width:100%;min-width:0}
+.dds-named-save-history{flex-wrap:wrap}
