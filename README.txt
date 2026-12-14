@@ -1,1 +1,1 @@
-v540 — Farewell 2026: keep 4:3 profile frame fixed while repositioning the image using object-position instead of translating the image out of the frame. Existing Local/Cloud saves unchanged. Based on v539.
+v541 — Farewell 2026: update ACTIVITY card preview and VIEW WORK only, using the supplied showcase HTML, 4:3 profile image at 50% 12%, and white paper. Editor, saved drafts, and other codes unchanged.
