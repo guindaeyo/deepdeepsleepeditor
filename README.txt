@@ -1,1 +1,1 @@
-v531 — Cartier De Pelissier COMMISSION PROFILE: replace only showcase card preview and VIEW WORK image links (cover, #6, #8, #9) with supplied iili.io URLs. Existing editor state, saved drafts, CSS and Cloud unchanged. Based on v530.
+v532 — Based on v531. Farewell 2026 VIEW WORK: fixed-height centered iframe with native wheel, trackpad, keyboard and touch scrolling. Does not alter EDIT CODE, card preview, other activities, Local or Cloud save.

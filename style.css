@@ -18470,3 +18470,8 @@ html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-iframe {
   margin:0!important;padding:0!important;border:0!important;transform-origin:top left!important;
 }
 @media(max-width:850px){html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-scroll{padding:12px 8px 32px!important;}}
+
+/* v532: Farewell VIEW WORK scrolls natively inside the iframe, not via relayed parent events. */
+html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-scroll{overflow:hidden!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;padding:0 12px!important;}
+html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-inner{flex:none!important;overflow:hidden!important;}
+html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-iframe{overflow:auto!important;overscroll-behavior:contain!important;}
