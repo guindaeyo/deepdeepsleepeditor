@@ -60885,15 +60885,43 @@ function editorPanel(){if(editor?.isConnected)return;const foot=document.querySe
  editor.querySelector('[data-farewell-copy]').onclick=async()=>{const output=exportCode(state);try{await navigator.clipboard.writeText(output)}catch{const temp=document.createElement('textarea');temp.value=output;document.body.append(temp);temp.select();document.execCommand('copy');temp.remove();}status('คัดลอกโคดแล้ว')};
  shadow.querySelectorAll('link').forEach(l=>l.addEventListener('load',requestFit));if(typeof ResizeObserver==='function')new ResizeObserver(requestFit).observe(root);
  }
-function workView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-farewell-view';view.dataset.panel=VIEW;view.innerHTML=`<div class="dds-commission-view-toolbar"><button type="button" class="dds-back-button" data-farewell-back>←</button></div><div class="dds-farewell-view-scroll"><div class="dds-farewell-view-inner"><iframe title="Farewell 2026 full preview" scrolling="auto" class="dds-farewell-view-iframe" tabindex="0"></iframe></div></div>`;document.body.appendChild(view);view.querySelector('[data-farewell-back]').onclick=back;viewIframe=view.querySelector('iframe');viewIframe.addEventListener('load',()=>{if(view?.classList.contains('is-active'))resizeView()});setPreview(viewIframe,showcase());}
-function resizeView(){if(!viewIframe||!view?.isConnected)return;const wrapper=view.querySelector('.dds-farewell-view-inner');const viewport=view.querySelector('.dds-farewell-view-scroll');if(!wrapper||!viewport)return;const width=viewport.clientWidth||window.innerWidth;const availableHeight=viewport.clientHeight||Math.max(300,window.innerHeight-60);const sidePadding=width<=850?16:32;const scale=Math.min(1,Math.max(0.1,(width-sidePadding)/750));const displayWidth=Math.ceil(750*scale);const naturalFrameHeight=Math.max(300,Math.floor(availableHeight/scale));viewIframe.style.height=naturalFrameHeight+'px';viewIframe.style.transform=`scale(${scale})`;wrapper.style.width=displayWidth+'px';wrapper.style.height=Math.ceil(naturalFrameHeight*scale)+'px';}
-function setPreview(iframe,s){iframe.srcdoc=`<!doctype html><html lang="th"><head><meta charset="utf-8">${links}<style>html,body{margin:0;padding:0;overflow:visible}*,*::before,*::after{box-sizing:border-box}.ddsrpw-wrap{margin:0 auto!important}${iframe.classList.contains('dds-farewell-view-iframe')?'html{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}html::-webkit-scrollbar{display:none}body{min-height:100%;overflow:visible;touch-action:pan-y}.ddsrpw-wrap{touch-action:pan-y}':''}</style></head><body>${render(s)}<script>
+function workView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-farewell-view';view.dataset.panel=VIEW;view.innerHTML=`<div class="dds-commission-view-toolbar"><button type="button" class="dds-back-button" data-farewell-back>←</button></div><div class="dds-farewell-view-scroll"><div class="dds-farewell-view-inner"><iframe title="Farewell 2026 full preview" scrolling="no" class="dds-farewell-view-iframe" tabindex="0"></iframe></div></div>`;document.body.appendChild(view);view.querySelector('[data-farewell-back]').onclick=back;viewIframe=view.querySelector('iframe');viewIframe.addEventListener('load',()=>{if(view?.classList.contains('is-active'))resizeView()});setPreview(viewIframe,showcase());}
+function resizeView(){
+ if(!viewIframe||!view?.isConnected)return;
+ const wrapper=view.querySelector('.dds-farewell-view-inner');
+ const viewport=view.querySelector('.dds-farewell-view-scroll');
+ if(!wrapper||!viewport)return;
+ const width=viewport.clientWidth||window.innerWidth;
+ const padding=width<=850?16:48;
+ const scale=Math.min(1,Math.max(.1,(width-padding)/750));
+ const height=Math.max(800,Number(viewIframe.dataset.naturalHeight)||1750);
+ viewIframe.style.height=Math.ceil(height)+'px';
+ viewIframe.style.transform=`scale(${scale})`;
+ wrapper.style.width=Math.ceil(750*scale)+'px';
+ wrapper.style.height=Math.ceil(height*scale+20)+'px';
+}
+function setPreview(iframe,s){iframe.srcdoc=`<!doctype html><html lang="th"><head><meta charset="utf-8">${links}<style>html,body{margin:0;padding:0;overflow:visible}*,*::before,*::after{box-sizing:border-box}.ddsrpw-wrap{margin:0 auto!important}${iframe.classList.contains('dds-farewell-view-iframe')?'html,body{height:auto!important;overflow:hidden!important}html::-webkit-scrollbar{display:none}body{touch-action:pan-y}.ddsrpw-wrap{touch-action:pan-y}':''}</style></head><body>${render(s)}<script>
 let lastHeight=0;function update(){const main=document.querySelector('.ddsrpw-wrap');if(!main)return;const rect=main.getBoundingClientRect();const natural=Math.ceil(Math.max(main.scrollHeight,main.offsetHeight,rect.height,100)+Math.max(0,rect.top)+12);if(Math.abs(natural-lastHeight)<2)return;lastHeight=natural;parent.postMessage({farewellHeight:natural,frameId:${JSON.stringify(iframe.classList.contains('dds-farewell-view-iframe')?'view':'card') }},'*')}
 const isFarewellView=${JSON.stringify(iframe.classList.contains('dds-farewell-view-iframe'))};
 if(isFarewellView){
-  document.documentElement.style.overflowY='auto';
-  document.documentElement.style.overflowX='hidden';
-  document.documentElement.style.scrollbarWidth='none';
+ document.addEventListener('wheel',function(e){
+   e.preventDefault();
+   parent.postMessage({farewellScroll:e.deltaY,deltaMode:e.deltaMode},'*');
+ },{passive:false});
+ let previousTouch=null;
+ document.addEventListener('touchstart',function(e){if(e.touches.length===1)previousTouch=e.touches[0].clientY},{passive:true});
+ document.addEventListener('touchmove',function(e){
+   if(e.touches.length!==1||previousTouch===null)return;
+   const y=e.touches[0].clientY;
+   const delta=previousTouch-y;
+   previousTouch=y;
+   if(delta){e.preventDefault();parent.postMessage({farewellScroll:delta,deltaMode:0},'*')}
+ },{passive:false});
+ document.addEventListener('touchend',function(){previousTouch=null},{passive:true});
+ document.addEventListener('keydown',function(e){
+   const amount=e.key==='ArrowDown'?50:e.key==='ArrowUp'?-50:e.key==='PageDown'?window.innerHeight*.85:e.key==='PageUp'?-window.innerHeight*.85:e.key==='Home'?-100000:e.key==='End'?100000:0;
+   if(amount){e.preventDefault();parent.postMessage({farewellScroll:amount,deltaMode:0},'*')}
+ });
 }
 addEventListener('load',update);document.fonts?.ready.then(update);setTimeout(update,250);setTimeout(update,900);setTimeout(update,2000);document.querySelectorAll('img').forEach(img=>img.addEventListener('load',update));document.querySelectorAll('link[rel=stylesheet]').forEach(l=>l.addEventListener('load',update));document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',update));if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(update);ro.observe(document.body);const main=document.querySelector('.ddsrpw-wrap');if(main)ro.observe(main)}
 <\/script></body></html>`;}
@@ -60910,7 +60938,14 @@ function fitCard(){
 }
 function mountCard(){if(card?.isConnected)return;const grid=document.querySelector('.dds-activity-grid');if(!grid)return;card=document.createElement('article');card.className='dds-roleplay-card dds-commission-card dds-farewell-card';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-farewell-card-preview"><iframe title="Farewell 2026 preview" loading="lazy" scrolling="no" tabindex="-1" class="dds-farewell-card-iframe"></iframe><span class="dds-roleplay-preview-badge">ACTIVITY</span></div><div class="dds-roleplay-card-body dds-commission-card-body"><h2 class="dds-commission-card-title">Farewell 2026</h2><p class="dds-commission-card-type">โคดกิจกรรม — กิจกรรมของเว็บไซต์</p><div class="dds-commission-card-actions"><button type="button" class="dds-roleplay-edit" data-farewell-view>VIEW WORK <span>↗</span></button><button type="button" class="dds-roleplay-edit" data-farewell-edit>EDIT CODE <span>↗</span></button></div></div>`;
  grid.append(card);setPreview(card.querySelector('iframe'),showcase());fitCard();if(typeof ResizeObserver==='function')new ResizeObserver(fitCard).observe(card.querySelector('.dds-farewell-card-preview'));card.querySelector('[data-farewell-view]').onclick=()=>{workView();openPage(VIEW)};card.querySelector('[data-farewell-edit]').onclick=()=>{editorPanel();state=read();syncControls();patch();openPage(ID)};}
-window.addEventListener('message',e=>{if(e.source===viewIframe?.contentWindow&&Number.isFinite(e.data?.farewellScroll)&&view?.classList.contains('is-active')){const viewport=view.querySelector('.dds-farewell-view-scroll');if(viewport){const multiplier=e.data.deltaMode===1?16:e.data.deltaMode===2?viewport.clientHeight:1;viewport.scrollTop+=e.data.farewellScroll*multiplier;}return;}if(!e.data||!Number.isFinite(e.data.farewellHeight)||e.data.farewellHeight<50)return;if(e.source===viewIframe?.contentWindow){return;}const f=card?.querySelector('iframe');if(e.source===f?.contentWindow){f.dataset.naturalHeight=String(Math.max(100,e.data.farewellHeight));fitCard();}});
+window.addEventListener('message',e=>{if(e.source===viewIframe?.contentWindow&&Number.isFinite(e.data?.farewellScroll)&&view?.classList.contains('is-active')){const viewport=view.querySelector('.dds-farewell-view-scroll');if(viewport){const multiplier=e.data.deltaMode===1?16:e.data.deltaMode===2?viewport.clientHeight:1;viewport.scrollTop+=e.data.farewellScroll*multiplier;}return;}if(!e.data||!Number.isFinite(e.data.farewellHeight)||e.data.farewellHeight<50)return;if(e.source===viewIframe?.contentWindow){
+ const height=Math.max(100,Math.ceil(e.data.farewellHeight));
+ if(Number(viewIframe.dataset.naturalHeight)!==height){
+  viewIframe.dataset.naturalHeight=String(height);
+  resizeView();
+ }
+ return;
+}const f=card?.querySelector('iframe');if(e.source===f?.contentWindow){f.dataset.naturalHeight=String(Math.max(100,e.data.farewellHeight));fitCard();}});
 function init(){let tries=0;function mount(){mountCard();if(!card&&tries++<150)setTimeout(mount,120)}mount();window.addEventListener('resize',()=>{requestFit();resizeView();fitCard();});window.addEventListener('popstate',()=>{const hash=location.hash.slice(1);if(hash===ID){editorPanel();state=read();syncControls();patch();show(ID);requestFit()}else if(hash===VIEW){workView();show(VIEW);}else if(editor?.classList.contains('is-active')||view?.classList.contains('is-active')){show('commission');document.querySelector('[data-work-tab="activity"]')?.click()}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

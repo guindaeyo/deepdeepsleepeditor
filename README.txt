@@ -1,1 +1,1 @@
-v532 — Based on v531. Farewell 2026 VIEW WORK: fixed-height centered iframe with native wheel, trackpad, keyboard and touch scrolling. Does not alter EDIT CODE, card preview, other activities, Local or Cloud save.
+v533 — Fix Farewell 2026 VIEW WORK only: scroll parent viewport, natural iframe height and wheel/touch forwarding. Source v532. Other editors and Local/Cloud untouched.
