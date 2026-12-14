@@ -60822,26 +60822,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 
-/* v518 — Blank image fields ONLY for genuinely new editor sessions.
-   Existing automatic and named drafts are not changed. Showcase/View Work
-   previews remain sourced from their original display examples. */
+/* v519 — image defaults: blank only for a genuinely new editor or an accepted RESET.
+   Existing unsaved/automatic/named drafts are never erased on editor opening.
+   Gallery/View Work examples and original code templates are not modified. */
 (()=>{
   'use strict';
-  if(window.__DDS_FRESH_IMAGE_DEFAULTS_V518__)return;
-  window.__DDS_FRESH_IMAGE_DEFAULTS_V518__=true;
+  if(window.__DDS_EDITOR_IMAGE_DEFAULTS_V519__)return;
+  window.__DDS_EDITOR_IMAGE_DEFAULTS_V519__=true;
 
-  // Snapshot before opening any editor. Never infer "no saved draft" by
-  // checking storage after initialisation, because initialisation may autosave.
-  const alreadySaved=new Set();
-  try{
-    for(let i=0;i<localStorage.length;i++){
-      const key=localStorage.key(i);
-      if(key&&localStorage.getItem(key)!==null)alreadySaved.add(key);
-    }
-  }catch{}
-  const initDone=new WeakSet();
-  const queued=new WeakSet();
-  const keyByPanel={
+  // Record storage BEFORE editors initialize (some editors autosave on start).
+  const savedKeys=new Set();
+  for(const store of [window.localStorage,window.sessionStorage]){
+    try{for(let i=0;i<store.length;i++){
+      const k=store.key(i);
+      if(k&&store.getItem(k)!=null)savedKeys.add(k);
+    }}catch{}
+  }
+  const seen=new WeakSet(),pending=new WeakSet(),edited=new WeakSet();
+  const editorSelector='[data-panel^="editor-"], [data-panel*="-editor"]';
+  const known={
     'commission-jasper-profile-editor':['dds:commission:jasper-profile:draft'],
     'editor-cartier-profile':['dds:commission-draft:cartier-profile:v2'],
     'editor-basil-history':['dds:my-own-code:basil-history:draft:v2'],
@@ -60850,7 +60849,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     'editor-code015':['dds-code-draft-v3:code015'],
     'editor-code016':['dds-code-draft-v3:code016']
   };
-  const knownDraftKeys=[
+  const legacy=[
     'dds:commission-draft:landon:commission001:structured',
     'dds:commission-draft:landon:commission002:structured-v1',
     'dds:commission-draft:mikael:commission003:structured-v1',
@@ -60871,70 +60870,110 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     'dds:commission:aphrodi-roleplay:draft:v1',
     'dds:commission:cartier-roleplay:draft:v1'
   ];
-  const editorSelector='[data-panel^="editor-"], [data-panel*="-editor"]';
-  const imageHost=/\b(?:pinimg\.com|iili\.io|fbcdn\.net|postimg\.|gifyu\.|imgur\.|images\.|unsplash\.|cloudinary\.|imagekit\.)/i;
-  const imageExt=/\.(?:png|jpe?g|webp|gif|avif|bmp|svg)(?:[?#]|$)/i;
-  const imageField=/\b(?:image|photo|picture|avatar|banner|thumbnail|png|gif|jpg|jpeg|webp|img|cover-image)\b|รูป|ภาพ|พื้นหลังรูป/i;
-  const notImage=/เพลง|music|audio|sound|video|youtube|ลิงก์เว็บไซต์|page link/i;
-
-  function isImageURL(input){
-    if(!input||input.disabled||input.readOnly)return false;
-    if(!/^(?:https?:)?\/\//i.test(input.value.trim()))return false;
-    const label=input.closest('label')?.innerText||'';
-    const metadata=[input.id,input.name,input.placeholder,
-      ...Object.entries(input.dataset).map(([k,v])=>k+' '+v),label].join(' ');
-    if(notImage.test(label)&&!imageField.test(metadata))return false;
-    return imageField.test(metadata)||imageHost.test(input.value)||imageExt.test(input.value);
+  const hostRE=/\b(?:pinimg\.com|iili\.io|fbcdn\.net|postimg\.|gifyu\.|imgur\.|unsplash\.|cloudinary\.|imagekit\.)/i;
+  const extRE=/\.(?:png|jpe?g|webp|gif|avif|bmp|svg)(?:[?#]|$)/i;
+  const imageRE=/image|photo|picture|avatar|banner|thumbnail|png|gif|jpg|jpeg|webp|img|cover|รูป|ภาพ/i;
+  const excludeRE=/เพลง|music|audio|sound|video|youtube|ลิงก์เว็บไซต์|page link/i;
+  function isImageField(el){
+    if(!el||el.disabled||el.readOnly)return false;
+    if(!/^(?:https?:)?\/\//i.test(String(el.value||'').trim()))return false;
+    const label=el.closest('label')?.innerText||'';
+    const info=[el.id,el.name,el.placeholder,label,...Object.entries(el.dataset).map(([k,v])=>k+' '+v)].join(' ');
+    if(excludeRE.test(label)&&!imageRE.test(info))return false;
+    return imageRE.test(info)||hostRE.test(el.value)||extRE.test(el.value);
   }
-  function hasOlderDraft(panel){
-    const id=String(panel.dataset.panel||'');
-    const matches=[...(keyByPanel[id]||[]),'dds-code-draft-v3:'+id,
-      'dds-code-draft-v3:'+id.replace(/^editor-/,''),
-      'dds:named-local-saves:v1:'+id];
-    for(const key of knownDraftKeys){
-      const normalized=key.toLowerCase().replace(/[^a-z0-9]+/g,'');
-      const target=id.toLowerCase().replace(/^(?:editor|commission)/,'').replace(/[^a-z0-9]+/g,'');
-      if(target.length>=8&&(normalized.includes(target)||target.includes(normalized.slice(-Math.min(13,normalized.length)))))matches.push(key);
-    }
-    return matches.some(k=>alreadySaved.has(k));
+  function imageFields(panel){
+    return Array.from(panel.querySelectorAll('input[type="url"],input[type="text"],input:not([type]),textarea'))
+      .filter(isImageField);
   }
-  function active(panel){
-    if(!panel.isConnected||!panel.classList.contains('is-active'))return false;
-    if(panel.hidden||getComputedStyle(panel).display==='none')return false;
-    return true;
-  }
-  function cleanOnFirstOpen(panel){
-    if(initDone.has(panel)||!active(panel)||!panel.querySelector('input'))return;
-    initDone.add(panel);
-    if(hasOlderDraft(panel))return;
-    // Only clear the editor control state, never example HTML in gallery cards.
-    // Dispatch real input/change events so each editor's existing code updates
-    // its own internal state and the exported HTML consistently.
-    const fields=Array.from(panel.querySelectorAll('input[type="url"],input[type="text"],input:not([type])')).filter(isImageURL);
-    for(const field of fields){
+  function blankImages(panel){
+    // Use the existing editor's data binding; never modify the showcase or exported template.
+    for(const field of imageFields(panel)){
       field.value='';
       field.dispatchEvent(new Event('input',{bubbles:true}));
       field.dispatchEvent(new Event('change',{bubbles:true}));
     }
+  }
+  function normalized(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');}
+  function hasPriorDraft(panel){
+    const id=String(panel.dataset.panel||'');
+    const choices=[...(known[id]||[]),'dds-code-draft-v3:'+id,
+      'dds-code-draft-v3:'+id.replace(/^editor-/,''),
+      'dds:named-local-saves:v1:'+id];
+    const short=normalized(id.replace(/^editor-/,''));
+    for(const key of legacy){
+      if(short.length>=7&&(normalized(key).includes(short)||short.includes(normalized(key).slice(-12))))choices.push(key);
+    }
+    // A precise editor ID in an existing auto-draft key also counts. Avoid
+    // conflating one editor's draft with another editor's saved data.
+    if(short.length>=7){
+      for(const k of savedKeys){
+        if(!/draft|autosave|named-local-saves/i.test(k))continue;
+        if(normalized(k).includes(short))choices.push(k);
+      }
+    }
+    return choices.some(k=>savedKeys.has(k));
+  }
+  function active(panel){
+    return panel.isConnected&&panel.classList.contains('is-active')&&!panel.hidden&&
+      getComputedStyle(panel).display!=='none';
+  }
+  function firstOpen(panel){
+    if(seen.has(panel)||!active(panel)||!panel.querySelector('input'))return;
+    seen.add(panel);
+    if(edited.has(panel)||hasPriorDraft(panel))return;
+    blankImages(panel);
     panel.dataset.ddsFreshImageDefaults='blank';
   }
   function schedule(panel){
-    if(queued.has(panel)||initDone.has(panel))return;
-    queued.add(panel);
+    if(seen.has(panel)||pending.has(panel))return;
+    pending.add(panel);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      queued.delete(panel);
-      cleanOnFirstOpen(panel);
+      pending.delete(panel);firstOpen(panel);
     }));
   }
-  function scan(){
-    document.querySelectorAll(editorSelector).forEach(panel=>{
-      if(active(panel))schedule(panel);
+  function scan(){document.querySelectorAll(editorSelector).forEach(p=>{if(active(p))schedule(p);});}
+  function isResetButton(btn){
+    return Boolean(btn&&(
+      btn.matches('.dds-reset-button,[data-ps-reset],[data-franklin-reset]')||
+      Array.from(btn.attributes).some(a=>/^data-.*reset$/i.test(a.name))||
+      /^reset$/i.test(btn.textContent.trim())
+    ));
+  }
+  function onResetClick(ev){
+    const btn=ev.target.closest?.('button');
+    if(!isResetButton(btn))return;
+    const panel=btn.closest(editorSelector);
+    if(!panel)return;
+    // Respect the actual editor's confirmation: Cancel must never clear images.
+    let declined=false;
+    const original=window.confirm;
+    const proxy=function(...args){
+      const ok=original.apply(this,args);
+      if(!ok)declined=true;
+      return ok;
+    };
+    window.confirm=proxy;
+    queueMicrotask(()=>{
+      if(window.confirm===proxy)window.confirm=original;
+      if(declined)return;
+      // Existing reset handler has finished; clear its restored example URLs
+      // using normal input events so live state, draft and COPY CODE agree.
+      blankImages(panel);
+      seen.add(panel);
     });
   }
   function start(){
+    // Remember activity in this session, including edits not yet autosaved.
+    document.addEventListener('input',ev=>{
+      const p=ev.target.closest?.(editorSelector);
+      if(p&&ev.isTrusted)edited.add(p);
+    },true);
+    document.addEventListener('click',onResetClick,true);
     scan();
-    const observer=new MutationObserver(scan);
-    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+    new MutationObserver(scan).observe(document.body,{
+      subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']
+    });
     window.addEventListener('hashchange',scan);
     document.addEventListener('click',()=>requestAnimationFrame(scan),true);
   }

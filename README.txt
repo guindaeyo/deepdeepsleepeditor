@@ -1,1 +1,1 @@
-v518 — Fresh editor image URLs start blank. Saved draft loading remains intact. Showcase and View Work keep their original images. No image is removed from named/automatic saved drafts.
+v519 — Existing edited/autosaved/named-draft images are preserved when opening an editor. First-ever edit without prior draft starts with blank image URLs; confirmed RESET also clears image URLs, without deleting named saves. Roleplay/Profile/Review/Commission gallery images unchanged.
