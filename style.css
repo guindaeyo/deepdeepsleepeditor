@@ -18088,3 +18088,13 @@ html body .dds-panel.dds-code016-editor .dds-ps-savebar :is(.dds-named-save-crea
    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important;gap:7px!important;
  }
 }
+
+/* Shared named-save UPDATE and UNDO controls — v516 */
+.dds-named-save-picker [data-named-save-update-selected]{color:#fff!important;border-color:rgba(193,23,36,.65)!important;background:rgba(143,14,22,.25)!important}
+.dds-named-save-history{display:flex;align-items:center;gap:10px;min-width:0}
+.dds-named-save-history [data-named-save-undo]{min-height:28px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);background:#161012;color:#f4eded;font:600 10px var(--dds-font-main,'Bai Jamjuree',sans-serif);cursor:pointer;white-space:nowrap}
+.dds-named-save-history [data-named-save-undo]:disabled{opacity:.35;cursor:not-allowed}
+.dds-named-save-history small{color:#92898a;font-size:9px}
+@media(max-width:700px){.dds-named-save-picker{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dds-named-save-picker select{grid-column:1/-1!important}.dds-named-save-picker button{min-width:0}}
+.dds-named-save-library>.dds-named-save-history{grid-column:1/-1!important}
+@media(min-width:701px){.dds-named-save-picker{grid-template-columns:minmax(0,1fr) repeat(3,auto)!important}}

@@ -13899,6 +13899,8 @@ ${stylesheetLinks}
   const STORAGE_PREFIX = "dds:named-local-saves:v1:";
   const MAX_NAME_LENGTH = 80;
   const installedHosts = new WeakSet();
+  const undoSessions = new WeakMap();
+  const UNDO_LIMIT = 35;
 
   function notify(message) {
     if (typeof window.showToast === "function") {
@@ -14202,6 +14204,114 @@ ${stylesheetLinks}
     return true;
   }
 
+  function normalizedSnapshot(snapshot) {
+    if (!snapshot) return "";
+    return JSON.stringify({fields:snapshot.fields, special:snapshot.special});
+  }
+
+  function undoSession(panel) {
+    let session = undoSessions.get(panel);
+    if (!session) {
+      const first = captureSnapshot(panel);
+      session = {steps:[first], signature:normalizedSnapshot(first), timer:null, restoring:false};
+      undoSessions.set(panel,session);
+    }
+    return session;
+  }
+
+  function saveUndoCheckpoint(panel) {
+    const session=undoSession(panel);
+    if(session.restoring) return;
+    clearTimeout(session.timer);
+    const next=captureSnapshot(panel);
+    const signature=normalizedSnapshot(next);
+    if(signature===session.signature) return;
+    session.steps.push(next);
+    if(session.steps.length>UNDO_LIMIT) session.steps.shift();
+    session.signature=signature;
+    const button=panel.querySelector('[data-named-save-undo]');
+    if(button) button.disabled=session.steps.length<2;
+  }
+
+  function scheduleUndoCheckpoint(panel, now=false) {
+    const session=undoSession(panel);
+    if(session.restoring) return;
+    clearTimeout(session.timer);
+    if(now) saveUndoCheckpoint(panel);
+    else session.timer=setTimeout(()=>saveUndoCheckpoint(panel),350);
+  }
+
+  function undoLastEdit(host,panel) {
+    const session=undoSession(panel);
+    if(session.restoring) return;
+    clearTimeout(session.timer);
+    // Take the latest in-progress change into account before undoing.
+    saveUndoCheckpoint(panel);
+    if(session.steps.length<2){notify('ยังไม่มีการแก้ไขให้ย้อนกลับ');return;}
+    const current=session.steps.pop();
+    const previous=session.steps[session.steps.length-1];
+    session.restoring=true;
+    try {
+      if(!restoreSnapshot(panel,previous)) {
+        session.steps.push(current);
+        notify('ไม่สามารถย้อนการแก้ไขนี้ได้');
+        return;
+      }
+      session.signature=normalizedSnapshot(previous);
+      notify('ย้อนกลับไปก่อนการแก้ไขล่าสุดแล้ว');
+    } finally {
+      // input events emitted by the editor during restore must not be recorded as edits.
+      setTimeout(()=>{session.restoring=false;},200);
+      const btn=host.querySelector('[data-named-save-undo]');
+      if(btn) btn.disabled=session.steps.length<2;
+    }
+  }
+
+  function beginUndoTracking(host,panel) {
+    undoSession(panel);
+    panel.addEventListener('focusin',event=>{
+      if(!isSavableField(event.target))return;
+      const session=undoSession(panel);
+      // The editor may populate saved state after constructing its panel.
+      if(session.steps.length===1){
+        const latest=captureSnapshot(panel);
+        session.steps[0]=latest;
+        session.signature=normalizedSnapshot(latest);
+      }
+    },true);
+    panel.addEventListener('input',event=>{
+      if(!isSavableField(event.target))return;
+      scheduleUndoCheckpoint(panel,false);
+    },true);
+    panel.addEventListener('change',event=>{
+      if(!isSavableField(event.target))return;
+      scheduleUndoCheckpoint(panel,true);
+    },true);
+    host.querySelector('[data-named-save-undo]')?.addEventListener('click',()=>undoLastEdit(host,panel));
+  }
+
+  function updateSelected(host,panel) {
+    const select=host.querySelector('[data-named-save-select]');
+    const id=select?.value || '';
+    if(!id){notify('กรุณาเลือกไฟล์ที่ต้องการ UPDATE ก่อน');select?.focus();return;}
+    const library=readLibrary(panel);
+    const save=library.saves.find(item=>item.id===id);
+    if(!save){notify('ไม่พบไฟล์ที่เลือก');renderList(host,panel);return;}
+    const snapshot=captureSnapshot(panel);
+    if(!window.confirm(`อัปเดตเซฟ “${save.name}” ด้วยข้อมูลที่แก้ไขล่าสุดหรือไม่?`))return;
+    // Keep the original name and stable ID. Only this selected save is updated.
+    // Retain a short recovery history so an overwritten snapshot is not discarded.
+    save.revisions=Array.isArray(save.revisions)?save.revisions:[];
+    if(save.snapshot) save.revisions.push({savedAt:save.savedAt,snapshot:save.snapshot});
+    if(save.revisions.length>10)save.revisions=save.revisions.slice(-10);
+    save.snapshot=snapshot;
+    save.savedAt=snapshot.savedAt;
+    if(!writeLibrary(panel,library)) {notify('อัปเดตไม่สำเร็จ พื้นที่จัดเก็บอาจเต็ม');return;}
+    renderList(host,panel);
+    select.value=id;
+    notify(`อัปเดต “${save.name}” แล้ว`);
+  }
+
   function formatDate(timestamp) {
     try {
       return new Date(timestamp).toLocaleString("th-TH", {
@@ -14275,6 +14385,8 @@ ${stylesheetLinks}
     const hasSaves = saves.length > 0;
     select.disabled = !hasSaves;
     picker.querySelector("[data-named-save-load-selected]")?.toggleAttribute("disabled", !hasSaves);
+    const updateButton=picker.querySelector("[data-named-save-update-selected]");
+    if(updateButton) updateButton.disabled=!select.value;
     picker.querySelector("[data-named-save-delete-selected]")?.toggleAttribute("disabled", !hasSaves);
     empty.hidden = hasSaves;
   }
@@ -14326,11 +14438,19 @@ ${stylesheetLinks}
       renderList(host, panel);
       return;
     }
+    saveUndoCheckpoint(panel);
+    const historySession=undoSession(panel);
+    historySession.restoring=true;
     if (!restoreSnapshot(panel, save.snapshot)) {
+      historySession.restoring=false;
       notify("โหลดไฟล์บันทึกไม่สำเร็จ");
       return;
     }
-    window.setTimeout(() => syncCurrentDraft(host), 30);
+    window.setTimeout(() => {
+      syncCurrentDraft(host);
+      historySession.restoring=false;
+      scheduleUndoCheckpoint(panel,true);
+    }, 220);
     notify(`โหลด “${save.name}” แล้ว`);
   }
 
@@ -14364,8 +14484,10 @@ ${stylesheetLinks}
           <option value="">ยังไม่มีไฟล์บันทึก</option>
         </select>
         <button type="button" data-named-save-load-selected>LOAD</button>
+        <button type="button" data-named-save-update-selected disabled>UPDATE</button>
         <button type="button" data-named-save-delete-selected>DELETE</button>
       </div>
+      <div class="dds-named-save-history"><button type="button" data-named-save-undo disabled>↶ UNDO</button><small>ย้อนการแก้ไขล่าสุด (ไม่เขียนทับเซฟ)</small></div>
       <p class="dds-named-save-empty" data-named-save-empty>ยังไม่มีไฟล์บันทึก</p>
     `;
 
@@ -14382,9 +14504,18 @@ ${stylesheetLinks}
       }
     });
 
+    wrap.querySelector("[data-named-save-select]")?.addEventListener("change",()=>{
+      const btn=wrap.querySelector("[data-named-save-update-selected]");
+      if(btn)btn.disabled=!wrap.querySelector("[data-named-save-select]")?.value;
+    });
+
     wrap.addEventListener("click", (event) => {
       const select = wrap.querySelector("[data-named-save-select]");
       const selectedId = select?.value || "";
+
+      if(event.target.closest("[data-named-save-update-selected]")){
+        updateSelected(host,panel);return;
+      }
 
       if (event.target.closest("[data-named-save-load-selected]")) {
         if (!selectedId) {
@@ -14407,6 +14538,7 @@ ${stylesheetLinks}
     });
 
     renderList(host, panel);
+    beginUndoTracking(host,panel);
   }
 
   function upgradeHost(host) {
