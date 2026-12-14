@@ -18106,3 +18106,42 @@ html body .dds-panel.dds-code016-editor .dds-ps-savebar :is(.dds-named-save-crea
 .dds-central-generic-save-host>.dds-draft-manager-copy{margin-bottom:8px}
 .dds-central-generic-save-host .dds-named-save-library{width:100%;min-width:0}
 .dds-named-save-history{flex-wrap:wrap}
+
+.dds-farewell-editor{width:100%;min-width:0;}
+.dds-farewell-editor-header{display:flex;align-items:center;gap:18px;padding:18px 26px 16px;color:#65545a}
+.dds-farewell-editor-header .dds-back-button{flex:none}
+.dds-farewell-editor-header small{font-size:10px;letter-spacing:.15em;opacity:.65}
+.dds-farewell-editor-header h2{font-size:20px;line-height:1.3;margin:4px 0;color:inherit}
+.dds-farewell-editor-header p{margin:0;font-size:12px}
+.dds-farewell-editor-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(310px,2fr);gap:16px;height:calc(100dvh - 165px);min-height:530px;max-width:1800px;margin:0 auto;padding:0 20px 14px;min-width:0}
+.dds-farewell-preview-viewport{overflow-y:auto;overflow-x:hidden;min-width:0;background:#f3f0ee;border-radius:12px;padding:24px 8px;scrollbar-width:none}
+.dds-farewell-preview-viewport::-webkit-scrollbar,.dds-farewell-controls-column::-webkit-scrollbar,.dds-farewell-view-scroll::-webkit-scrollbar{display:none}
+.dds-farewell-preview-space{position:relative;max-width:100%;margin:0 auto}
+.dds-farewell-preview-art{position:absolute;width:750px;top:0;left:0;transform-origin:top left}
+.dds-farewell-controls-column{overflow-y:auto;overflow-x:hidden;min-width:0;padding:16px 18px 26px;background:#fff;border:1px solid #eee7e6;border-radius:12px;scrollbar-width:none}
+.dds-farewell-controls-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;font-family:'Bai Jamjuree',sans-serif;color:#65545a}
+.dds-farewell-controls-title strong{font-size:13px;letter-spacing:.06em}
+.dds-farewell-controls-title small{font-size:11px}
+.dds-farewell-group{border-top:1px solid #eee4e1;padding:16px 0;font-family:'Bai Jamjuree',sans-serif}
+.dds-farewell-group h3{font-size:12px;letter-spacing:.08em;margin:0 0 14px;color:#9b7477}
+.dds-farewell-group h3 span{font-size:13px;letter-spacing:normal;color:#66535c}
+.dds-farewell-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dds-farewell-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#75666c;font-size:12px}
+.dds-farewell-field input:not([type=color]):not([type=range]),.dds-farewell-field textarea{font:inherit;color:#4e4246;background:#fffcfb;border:1px solid #e8dad7;border-radius:6px;width:100%;box-sizing:border-box;padding:9px 10px;min-width:0}
+.dds-farewell-field textarea{resize:vertical;min-height:72px}
+.dds-farewell-field input[type=range]{width:100%;accent-color:#ab707c}
+.dds-farewell-color>div{display:flex;gap:7px;align-items:center}
+.dds-farewell-color>div input[type=color]{flex:none;width:32px;height:34px;border:0;background:transparent;padding:0;cursor:pointer}
+.dds-farewell-hint{font:11px/1.7 'Bai Jamjuree',sans-serif;color:#a39297;margin:0}
+.dds-farewell-copy{display:flex;flex-wrap:wrap;gap:8px}
+.dds-farewell-copy h3{width:100%}
+.dds-farewell-copy button{cursor:pointer;flex:1;border:1px solid #b18e98;border-radius:6px;background:#fff;color:#785964;padding:11px 14px;font:600 12px 'Bai Jamjuree',sans-serif}
+.dds-farewell-copy [data-farewell-copy]{background:#8b5362;color:white}
+.dds-farewell-card-preview{overflow:hidden;position:relative}
+.dds-farewell-card-iframe{display:block;border:0;width:750px;max-width:none;pointer-events:none;transform:scale(.4);transform-origin:top left;position:absolute;left:50%;margin-left:-150px;top:0}
+.dds-farewell-card .dds-roleplay-card-preview{min-height:320px}
+.dds-farewell-view{width:100%}
+.dds-farewell-view-scroll{overflow:auto;scrollbar-width:none;max-height:calc(100dvh - 115px);padding:15px 20px 30px;min-width:0}
+.dds-farewell-view-inner{width:min(750px,100%);margin:0 auto;overflow:hidden}
+.dds-farewell-view-iframe{border:0;display:block;width:750px;max-width:none;min-height:1150px;transform-origin:top left}
+@media(max-width:850px){.dds-farewell-editor-grid{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);padding:0 12px 24px}.dds-farewell-preview-viewport{min-height:350px;max-height:65dvh}.dds-farewell-controls-column{overflow:visible}.dds-farewell-view-scroll{padding:14px 8px}}

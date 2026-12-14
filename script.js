@@ -60819,3 +60819,206 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   else init();
   window.addEventListener('hashchange', queueScan);
 })();
+
+
+/* v521 — On-device, opt-in image recovery. Never clears or rewrites saved drafts on startup. */
+(()=>{
+  'use strict';
+  if(window.__DDS_LOCAL_IMAGE_RECOVERY_V521__)return;
+  window.__DDS_LOCAL_IMAGE_RECOVERY_V521__=true;
+  const EDITORS='[data-panel^="editor-"], [data-panel*="-editor"]';
+  const IMAGE_URL=/\.(?:png|jpe?g|gif|webp|avif|svg|bmp)(?:[?#]|$)|(?:pinimg\.com|iili\.io|imgur\.com|postimg\.|cloudinary\.|imagekit\.|fbcdn\.net|images\.unsplash\.com)/i;
+  const URL_RX=/https?:\/\/[^\s"'<>\\]+/g;
+  const IMAGE_FIELD=/image|photo|picture|avatar|banner|thumbnail|png|gif|jpg|jpeg|webp|img|cover|รูป|ภาพ/i;
+  const NON_IMAGE=/song|music|audio|video|youtube|link|เพลง/i;
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let overlay=null;
+  const getPanel=()=>{
+    const active=[...document.querySelectorAll(EDITORS)].filter(p=>p.classList.contains('is-active')&&!p.hidden&&getComputedStyle(p).display!=='none');
+    return active.find(p=>p.querySelector('input,textarea'))||null;
+  };
+  function classifySource(key){
+    if(/pre-v\d+-backup|backup|history|snapshot/i.test(key))return 0;
+    if(/named-local-saves|:named|saved|save-as/i.test(key))return 1;
+    if(/draft|autosave|code|commission|editor/i.test(key))return 2;
+    return 3;
+  }
+  function imageRows(){
+    const rows=[],seen=new Set();
+    try{for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i),raw=localStorage.getItem(key);
+      if(!key||!raw||!/draft|save|backup|snapshot|history|code|commission|editor/i.test(key))continue;
+      const normalized=raw.replace(/\\\//g,'/').replace(/&amp;/g,'&');
+      const urls=normalized.match(URL_RX)||[];
+      for(const item of urls){
+        const url=item.replace(/[),;]+$/,'');
+        if(!IMAGE_URL.test(url))continue;
+        const id=key+'\n'+url;
+        if(seen.has(id))continue;
+        seen.add(id);
+        rows.push({key,url,rank:classifySource(key)});
+      }
+    }}catch(e){return {rows,error:'อ่านข้อมูล LocalStorage ไม่ได้: '+e.message};}
+    rows.sort((a,b)=>a.rank-b.rank||a.key.localeCompare(b.key));
+    return {rows,error:''};
+  }
+  function fieldsFor(panel){
+    const result=[];
+    panel.querySelectorAll('input,textarea').forEach((el,index)=>{
+      if(el.disabled||el.readOnly||el.type==='file'||el.type==='range'||el.type==='color')return;
+      const label=el.closest('label')?.innerText||el.getAttribute('aria-label')||'';
+      const identity=[el.id,el.name,el.placeholder,...Object.entries(el.dataset).map(([k,v])=>k+' '+v),label].join(' ');
+      if(NON_IMAGE.test(identity)&&!IMAGE_FIELD.test(identity))return;
+      if(!IMAGE_FIELD.test(identity))return;
+      const name=(label||el.placeholder||el.name||el.id||'ช่องรูป '+(index+1)).trim().replace(/\s+/g,' ').slice(0,90);
+      result.push({el,name});
+    });
+    return result;
+  }
+  function downloadLocalBackup(){
+    const all={exportedAt:new Date().toISOString(),origin:location.origin,localStorage:{}};
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);all.localStorage[k]=localStorage.getItem(k);}}
+    catch(e){alert('ไม่สามารถสำรองข้อมูล Local ได้: '+e.message);return;}
+    const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
+    const link=document.createElement('a');link.href=url;link.download='dds-local-backup-'+new Date().toISOString().slice(0,10)+'.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function close(){overlay?.remove();overlay=null;}
+  function open(){
+    close();
+    const panel=getPanel();if(!panel)return;
+    const {rows,error}=imageRows(),fields=fieldsFor(panel);
+    overlay=document.createElement('div');overlay.setAttribute('data-dds-recovery-v521','');
+    overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.73);display:flex;align-items:center;justify-content:center;padding:14px;';
+    const dialog=document.createElement('section');dialog.style.cssText='box-sizing:border-box;background:#fffdfb;color:#29252a;border-radius:14px;width:min(920px,96vw);max-height:90vh;overflow:auto;padding:20px;font-family:"Bai Jamjuree",sans-serif;font-size:14px;';
+    const header=document.createElement('div');header.style.cssText='display:flex;gap:12px;align-items:flex-start;justify-content:space-between;';
+    header.innerHTML='<div><h2 style="margin:0 0 5px;font-size:19px">กู้รูปจากข้อมูล Local ในเครื่องนี้</h2><p style="margin:0 0 12px;color:#665e66">ค้นหาลิงก์รูปจากแบบร่างเก่า เซฟตั้งชื่อ และข้อมูลสำรองที่ยังเหลืออยู่ในเบราว์เซอร์นี้ โดยไม่แตะ Cloud และไม่แก้เซฟอัตโนมัติ</p></div>';
+    const exit=document.createElement('button');exit.type='button';exit.textContent='✕ ปิด';exit.style.cssText='padding:7px 12px;cursor:pointer;';exit.onclick=close;header.append(exit);dialog.append(header);
+    const backup=document.createElement('button');backup.type='button';backup.textContent='ดาวน์โหลดข้อมูล Local ทั้งหมดเป็นไฟล์สำรองก่อนกู้';backup.style.cssText='padding:10px;background:#242027;color:white;border:0;border-radius:6px;cursor:pointer;margin:4px 0 12px;';backup.onclick=downloadLocalBackup;dialog.append(backup);
+    const status=document.createElement('p');status.style.cssText='margin:4px 0 12px;color:#6f5260';status.textContent=error||('พบลิงก์รูป '+rows.length+' รายการจากข้อมูลในเครื่องนี้ (อาจรวมรูปตัวอย่างเดิม)');dialog.append(status);
+    const search=document.createElement('input');search.type='search';search.placeholder='ค้นหาชื่อเซฟ / URL รูป';search.style.cssText='display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #d0c7cf;border-radius:6px;margin-bottom:10px;';dialog.append(search);
+    const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;max-height:42vh;overflow:auto;';dialog.append(list);
+    const target=document.createElement('select');target.style.cssText='box-sizing:border-box;width:100%;padding:9px;border:1px solid #d0c7cf;border-radius:6px;margin:8px 0;';
+    target.append(new Option('เลือกช่องรูปใน Editor ที่จะคืนค่า',''));
+    fields.forEach((f,i)=>target.append(new Option(f.name, String(i))));
+    const footer=document.createElement('div');footer.style.cssText='margin-top:12px;padding-top:12px;border-top:1px solid #e5dfe5';
+    footer.append(Object.assign(document.createElement('p'),{textContent:'เลือกรูปด้านบน แล้วเลือกช่องที่จะใส่คืน การกู้จะเปลี่ยนเฉพาะช่องที่คุณยืนยันเท่านั้น'}),target);
+    const selected=document.createElement('p');selected.style.cssText='font-size:12px;overflow-wrap:anywhere;color:#666;';selected.textContent='ยังไม่ได้เลือกรูป';footer.append(selected);
+    const apply=document.createElement('button');apply.type='button';apply.disabled=true;apply.textContent='คืนรูปลงช่องที่เลือก';apply.style.cssText='padding:10px 16px;border:0;border-radius:6px;background:#8c5366;color:white;cursor:pointer;opacity:.65';footer.append(apply);
+    let current=null;
+    apply.onclick=()=>{
+      const chosen=fields[Number(target.value)]?.el;
+      if(!current||target.value===''||!chosen||!chosen.isConnected){alert('โปรดเลือกรูปและช่องปลายทาง');return;}
+      if(!confirm('คืนลิงก์รูปนี้ลงช่อง "'+fields[Number(target.value)].name+'" ใช่ไหม? ขอแนะนำให้ดาวน์โหลดข้อมูล Local เป็นไฟล์สำรองก่อน'))return;
+      // Back up the complete current value of this field without clearing other fields or named saves.
+      try{localStorage.setItem('dds:local-image-recovery:v521:last-field',JSON.stringify({editor:panel.dataset.panel||panel.id,field:fields[Number(target.value)].name,previousValue:chosen.value,recoveredURL:current.url,savedAt:Date.now()}));}catch{}
+      chosen.value=current.url;
+      chosen.dispatchEvent(new Event('input',{bubbles:true}));chosen.dispatchEvent(new Event('change',{bubbles:true}));
+      selected.textContent='คืนลิงก์รูปลงช่องที่เลือกแล้ว ตรวจพรีวิวก่อนกด UPDATE / SAVE AS';
+    };
+    function redraw(){
+      list.replaceChildren();current=null;apply.disabled=true;apply.style.opacity='.65';
+      const term=search.value.toLowerCase().trim();let matched=0;
+      for(const row of rows){
+        if(term&&!((row.key+' '+row.url).toLowerCase().includes(term)))continue;
+        matched++;if(matched>250)continue;
+        const item=document.createElement('button');item.type='button';item.style.cssText='background:white;border:1px solid #d6cdd4;border-radius:8px;padding:6px;cursor:pointer;text-align:left;min-width:0;';
+        const pic=document.createElement('img');pic.src=row.url;pic.alt='รูปที่พบ';pic.loading='lazy';pic.referrerPolicy='no-referrer';pic.style.cssText='display:block;width:100%;height:105px;object-fit:cover;background:#eee;';pic.onerror=()=>{pic.alt='ไม่สามารถโหลดพรีวิวรูป';};item.append(pic);
+        const k=document.createElement('small');k.textContent=row.key;k.title=row.key;k.style.cssText='display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;';item.append(k);
+        item.onclick=()=>{list.querySelectorAll('button').forEach(b=>b.style.borderColor='#d6cdd4');item.style.borderColor='#a34b69';current=row;selected.textContent='รูปที่เลือก: '+row.url;apply.disabled=false;apply.style.opacity='1';};
+        list.append(item);
+      }
+      if(!matched){const info=document.createElement('p');info.textContent='ไม่พบลิงก์รูปจากข้อมูล Local ที่ยังมีอยู่';list.append(info);}
+    }
+    search.addEventListener('input',redraw);redraw();dialog.append(footer);overlay.append(dialog);
+    overlay.addEventListener('click',ev=>{if(ev.target===overlay)close();});document.body.append(overlay);
+  }
+  function install(){
+    const panel=getPanel();if(!panel)return;
+    if(panel.querySelector('[data-dds-open-image-recovery-v521]'))return;
+    const btn=document.createElement('button');btn.type='button';btn.setAttribute('data-dds-open-image-recovery-v521','');btn.textContent='กู้รูปจาก Local';
+    btn.style.cssText='padding:8px 12px;margin:6px 0;border:1px solid #b8a8b2;border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;';
+    btn.onclick=open;
+    const host=panel.querySelector('.dds-draft-manager,.dds-protected-commission-draft,.dds-editor-heading')||panel;
+    host.append(btn);
+  }
+  function schedule(){requestAnimationFrame(install);}
+  document.addEventListener('click',schedule,true);
+  window.addEventListener('hashchange',schedule);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{
+    schedule();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  },{once:true});
+  else{schedule();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
+})();
+/* v522 — Farewell 2026 / ACTIVITY / shared editor save library */
+(()=>{
+'use strict';
+if(window.__DDS_FAREWELL_2026_V522__)return;
+window.__DDS_FAREWELL_2026_V522__=true;
+const ID='editor-activity-farewell-2026',VIEW='view-activity-farewell-2026';
+const DRAFT='dds:activity:farewell-2026:draft:v1';
+const CSS='https://guindaeyo.github.io/deepdshop/ddsh-farewell26.css';
+const FONT='https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Baskervville:ital@0;1&display=swap';
+const STYLE_KEYS=[
+['bg','พื้นหลังทั้งหมด','#ffffff'],['paper','พื้นหลังกระดาษ','#FFFDF8'],['text','ข้อความหลัก','#242020'],['title','สีหัวข้อ','#171717'],['accent','สีเน้น','#861F2B'],['subtext','ข้อความรอง','#861F2B'],['border','เส้นกรอบ','#171717'],['line','เส้นคั่น','#D5C6BE'],['soft','พื้นหลังสีอ่อน','#F2E1DF'],['photoBg','พื้นหลังรูป','#E8DED5'],['numberBg','พื้นหลังตัวเลข','#861F2B'],['numberText','ข้อความตัวเลข','#FFFDF8'],['hover','สีเมื่อชี้','#F6EAE5'],['shadow','สีเงา','rgba(23,23,23,.08)']];
+const QUESTIONS=['สิ่งที่ประทับใจที่สุดในเว็บไซต์','เหตุการณ์ที่ประทับใจ','มีอะไรอย่างอื่นอีกมั้ยที่รู้สึกประทับใจ','ความรู้สึกที่มีต่อโรลเพลย์ทีเอชตลอดทั้งปี','สิ่งที่อยากจะบอกสมาชิกคนอื่น ๆ','สิ่งที่คาดหวัง และอยากให้มีในอนาคต','ฝากอะไรถึงทีมงานสักหน่อย','อยากขอโทษใครเป็นพิเศษไหม'];
+const SAMPLE_ANSWER='เจ้าที่แรง อ๊า จ้องแย่งซีน อ๊า\nเท้าเอววีน อ๊า ตาเขียวปั้ด อ๊า\nดุคะดุ แถมหึงสู้ฟัด\nก็เลยเลิกแลกหมัดกับเจ๊';
+const EXAMPLE='https://i.pinimg.com/736x/1a/fd/8f/1afd8f398d5267e696ca79ef5daa4ce3.jpg';
+const WRAPPED='https://iili.io/ouu7bAN.png';
+const defaultText={name:'',species:'',little:'A LITTLE PIECE OF MY LIFE',days:'365',daysUnit:'days.',description:'A collection of little moments,\nstories and unforgettable memories.',months:'JAN — DEC',year:'2026',dear:'Dear,',dearYear:'2026.',letter:'A LETTER TO THE YEAR GONE BY.',farewell:'Farewell, 2026. Thank you for the memories.',ending:'END OF THIS CHAPTER — SEE YOU IN 2027.'};
+const sampleText={...defaultText,name:'Dwight Cruze',species:'VAMPIRE'};
+const defaults=()=>({colors:Object.fromEntries(STYLE_KEYS.map(([k,,v])=>[k,v])),profile:'',wrapped:'',x:50,y:50,zoom:1,texts:{...defaultText},answers:Array(8).fill('')});
+const showcase=()=>({...defaults(),profile:EXAMPLE,wrapped:WRAPPED,texts:{...sampleText},answers:Array(8).fill(SAMPLE_ANSWER)});
+const clone=s=>JSON.parse(JSON.stringify(s));
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=s=>/^(https?:\/\/|data:image\/)/i.test(String(s||''))?String(s):'';
+function normalize(raw){const base=defaults();if(!raw||typeof raw!=='object')return base;
+ if(raw.colors&&typeof raw.colors==='object')for(const k of Object.keys(base.colors))if(typeof raw.colors[k]==='string')base.colors[k]=raw.colors[k];
+ for(const k of Object.keys(base.texts))if(raw.texts&&typeof raw.texts[k]==='string')base.texts[k]=raw.texts[k];
+ if(typeof raw.profile==='string')base.profile=raw.profile;if(typeof raw.wrapped==='string')base.wrapped=raw.wrapped;
+ for(const [k,min,max] of [['x',-100,200],['y',-100,200],['zoom',.3,4]]){const n=Number(raw[k]);if(Number.isFinite(n))base[k]=Math.min(max,Math.max(min,n));}
+ if(Array.isArray(raw.answers))base.answers=Array.from({length:8},(_,i)=>String(raw.answers[i]??''));
+ return base;
+}
+function read(){try{return normalize(JSON.parse(localStorage.getItem(DRAFT)))}catch{return defaults()}}
+function store(s){try{localStorage.setItem(DRAFT,JSON.stringify(s))}catch{}}
+const cssValue=s=>String(s??'').replace(/[;{}<>]/g,'');
+const styleVars=s=>STYLE_KEYS.map(([k])=>`--rw-${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}:${cssValue(s.colors[k])}`).join(';')+`;--rw-width:750px;--rw-font-en:'Baskervville','Times New Roman',serif;--rw-profile-image:url('${safeUrl(s.profile).replace(/['\\\r\n]/g,'')}');--rw-profile-x:${s.x}%;--rw-profile-y:${s.y}%;--rw-profile-zoom:${s.zoom};--rw-profile-ratio:4/3;--rw-wrapped-x:50%;--rw-wrapped-y:50%;--rw-wrapped-zoom:1`;
+const textHtml=s=>escapeHtml(s).replace(/\r?\n/g,'<br>');
+function render(s){const t=s.texts;
+ const questions=arr=>arr.map(i=>`<details class="ddsrpw-question"><summary><span class="ddsrpw-num">${String(i+1).padStart(2,'0')}</span><span class="ddsrpw-question-title">${QUESTIONS[i]}</span><span class="ddsrpw-toggle"></span></summary><div class="ddsrpw-answer" data-farewell-answer="${i}">${textHtml(s.answers[i])}</div></details>`).join('');
+ return `<div class="ddsrpw-wrap" style="${escapeHtml(styleVars(s))}"><div class="ddsrpw-board"><header class="ddsrpw-header"><br><div class="ddsrpw-edition"><span>ROLEPLAYTH — THE ANNUAL ARCHIVE</span><span>VOL. 12 / 2026</span></div><div class="ddsrpw-heading">Farewell <i>2026</i></div><div class="ddsrpw-subheading"><span></span>A YEAR IN MEMORIES<span></span></div></header><div class="ddsrpw-gallery"><div class="ddsrpw-left"><div class="ddsrpw-profile"><div class="ddsrpw-profile-head"><div><div class="ddsrpw-script">A Little About Me</div><div class="ddsrpw-tiny">01 / PERSONAL ARCHIVE</div></div><span class="ddsrpw-photo-icon"></span></div><div class="ddsrpw-profile-image"></div><div class="ddsrpw-profile-info"><div class="ddsrpw-character-name" data-farewell-text="name">${textHtml(t.name)}</div><div class="ddsrpw-species"><span>SPECIES</span><span data-farewell-text="species">${textHtml(t.species)}</span></div></div></div><div class="ddsrpw-year"><span class="ddsrpw-year-dot"></span><div class="ddsrpw-tiny" data-farewell-text="little">${textHtml(t.little)}</div><div class="ddsrpw-days"><span data-farewell-text="days">${textHtml(t.days)}</span> <i data-farewell-text="daysUnit">${textHtml(t.daysUnit)}</i></div><div class="ddsrpw-year-caption" data-farewell-text="description">${textHtml(t.description)}</div><div class="ddsrpw-year-bottom"><span data-farewell-text="months">${textHtml(t.months)}</span><span data-farewell-text="year">${textHtml(t.year)}</span></div></div></div><div class="ddsrpw-wrapped"><div class="ddsrpw-wrapped-top"><span>DEC / 2026</span><span class="ddsrpw-dots">•••</span></div><div class="ddsrpw-wrapped-image"><img src="${escapeHtml(safeUrl(s.wrapped))}" alt="RoleplayTH Wrapped 2026"></div><div class="ddsrpw-wrapped-info"><div class="ddsrpw-wrapped-title">My 2026 Recap.</div><div class="ddsrpw-wrapped-caption">RoleplayTH Wrapped 2026</div><div class="ddsrpw-wrapped-bottom"><span>THE YEAR WE WILL REMEMBER.</span><span class="ddsrpw-bookmark"></span></div></div></div></div><div class="ddsrpw-section-head"><div><div class="ddsrpw-section-title"><span data-farewell-text="dear">${textHtml(t.dear)}</span> <i data-farewell-text="dearYear">${textHtml(t.dearYear)}</i></div><div class="ddsrpw-section-sub" data-farewell-text="letter">${textHtml(t.letter)}</div></div><div class="ddsrpw-memory-count">08<br><span>MEMORIES</span></div></div><div class="ddsrpw-questions"><div class="ddsrpw-question-column">${questions([0,1,2,3])}</div><div class="ddsrpw-question-column">${questions([4,5,6,7])}</div></div><div class="ddsrpw-farewell-ending"><div class="ddsrpw-ending-line"><span></span><span>✦</span><span></span></div><div class="ddsrpw-ending-message" data-farewell-text="farewell">${textHtml(t.farewell)}</div><div class="ddsrpw-ending-small" data-farewell-text="ending">${textHtml(t.ending)}</div></div></div><div class="ddsrpw-credit"><span></span></div></div>`;
+}
+const links=`<link rel="stylesheet" href="${CSS}"><link rel="stylesheet" href="${FONT}">`;
+function exportCode(s){return `${links}${render(s)}`.replace(/>\s+</g,'><');}
+let state=read(),editor=null,view=null,card=null,shadow=null,root=null,viewIframe=null,frameRequest=0;
+function show(id){document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===id));document.querySelectorAll('.dds-nav-button').forEach(b=>b.classList.toggle('is-active',b.dataset.page==='commission'));document.body.classList.toggle('dds-editor-mode',id===ID);window.scrollTo(0,0);}
+function openPage(id){show(id);history.pushState({},'',`#${id}`);if(id===ID)requestFit();if(id===VIEW)requestAnimationFrame(resizeView);}
+function back(){show('commission');history.pushState({},'','#commission');document.querySelector('[data-work-tab="activity"]')?.click();}
+function field(label,key,multiline=false){const v=state.texts[key]??'';return `<label class="dds-farewell-field"><span>${escapeHtml(label)}</span>${multiline?`<textarea rows="3" data-dds-field-key="farewell-text-${key}" data-farewell-field="${key}">${escapeHtml(v)}</textarea>`:`<input type="text" data-dds-field-key="farewell-text-${key}" data-farewell-field="${key}" value="${escapeHtml(v)}">`}</label>`;}
+function colorField(k,label,v){const isHex=/^#[a-f0-9]{6}$/i.test(v);return `<label class="dds-farewell-field dds-farewell-color"><span>${escapeHtml(label)}</span><div>${isHex?`<input type="color" data-farewell-swatch="${k}" value="${escapeHtml(v)}" aria-label="${escapeHtml(label)}">`:''}<input type="text" spellcheck="false" data-dds-field-key="farewell-color-${k}" data-farewell-color="${k}" value="${escapeHtml(v)}"></div></label>`;}
+function controls(){return `<section class="dds-farewell-group"><h3>01 <span>สีของโคด</span></h3><div class="dds-farewell-fields">${STYLE_KEYS.map(([k,l])=>colorField(k,l,state.colors[k])).join('')}</div></section><section class="dds-farewell-group"><h3>02 <span>รูปภาพ</span></h3><div class="dds-farewell-fields"><label class="dds-farewell-field"><span>A Little About Me — URL รูปโปรไฟล์</span><input data-dds-field-key="farewell-profile-url" data-farewell-profile type="url" placeholder="วางลิงก์รูปภาพ" value="${escapeHtml(state.profile)}"></label><label class="dds-farewell-field"><span>เลื่อนซ้าย–ขวา <output data-farewell-output="x">${state.x}%</output></span><input data-dds-field-key="farewell-profile-x" data-farewell-slider="x" type="range" min="-100" max="200" value="${state.x}"></label><label class="dds-farewell-field"><span>เลื่อนขึ้น–ลง <output data-farewell-output="y">${state.y}%</output></span><input data-dds-field-key="farewell-profile-y" data-farewell-slider="y" type="range" min="-100" max="200" value="${state.y}"></label><label class="dds-farewell-field"><span>ซูมรูป <output data-farewell-output="zoom">${Math.round(state.zoom*100)}%</output></span><input data-dds-field-key="farewell-profile-zoom" data-farewell-slider="zoom" type="range" min="30" max="400" value="${Math.round(state.zoom*100)}"></label><label class="dds-farewell-field"><span>My 2026 Recap. — URL รูป (ล็อกตำแหน่ง)</span><input data-dds-field-key="farewell-wrapped-url" data-farewell-wrapped type="url" placeholder="วางลิงก์รูปภาพ" value="${escapeHtml(state.wrapped)}"></label><p class="dds-farewell-hint">รูป My 2026 Recap. เปลี่ยน URL ได้ แต่ล็อกตำแหน่งและซูมไว้</p></div></section><section class="dds-farewell-group"><h3>03 <span>ข้อความ</span></h3><div class="dds-farewell-fields">${field('ชื่อตัวละคร','name')}${field('เผ่าพันธุ์','species')}${field('A LITTLE PIECE OF MY LIFE','little')}${field('จำนวนวัน (365)','days')}${field('days.','daysUnit')}${field('A collection of little moments…','description',true)}${field('JAN — DEC','months')}${field('2026','year')}${field('Dear,','dear')}${field('2026. (ตัวเอียง)','dearYear')}${field('A LETTER TO THE YEAR GONE BY.','letter')}${field('Farewell, 2026. Thank you for the memories.','farewell',true)}${field('END OF THIS CHAPTER — SEE YOU IN 2027.','ending',true)}</div></section><section class="dds-farewell-group"><h3>04 <span>คำตอบทั้ง 8 ข้อ</span></h3><p class="dds-farewell-hint">หัวข้อคำถามถูกล็อกไว้ แก้ไขได้เฉพาะคำตอบ</p><div class="dds-farewell-fields">${QUESTIONS.map((q,i)=>`<label class="dds-farewell-field"><span>${String(i+1).padStart(2,'0')} · ${q}</span><textarea rows="4" data-dds-field-key="farewell-answer-${i}" data-farewell-answer-field="${i}">${escapeHtml(state.answers[i])}</textarea></label>`).join('')}</div></section>`;}
+function requestFit(){if(frameRequest)cancelAnimationFrame(frameRequest);frameRequest=requestAnimationFrame(()=>{frameRequest=0;fit()})}
+function fit(){if(!editor?.classList.contains('is-active')||!root)return;const stage=editor.querySelector('.dds-farewell-preview-viewport'),mount=editor.querySelector('.dds-farewell-preview-art'),space=editor.querySelector('.dds-farewell-preview-space');const width=stage?.clientWidth||0;if(width<5)return;const scale=Math.min(1,(width-28)/750);mount.style.transform=`scale(${scale})`;space.style.width=Math.ceil(750*scale)+'px';space.style.height=Math.ceil(Math.max(1,root.scrollHeight,root.offsetHeight)*scale+16)+'px';}
+function patch(){if(!root)return;root.setAttribute('style',styleVars(state));const recap=root.querySelector('.ddsrpw-wrapped-image img');if(recap&&recap.getAttribute('src')!==safeUrl(state.wrapped))recap.setAttribute('src',safeUrl(state.wrapped));root.querySelectorAll('[data-farewell-text]').forEach(n=>{const val=textHtml(state.texts[n.dataset.farewellText]);if(n.innerHTML!==val)n.innerHTML=val});root.querySelectorAll('[data-farewell-answer]').forEach(n=>{const val=textHtml(state.answers[Number(n.dataset.farewellAnswer)]);if(n.innerHTML!==val)n.innerHTML=val});requestFit();}
+function syncControls(){if(!editor)return;editor.querySelectorAll('[data-farewell-color]').forEach(n=>{n.value=state.colors[n.dataset.farewellColor]});editor.querySelectorAll('[data-farewell-swatch]').forEach(n=>{const v=state.colors[n.dataset.farewellSwatch];if(/^#[0-9a-f]{6}$/i.test(v))n.value=v});editor.querySelector('[data-farewell-profile]').value=state.profile;editor.querySelector('[data-farewell-wrapped]').value=state.wrapped;editor.querySelectorAll('[data-farewell-slider]').forEach(n=>{const k=n.dataset.farewellSlider;n.value=k==='zoom'?Math.round(state.zoom*100):state[k];const out=editor.querySelector(`[data-farewell-output="${k}"]`);if(out)out.textContent=k==='zoom'?Math.round(state.zoom*100)+'%':state[k]+'%'});editor.querySelectorAll('[data-farewell-field]').forEach(n=>{n.value=state.texts[n.dataset.farewellField]});editor.querySelectorAll('[data-farewell-answer-field]').forEach(n=>{n.value=state.answers[Number(n.dataset.farewellAnswerField)]});}
+function status(s){const node=editor?.querySelector('[data-farewell-status]');if(node)node.textContent=s;}
+function editorPanel(){if(editor?.isConnected)return;const foot=document.querySelector('.dds-footer');editor=document.createElement('section');editor.className='dds-panel dds-farewell-editor';editor.dataset.panel=ID;
+ editor.innerHTML=`<div class="dds-farewell-editor-header"><button type="button" class="dds-back-button" data-farewell-back aria-label="กลับ ACTIVITY">←</button><div><small>ACTIVITY / CODE EDITOR</small><h2>Farewell 2026</h2><p>โคดกิจกรรม — กิจกรรมของเว็บไซต์</p></div></div><div class="dds-farewell-editor-grid"><div class="dds-farewell-preview-viewport"><div class="dds-farewell-preview-space"><div class="dds-farewell-preview-art"></div></div></div><div class="dds-farewell-controls-column"><div class="dds-farewell-controls-title"><strong>EDIT YOUR CODE</strong><small data-farewell-status>แบบร่างในเครื่อง · บันทึกอัตโนมัติ</small></div><div class="dds-draft-manager"><div class="dds-draft-manager-copy"><strong>บันทึกแบบร่างกลาง</strong></div></div>${controls()}<section class="dds-farewell-group dds-farewell-copy"><h3>05 <span>คัดลอกโคด</span></h3><button type="button" data-farewell-copy>COPY CODE ↗</button><button type="button" data-farewell-reset>RESET</button></section></div></div>`;
+ (foot||document.body).before(editor);
+ const mount=editor.querySelector('.dds-farewell-preview-art');shadow=mount.attachShadow({mode:'open'});shadow.innerHTML=`${links}<style>:host{display:block;width:750px;box-sizing:border-box}*,*::before,*::after{box-sizing:border-box}.ddsrpw-profile-image{background-image:var(--rw-profile-image);background-position:var(--rw-profile-x) var(--rw-profile-y);background-size:calc(100% * var(--rw-profile-zoom)) auto}.ddsrpw-profile-image:empty{min-height:210px}</style>${render(state)}`;root=shadow.querySelector('.ddsrpw-wrap');
+ editor.querySelector('[data-farewell-back]').onclick=back;
+ editor.addEventListener('input',e=>{const t=e.target;if(t.hasAttribute('data-farewell-color')){state.colors[t.dataset.farewellColor]=t.value;const sw=editor.querySelector(`[data-farewell-swatch="${t.dataset.farewellColor}"]`);if(sw&&/^#[0-9a-f]{6}$/i.test(t.value))sw.value=t.value;}else if(t.hasAttribute('data-farewell-swatch')){state.colors[t.dataset.farewellSwatch]=t.value;const txt=editor.querySelector(`[data-farewell-color="${t.dataset.farewellSwatch}"]`);if(txt)txt.value=t.value;}else if(t.hasAttribute('data-farewell-profile'))state.profile=t.value;else if(t.hasAttribute('data-farewell-wrapped'))state.wrapped=t.value;else if(t.hasAttribute('data-farewell-slider')){const k=t.dataset.farewellSlider;state[k]=k==='zoom'?Number(t.value)/100:Number(t.value);const o=editor.querySelector(`[data-farewell-output="${k}"]`);if(o)o.textContent=t.value+'%';}else if(t.hasAttribute('data-farewell-field'))state.texts[t.dataset.farewellField]=t.value;else if(t.hasAttribute('data-farewell-answer-field'))state.answers[Number(t.dataset.farewellAnswerField)]=t.value;else return;patch();store(state);status('บันทึกแบบร่างในเครื่องแล้ว');});
+ editor.querySelector('[data-farewell-reset]').onclick=()=>{if(!confirm('RESET กลับค่าเริ่มต้นของ Farewell 2026 หรือไม่? รูปทั้งสองช่องและคำตอบจะว่าง แต่แบบร่างที่ตั้งชื่อไว้จะไม่ถูกลบ'))return;state=defaults();syncControls();patch();store(state);status('รีเซ็ตแบบร่างแล้ว');};
+ editor.querySelector('[data-farewell-copy]').onclick=async()=>{const output=exportCode(state);try{await navigator.clipboard.writeText(output)}catch{const temp=document.createElement('textarea');temp.value=output;document.body.append(temp);temp.select();document.execCommand('copy');temp.remove();}status('คัดลอกโคดแล้ว')};
+ shadow.querySelectorAll('link').forEach(l=>l.addEventListener('load',requestFit));if(typeof ResizeObserver==='function')new ResizeObserver(requestFit).observe(root);
+ }
+function workView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-farewell-view';view.dataset.panel=VIEW;view.innerHTML=`<div class="dds-commission-view-toolbar"><button type="button" class="dds-back-button" data-farewell-back>←</button></div><div class="dds-farewell-view-scroll"><div class="dds-farewell-view-inner"><iframe title="Farewell 2026 full preview" scrolling="no" class="dds-farewell-view-iframe"></iframe></div></div>`;(document.querySelector('.dds-footer')||document.body).before(view);view.querySelector('[data-farewell-back]').onclick=back;viewIframe=view.querySelector('iframe');setPreview(viewIframe,showcase());}
+function resizeView(){if(!viewIframe||!view?.isConnected)return;const wrapper=view.querySelector('.dds-farewell-view-inner');if(!wrapper)return;const scale=Math.min(1,wrapper.clientWidth/750);viewIframe.style.transform=`scale(${scale})`;const original=Number(viewIframe.dataset.naturalHeight||1150);wrapper.style.height=Math.ceil(original*scale+8)+'px';}
+function setPreview(iframe,s){iframe.srcdoc=`<!doctype html><html lang="th"><head><meta charset="utf-8">${links}<style>html,body{margin:0;padding:0;overflow:hidden}*,*::before,*::after{box-sizing:border-box}.ddsrpw-wrap{margin:0 auto!important}</style></head><body>${render(s)}<script>function update(){parent.postMessage({farewellHeight:document.documentElement.scrollHeight,frameId:${JSON.stringify(iframe.classList.contains('dds-farewell-view-iframe')?'view':'card')}},'*')}addEventListener('load',update);setTimeout(update,500);setTimeout(update,1800);new ResizeObserver(update).observe(document.body);<\/script></body></html>`;}
+function mountCard(){if(card?.isConnected)return;const grid=document.querySelector('.dds-activity-grid');if(!grid)return;card=document.createElement('article');card.className='dds-roleplay-card dds-commission-card dds-farewell-card';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-farewell-card-preview"><iframe title="Farewell 2026 preview" loading="lazy" scrolling="no" tabindex="-1" class="dds-farewell-card-iframe"></iframe><span class="dds-roleplay-preview-badge">ACTIVITY</span></div><div class="dds-roleplay-card-body dds-commission-card-body"><h2 class="dds-commission-card-title">Farewell 2026</h2><p class="dds-commission-card-type">โคดกิจกรรม — กิจกรรมของเว็บไซต์</p><div class="dds-commission-card-actions"><button type="button" class="dds-roleplay-edit" data-farewell-view>VIEW WORK <span>↗</span></button><button type="button" class="dds-roleplay-edit" data-farewell-edit>EDIT CODE <span>↗</span></button></div></div>`;
+ grid.append(card);setPreview(card.querySelector('iframe'),showcase());card.querySelector('[data-farewell-view]').onclick=()=>{workView();openPage(VIEW)};card.querySelector('[data-farewell-edit]').onclick=()=>{editorPanel();state=read();syncControls();patch();openPage(ID)};}
+window.addEventListener('message',e=>{if(!e.data||!Number.isFinite(e.data.farewellHeight))return;if(e.source===viewIframe?.contentWindow){viewIframe.dataset.naturalHeight=String(Math.max(100,e.data.farewellHeight));viewIframe.style.height=viewIframe.dataset.naturalHeight+'px';resizeView();return;}const f=card?.querySelector('iframe');if(e.source===f?.contentWindow){f.style.height=Math.max(100,e.data.farewellHeight)+'px';}});
+function init(){let tries=0;function mount(){mountCard();if(!card&&tries++<150)setTimeout(mount,120)}mount();window.addEventListener('resize',()=>{requestFit();resizeView();});window.addEventListener('popstate',()=>{const hash=location.hash.slice(1);if(hash===ID){editorPanel();state=read();syncControls();patch();show(ID);requestFit()}else if(hash===VIEW){workView();show(VIEW);}else if(editor?.classList.contains('is-active')||view?.classList.contains('is-active'))back()});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
