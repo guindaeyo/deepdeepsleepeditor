@@ -60277,6 +60277,28 @@ function renderInitial(){if(!panel||live)return;live=panel.querySelector('[data-
 function patch(key){if(!live)return;const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;if(!shadow)return;if(textItems.some(([k])=>k===key)){const el=shadow.querySelector(`[data-ps-text="${key}"]`);if(el){const next=key==='rp'||key==='noteText'?rich(state[key]):esc(state[key]);if(el.innerHTML!==next)el.innerHTML=next;}}else{shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));}if(key==='width')requestAnimationFrame(fit);else if(key==='rp'||key==='noteText')requestAnimationFrame(syncPreviewHeight);}
 function fullSync(){if(!panel)return;panel.querySelectorAll('[data-ps-key]').forEach(el=>{const k=el.dataset.psKey;el.type==='checkbox'?el.checked=!!state[k]:el.value=state[k]??''});panel.querySelectorAll('[data-ps-swatch]').forEach(el=>el.value=state[el.dataset.psSwatch]);panel.querySelectorAll('[data-ps-out]').forEach(el=>{const k=el.dataset.psOut;el.textContent=state[k]+(k==='photoZoom'||k==='photoX'||k==='photoY'?'%':'')});if(live){const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));textItems.forEach(([k])=>patch(k));requestAnimationFrame(syncPreviewHeight);}}
 const AUTO_SAVED_AT_KEY=STORE+':savedAt';
+const NAMED_TIMES_KEY=NAMED+':timestamps';
+const AUTO_OPTION_VALUE='__dds_code016_autosave__';
+function dateLabel(timestamp){
+  const n=Number(timestamp);
+  if(!Number.isFinite(n)||n<=0)return '';
+  const d=new Date(n);
+  if(Number.isNaN(d.getTime()))return '';
+  const pad=value=>String(value).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${pad((d.getFullYear()+543)%100)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function updateAutoDraftOption(){
+  const select=panel?.querySelector('[data-ps-saves]');
+  if(!select)return;
+  let opt=Array.from(select.options).find(item=>item.value===AUTO_OPTION_VALUE);
+  const time=dateLabel(localStorage.getItem(AUTO_SAVED_AT_KEY));
+  const exists=localStorage.getItem(STORE)!==null;
+  if(!exists){if(opt)opt.remove();return;}
+  if(!opt){opt=document.createElement('option');opt.value=AUTO_OPTION_VALUE;select.add(opt,Math.min(1,select.options.length));}
+  opt.textContent='แบบร่างอัตโนมัติ'+(time?' · '+time:'');
+}
+function namedTimes(){try{const v=JSON.parse(localStorage.getItem(NAMED_TIMES_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
+
 function showAutoSaveTime(savedAt){
   const label=panel?.querySelector('[data-ps-status]');
   if(!label)return;
@@ -60293,6 +60315,7 @@ function scheduleSave(){
       localStorage.setItem(STORE,JSON.stringify(state));
       localStorage.setItem(AUTO_SAVED_AT_KEY,String(savedAt));
       showAutoSaveTime(savedAt);
+      updateAutoDraftOption();
     }catch{
       const label=panel?.querySelector('[data-ps-status]');
       if(label)label.textContent='บันทึกอัตโนมัติไม่สำเร็จ';
@@ -60316,10 +60339,59 @@ panel.querySelector('[data-ps-filter]').onchange=e=>{state.photoGray=e.target.va
 panel.querySelector('[data-ps-copy]').onclick=async()=>{const value=exportHTML(state);try{await navigator.clipboard.writeText(value);panel.querySelector('[data-ps-status]').textContent='คัดลอกโคดแล้ว';}catch{const input=document.createElement('textarea');input.value=value;document.body.append(input);input.select();document.execCommand('copy');input.remove();panel.querySelector('[data-ps-status]').textContent='คัดลอกโคดแล้ว';}};
 panel.querySelector('[data-ps-reset]').onclick=()=>{state=defaults();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';scheduleSave()};
 const named=()=>{try{return JSON.parse(localStorage.getItem(NAMED)||'{}')||{}}catch{return {}}};
-const refresh=()=>{const select=panel.querySelector('[data-ps-saves]');const selected=select.value;select.innerHTML='<option value="">เลือกแบบร่าง</option>';Object.keys(named()).forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;select.append(option)});select.value=selected;};
-panel.querySelector('[data-ps-save]').onclick=()=>{const name=panel.querySelector('[data-ps-save-name]').value.trim();if(!name){panel.querySelector('[data-ps-status]').textContent='กรุณากรอกชื่อแบบร่าง';return;}const saves=named();saves[name]={...state};localStorage.setItem(NAMED,JSON.stringify(saves));refresh();panel.querySelector('[data-ps-saves]').value=name;panel.querySelector('[data-ps-status]').textContent='บันทึก '+name+' แล้ว';};
-panel.querySelector('[data-ps-load]').onclick=()=>{const name=panel.querySelector('[data-ps-saves]').value;const saved=named()[name];if(!saved)return;state={...defaults(),...saved};fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';scheduleSave();};
-panel.querySelector('[data-ps-delete]').onclick=()=>{const name=panel.querySelector('[data-ps-saves]').value;if(!name)return;const saves=named();delete saves[name];localStorage.setItem(NAMED,JSON.stringify(saves));refresh();};
+const refresh=()=>{
+  const select=panel.querySelector('[data-ps-saves]');
+  const selected=select.value;
+  select.innerHTML='<option value="">กดเพื่อเลือกไฟล์ที่บันทึก</option>';
+  updateAutoDraftOption();
+  const times=namedTimes();
+  Object.keys(named()).forEach(name=>{
+    const option=document.createElement('option');
+    option.value=name;
+    const date=dateLabel(times[name]);
+    option.textContent=name+(date?' · '+date:'');
+    select.append(option);
+  });
+  if(Array.from(select.options).some(o=>o.value===selected))select.value=selected;
+};
+panel.querySelector('[data-ps-save]').onclick=()=>{
+  const name=panel.querySelector('[data-ps-save-name]').value.trim();
+  if(!name){panel.querySelector('[data-ps-status]').textContent='กรุณากรอกชื่อแบบร่าง';return;}
+  if(name===AUTO_OPTION_VALUE){panel.querySelector('[data-ps-status]').textContent='กรุณาใช้ชื่อแบบร่างอื่น';return;}
+  const saves=named();
+  saves[name]={...state};
+  const times=namedTimes();
+  times[name]=Date.now();
+  try{
+    localStorage.setItem(NAMED,JSON.stringify(saves));
+    localStorage.setItem(NAMED_TIMES_KEY,JSON.stringify(times));
+    refresh();
+    panel.querySelector('[data-ps-saves]').value=name;
+    panel.querySelector('[data-ps-status]').textContent='บันทึก '+name+' · '+dateLabel(times[name]);
+  }catch{panel.querySelector('[data-ps-status]').textContent='บันทึกแบบร่างไม่สำเร็จ';}
+};
+panel.querySelector('[data-ps-load]').onclick=()=>{
+  const name=panel.querySelector('[data-ps-saves]').value;
+  let saved;
+  if(name===AUTO_OPTION_VALUE){try{saved=JSON.parse(localStorage.getItem(STORE)||'null')}catch{saved=null}}
+  else saved=named()[name];
+  if(!saved||typeof saved!=='object')return;
+  state={...defaults(),...saved};
+  fullSync();
+  panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';
+  scheduleSave();
+};
+panel.querySelector('[data-ps-delete]').onclick=()=>{
+  const name=panel.querySelector('[data-ps-saves]').value;
+  if(!name)return;
+  if(name===AUTO_OPTION_VALUE){panel.querySelector('[data-ps-status]').textContent='แบบร่างอัตโนมัติไม่ถูกลบจากเมนูนี้';return;}
+  const saves=named();delete saves[name];
+  const times=namedTimes();delete times[name];
+  localStorage.setItem(NAMED,JSON.stringify(saves));
+  localStorage.setItem(NAMED_TIMES_KEY,JSON.stringify(times));
+  panel.querySelector('[data-ps-saves]').value='';
+  refresh();
+};
 for(const key of ['rp','noteText']){const t=panel.querySelector(`[data-ps-key="${key}"]`);if(typeof window.__ddsInstallBbcodeToolbarForTarget==='function')window.__ddsInstallBbcodeToolbarForTarget(t);}
 refresh();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';renderInitial();showAutoSaveTime(localStorage.getItem(AUTO_SAVED_AT_KEY));return panel;}
 function fitCard(){if(!cardFrame?.contentDocument)return;const wrapper=cardFrame.parentElement;const art=cardFrame.contentDocument.querySelector('.ddspslove-wrap');if(!art||!wrapper)return;const w=Math.max(400,art.scrollWidth||700),h=Math.max(450,art.scrollHeight||900),scale=Math.min(1,(wrapper.clientWidth||300)/w,(wrapper.clientHeight||230)/h);cardFrame.style.width=w+'px';cardFrame.style.height=h+'px';cardFrame.style.position='absolute';cardFrame.style.left='50%';cardFrame.style.top='50%';cardFrame.style.transformOrigin='top left';cardFrame.style.transform=`translate(-${w*scale/2}px,-${h*scale/2}px) scale(${scale})`;}

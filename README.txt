@@ -1,1 +1,1 @@
-v511 — CODE016 only: automatic draft status now shows last saved date and time, persisted separately without modifying draft format. Other editors unchanged.
+v512 — CODE016 only. Named SAVE AS options show Thai date/time; automatic draft appears in the same dropdown with its saved time. Legacy named drafts remain compatible; no other editor modified.
