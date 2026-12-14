@@ -28059,7 +28059,8 @@ Fairy</textarea></label><label class="dds-field dds-field-full"><span>หัว�
       }
       const key=action.replace(/^(?:bbcode-|insert-)/,'');
       if (ICONS[key]) {
-        if (['b','i','u','s'].includes(key)) { b.innerHTML='<span class="dds-bbcode-letter dds-bbcode-letter-'+key+'">'+key.toUpperCase()+'</span>'; }
+        if (key === 'spoiler') { b.textContent='SPOILER'; b.setAttribute('title', 'สปอยล์ [spoiler]'); b.setAttribute('aria-label', 'สปอยล์'); }
+        else if (['b','i','u','s'].includes(key)) { b.innerHTML='<span class="dds-bbcode-letter dds-bbcode-letter-'+key+'">'+key.toUpperCase()+'</span>'; }
         else if (key.startsWith('size-')) { b.innerHTML='<i class="bi bi-type" aria-hidden="true"></i><small>'+({ 'size-small':'−','size-medium':'','size-large':'+' }[key])+'</small>'; }
         else b.innerHTML='<i class="bi bi-'+ICONS[key]+'" aria-hidden="true"></i>';
         b.setAttribute('aria-label', b.getAttribute('aria-label') || NAMES[key] || b.title || key);
@@ -57407,7 +57408,8 @@ Fairy</textarea></label><label class="dds-field dds-field-full"><span>หัว�
       }
       const key=action.replace(/^(?:bbcode-|insert-)/,'');
       if (ICONS[key]) {
-        if (['b','i','u','s'].includes(key)) { b.innerHTML='<span class="dds-bbcode-letter dds-bbcode-letter-'+key+'">'+key.toUpperCase()+'</span>'; }
+        if (key === 'spoiler') { b.textContent='SPOILER'; b.setAttribute('title', 'สปอยล์ [spoiler]'); b.setAttribute('aria-label', 'สปอยล์'); }
+        else if (['b','i','u','s'].includes(key)) { b.innerHTML='<span class="dds-bbcode-letter dds-bbcode-letter-'+key+'">'+key.toUpperCase()+'</span>'; }
         else if (key.startsWith('size-')) { b.innerHTML='<i class="bi bi-type" aria-hidden="true"></i><small>'+({ 'size-small':'−','size-medium':'','size-large':'+' }[key])+'</small>'; }
         else b.innerHTML='<i class="bi bi-'+ICONS[key]+'" aria-hidden="true"></i>';
         b.setAttribute('aria-label', b.getAttribute('aria-label') || NAMES[key] || b.title || key);

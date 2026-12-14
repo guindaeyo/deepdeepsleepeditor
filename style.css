@@ -18051,3 +18051,11 @@ html body .dds-panel.dds-code016-editor .dds-pslove-scale{position:relative!impo
   margin: 0 12px 12px;
   box-sizing: border-box;
 }
+
+/* V509 — distinguish Spoiler from Hide in the unified BBCode toolbar */
+body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-bbcode="spoiler"],
+body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-code014-bbcode="spoiler"],
+body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-code013-bbcode="spoiler"],
+body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-food-bbcode="spoiler"],
+body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-hans-bbcode="spoiler"],
+body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-action="spoiler"] {min-width:66px!important;padding:0 9px!important;font-size:10px!important;letter-spacing:.04em!important;white-space:nowrap!important;}
