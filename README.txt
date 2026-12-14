@@ -1,1 +1,1 @@
-v533 — Fix Farewell 2026 VIEW WORK only: scroll parent viewport, natural iframe height and wheel/touch forwarding. Source v532. Other editors and Local/Cloud untouched.
+v534 — Farewell 2026 VIEW WORK: native HTML scrolling (no iframe), centered, full content. Based on v533. Local/Cloud and all other editors unchanged.

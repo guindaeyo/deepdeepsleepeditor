@@ -60865,7 +60865,7 @@ const links=`<link rel="stylesheet" href="${CSS}"><link rel="stylesheet" href="$
 function exportCode(s){return `${links}${render(s)}`.replace(/>\s+</g,'><');}
 let state=read(),editor=null,view=null,card=null,shadow=null,root=null,viewIframe=null,frameRequest=0;
 function show(id){document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===id));document.querySelectorAll('.dds-nav-button').forEach(b=>b.classList.toggle('is-active',b.dataset.page==='commission'));document.body.classList.toggle('dds-editor-mode',id===ID);window.scrollTo(0,0);}
-function openPage(id){show(id);history.pushState({},'',`#${id}`);if(id===ID)requestFit();if(id===VIEW)requestAnimationFrame(()=>{resizeView();try{viewIframe?.contentWindow?.scrollTo(0,0)}catch{}});}
+function openPage(id){show(id);history.pushState({},'',`#${id}`);if(id===ID)requestFit();if(id===VIEW)requestAnimationFrame(()=>{const scroller=view?.querySelector('.dds-farewell-view-scroll');if(scroller)scroller.scrollTop=0;});}
 function back(){show('commission');history.pushState({},'','#commission');document.querySelector('[data-work-tab="activity"]')?.click();}
 function field(label,key,multiline=false){const v=state.texts[key]??'';return `<label class="dds-farewell-field"><span>${escapeHtml(label)}</span>${multiline?`<textarea rows="3" data-dds-no-bbcode data-dds-field-key="farewell-text-${key}" data-farewell-field="${key}">${escapeHtml(v)}</textarea>`:`<input type="text" data-dds-no-bbcode data-dds-field-key="farewell-text-${key}" data-farewell-field="${key}" value="${escapeHtml(v)}">`}</label>`;}
 function colorField(k,label,v){const isHex=/^#[a-f0-9]{6}$/i.test(v);return `<label class="dds-farewell-field dds-farewell-color"><span>${escapeHtml(label)}</span><div>${isHex?`<input type="color" data-farewell-swatch="${k}" value="${escapeHtml(v)}" aria-label="${escapeHtml(label)}">`:''}<input type="text" spellcheck="false" data-dds-field-key="farewell-color-${k}" data-farewell-color="${k}" value="${escapeHtml(v)}"></div></label>`;}
@@ -60885,7 +60885,19 @@ function editorPanel(){if(editor?.isConnected)return;const foot=document.querySe
  editor.querySelector('[data-farewell-copy]').onclick=async()=>{const output=exportCode(state);try{await navigator.clipboard.writeText(output)}catch{const temp=document.createElement('textarea');temp.value=output;document.body.append(temp);temp.select();document.execCommand('copy');temp.remove();}status('คัดลอกโคดแล้ว')};
  shadow.querySelectorAll('link').forEach(l=>l.addEventListener('load',requestFit));if(typeof ResizeObserver==='function')new ResizeObserver(requestFit).observe(root);
  }
-function workView(){if(view?.isConnected)return;view=document.createElement('section');view.className='dds-panel dds-commission-view-panel dds-farewell-view';view.dataset.panel=VIEW;view.innerHTML=`<div class="dds-commission-view-toolbar"><button type="button" class="dds-back-button" data-farewell-back>←</button></div><div class="dds-farewell-view-scroll"><div class="dds-farewell-view-inner"><iframe title="Farewell 2026 full preview" scrolling="no" class="dds-farewell-view-iframe" tabindex="0"></iframe></div></div>`;document.body.appendChild(view);view.querySelector('[data-farewell-back]').onclick=back;viewIframe=view.querySelector('iframe');viewIframe.addEventListener('load',()=>{if(view?.classList.contains('is-active'))resizeView()});setPreview(viewIframe,showcase());}
+function workView(){
+ if(view?.isConnected)return;
+ view=document.createElement('section');
+ view.className='dds-panel dds-commission-view-panel dds-farewell-view';
+ view.dataset.panel=VIEW;
+ view.innerHTML=`<div class="dds-commission-view-toolbar"><button type="button" class="dds-back-button" data-farewell-back>←</button></div><div class="dds-farewell-view-scroll" tabindex="0"><div class="dds-farewell-view-inner">${links}${render(showcase())}</div></div>`;
+ document.body.appendChild(view);
+ view.querySelector('[data-farewell-back]').onclick=back;
+ viewIframe=null;
+ const viewport=view.querySelector('.dds-farewell-view-scroll');
+ const resetScroll=()=>{viewport.scrollTop=0;};
+ view.addEventListener('transitionend',resetScroll,{once:true});
+}
 function resizeView(){
  if(!viewIframe||!view?.isConnected)return;
  const wrapper=view.querySelector('.dds-farewell-view-inner');
