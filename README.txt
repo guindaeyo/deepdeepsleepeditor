@@ -1,1 +1,1 @@
-v529 — Farewell 2026 VIEW WORK only. View is mounted directly under body (no constrained parent), centered with stable size, full-height own scrolling, content-based iframe height measurement. No changes to editor/save/other codes.
+v530 — Farewell 2026 VIEW WORK scroll: forward wheel/touch/keyboard events from the preview iframe to its outer scroll viewport. Based on v529. No other editor or save changes.
