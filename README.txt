@@ -1,1 +1,1 @@
-v512 — CODE016 only. Named SAVE AS options show Thai date/time; automatic draft appears in the same dropdown with its saved time. Legacy named drafts remain compatible; no other editor modified.
+v513 CODE016 SAVE AS duplicate-name overwrite confirmation only. Same central editor confirmation wording. Existing drafts preserved.

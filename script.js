@@ -14055,7 +14055,7 @@ ${stylesheetLinks}
       editor: editorKey(panel),
       savedAt: Date.now(),
       fields,
-      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves ? { franklinState: window.DDSFranklinNamedSaves.capture() } : {}) }
+      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves ? { franklinState: window.DDSFranklinNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-code016" && window.DDSCode016NamedSaves ? { code016State: window.DDSCode016NamedSaves.capture() } : {}) }
     };
   }
 
@@ -14186,6 +14186,9 @@ ${stylesheetLinks}
     }
     if (panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves) {
       return window.DDSFranklinNamedSaves.restore(snapshot, panel);
+    }
+    if (panel.dataset.panel === "editor-code016" && window.DDSCode016NamedSaves) {
+      return window.DDSCode016NamedSaves.restore(snapshot, panel);
     }
     rebuildSpecial(panel, snapshot.special || {});
 
@@ -43404,7 +43407,7 @@ ${stylesheetLinks}
       editor: editorKey(panel),
       savedAt: Date.now(),
       fields,
-      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves ? { franklinState: window.DDSFranklinNamedSaves.capture() } : {}) }
+      special: { ...captureSpecial(panel), ...(panel.dataset.panel === "commission-jasper-profile-editor" && window.DDSJasperNamedSaves ? { jasperState: window.DDSJasperNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves ? { franklinState: window.DDSFranklinNamedSaves.capture() } : {}), ...(panel.dataset.panel === "editor-code016" && window.DDSCode016NamedSaves ? { code016State: window.DDSCode016NamedSaves.capture() } : {}) }
     };
   }
 
@@ -43535,6 +43538,9 @@ ${stylesheetLinks}
     }
     if (panel.dataset.panel === "editor-franklin-reblog" && window.DDSFranklinNamedSaves) {
       return window.DDSFranklinNamedSaves.restore(snapshot, panel);
+    }
+    if (panel.dataset.panel === "editor-code016" && window.DDSCode016NamedSaves) {
+      return window.DDSCode016NamedSaves.restore(snapshot, panel);
     }
     rebuildSpecial(panel, snapshot.special || {});
 
@@ -60287,16 +60293,7 @@ function dateLabel(timestamp){
   const pad=value=>String(value).padStart(2,'0');
   return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${pad((d.getFullYear()+543)%100)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
-function updateAutoDraftOption(){
-  const select=panel?.querySelector('[data-ps-saves]');
-  if(!select)return;
-  let opt=Array.from(select.options).find(item=>item.value===AUTO_OPTION_VALUE);
-  const time=dateLabel(localStorage.getItem(AUTO_SAVED_AT_KEY));
-  const exists=localStorage.getItem(STORE)!==null;
-  if(!exists){if(opt)opt.remove();return;}
-  if(!opt){opt=document.createElement('option');opt.value=AUTO_OPTION_VALUE;select.add(opt,Math.min(1,select.options.length));}
-  opt.textContent='แบบร่างอัตโนมัติ'+(time?' · '+time:'');
-}
+function updateAutoDraftOption(){ /* The central named-save library owns the dropdown. */ }
 function namedTimes(){try{const v=JSON.parse(localStorage.getItem(NAMED_TIMES_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
 
 function showAutoSaveTime(savedAt){
@@ -60306,6 +60303,40 @@ function showAutoSaveTime(savedAt){
   label.textContent=Number.isFinite(time)&&time>0
     ? 'บันทึกล่าสุด '+new Date(time).toLocaleString('th-TH',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
     : 'ยังไม่มีแบบร่าง';
+}
+window.DDSCode016NamedSaves={
+  capture:()=>({...state}),
+  restore:(snapshot)=>{
+    const stored=snapshot?.special?.code016State;
+    if(!stored||typeof stored!=="object"||Array.isArray(stored))return false;
+    state={...defaults(),...stored};
+    fullSync();
+    const filter=panel?.querySelector('[data-ps-filter]');
+    if(filter)filter.value=state.photoGray?'gray':'normal';
+    scheduleSave();
+    return true;
+  }
+};
+/* One-time, copy-only migration. Keep old named saves untouched for recovery. */
+function migrateLegacyCode016Saves(){
+  const destination='dds:named-local-saves:v1:'+EDIT;
+  const marker=STORE+':central-migration-v514';
+  try{
+    if(localStorage.getItem(marker)==='1')return;
+    const legacy=JSON.parse(localStorage.getItem(NAMED)||'{}');
+    const times=namedTimes();
+    const existing=JSON.parse(localStorage.getItem(destination)||'null');
+    const library=existing&&Array.isArray(existing.saves)?existing:{version:1,saves:[]};
+    let i=0;
+    for(const [name,content] of Object.entries(legacy)){
+      if(!content||typeof content!=='object'||Array.isArray(content))continue;
+      if(library.saves.some(v=>String(v.name).toLocaleLowerCase()===name.toLocaleLowerCase()))continue;
+      const savedAt=Number(times[name])||Date.now();
+      library.saves.push({id:'code016-legacy-'+(i++),name,savedAt,snapshot:{version:1,editor:EDIT,savedAt,fields:[],special:{code016State:{...defaults(),...content}}}});
+    }
+    localStorage.setItem(destination,JSON.stringify(library));
+    localStorage.setItem(marker,'1');
+  }catch(error){console.warn('CODE016 save migration skipped; original saves remain intact',error);}
 }
 function scheduleSave(){
   clearTimeout(saveTimer);
@@ -60327,8 +60358,9 @@ function slider(label,key,min,max,step=1){return `<label class="dds-ps-photo-sli
 function section(n,title,contents){return `<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${contents}</section>`;}
 function createPanel(){panel=document.createElement('section');panel.className='dds-panel dds-protected-commission-editor dds-code016-editor';panel.dataset.panel=EDIT;
 const colorFields=colors.map(([key,label])=>`<label class="dds-field dds-ps-color"><span>${label}</span><div><input type="color" data-ps-swatch="${key}"><input data-ps-key="${key}" type="text" spellcheck="false"></div></label>`).join('');
-const savebar=`<div class="dds-ps-savebar"><div class="dds-ps-savebar-heading"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-ps-status>พร้อมแก้ไข</small></div><div class="dds-ps-savebar-fields"><input data-ps-save-name placeholder="ชื่อแบบร่าง" aria-label="ชื่อแบบร่าง"><button type="button" data-ps-save>SAVE AS</button><select data-ps-saves aria-label="เลือกแบบร่าง"><option value="">เลือกแบบร่าง</option></select><button type="button" data-ps-load>LOAD</button><button type="button" data-ps-delete>DELETE</button></div></div>`;
+const savebar=`<div class="dds-protected-commission-draft dds-ps-savebar"><div class="dds-ps-savebar-heading"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-ps-status>พร้อมแก้ไข</small></div></div>`;
 panel.innerHTML=`<div class="dds-editor-heading"><div><p class="dds-eyebrow">ROLEPLAY CODE EDITOR · CODE016</p><h1>p.s. i love you</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE016 / ROLEPLAY</strong></div><div class="dds-pslove-stage" data-ps-preview-viewport><div class="dds-pslove-scale" data-ps-preview-scale></div></div></div><div class="dds-protected-commission-controls-column">${savebar}<div class="dds-protected-commission-scroll">${section('01','สีทั้งหมด',`<div class="dds-form-grid">${colorFields}</div>`)}${section('02','รูปภาพ',`<div class="dds-form-grid">${field('URL รูปภาพ','photo','url')}<label class="dds-field"><span>ฟิลเตอร์รูปภาพ</span><select data-ps-filter><option value="gray">ขาวดำ</option><option value="normal">สีปกติ</option></select></label></div>${slider('ซ้าย–ขวา','photoX',-100,100)}${slider('ขึ้น–ลง','photoY',-100,100)}${slider('ซูมรูป','photoZoom',30,400)}`)}${section('03','ข้อความ',`<div class="dds-form-grid">${field('ชื่อ','nameText')}${field('โควต','quoteText')}${field('ข้อความบนรูป','stickerText')}</div><label class="dds-field dds-field-full"><span>เนื้อหาโรลเพลย์ (รองรับ BBCode)</span><textarea rows="8" data-ps-key="rp" data-dds-field-key="code016-rp"></textarea></label><div class="dds-ps-note-heading">${field('หัวข้อหมายเหตุ / p.s.','noteLabel')}</div><label class="dds-field dds-field-full"><span>หมายเหตุ (รองรับ BBCode)</span><textarea rows="4" data-ps-key="noteText" data-dds-field-key="code016-noteText"></textarea></label>`)}</div><section class="dds-protected-commission-copy dds-code016-copy"><div class="dds-control-title"><span data-ps-copy-number>04</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-ps-copy>COPY CODE <span>↗</span></button><button type="button" data-ps-reset>RESET</button></div></section></div></div>`;
+migrateLegacyCode016Saves();
 document.querySelector('.dds-main')?.append(panel);
 const code016SectionCount=panel.querySelectorAll('.dds-protected-commission-scroll > .dds-control-section').length;
 const code016CopyNumber=panel.querySelector('[data-ps-copy-number]');
@@ -60338,60 +60370,6 @@ panel.querySelectorAll('[data-ps-swatch]').forEach(el=>el.addEventListener('inpu
 panel.querySelector('[data-ps-filter]').onchange=e=>{state.photoGray=e.target.value==='gray';patch('photoGray');scheduleSave();};
 panel.querySelector('[data-ps-copy]').onclick=async()=>{const value=exportHTML(state);try{await navigator.clipboard.writeText(value);panel.querySelector('[data-ps-status]').textContent='คัดลอกโคดแล้ว';}catch{const input=document.createElement('textarea');input.value=value;document.body.append(input);input.select();document.execCommand('copy');input.remove();panel.querySelector('[data-ps-status]').textContent='คัดลอกโคดแล้ว';}};
 panel.querySelector('[data-ps-reset]').onclick=()=>{state=defaults();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';scheduleSave()};
-const named=()=>{try{return JSON.parse(localStorage.getItem(NAMED)||'{}')||{}}catch{return {}}};
-const refresh=()=>{
-  const select=panel.querySelector('[data-ps-saves]');
-  const selected=select.value;
-  select.innerHTML='<option value="">กดเพื่อเลือกไฟล์ที่บันทึก</option>';
-  updateAutoDraftOption();
-  const times=namedTimes();
-  Object.keys(named()).forEach(name=>{
-    const option=document.createElement('option');
-    option.value=name;
-    const date=dateLabel(times[name]);
-    option.textContent=name+(date?' · '+date:'');
-    select.append(option);
-  });
-  if(Array.from(select.options).some(o=>o.value===selected))select.value=selected;
-};
-panel.querySelector('[data-ps-save]').onclick=()=>{
-  const name=panel.querySelector('[data-ps-save-name]').value.trim();
-  if(!name){panel.querySelector('[data-ps-status]').textContent='กรุณากรอกชื่อแบบร่าง';return;}
-  if(name===AUTO_OPTION_VALUE){panel.querySelector('[data-ps-status]').textContent='กรุณาใช้ชื่อแบบร่างอื่น';return;}
-  const saves=named();
-  saves[name]={...state};
-  const times=namedTimes();
-  times[name]=Date.now();
-  try{
-    localStorage.setItem(NAMED,JSON.stringify(saves));
-    localStorage.setItem(NAMED_TIMES_KEY,JSON.stringify(times));
-    refresh();
-    panel.querySelector('[data-ps-saves]').value=name;
-    panel.querySelector('[data-ps-status]').textContent='บันทึก '+name+' · '+dateLabel(times[name]);
-  }catch{panel.querySelector('[data-ps-status]').textContent='บันทึกแบบร่างไม่สำเร็จ';}
-};
-panel.querySelector('[data-ps-load]').onclick=()=>{
-  const name=panel.querySelector('[data-ps-saves]').value;
-  let saved;
-  if(name===AUTO_OPTION_VALUE){try{saved=JSON.parse(localStorage.getItem(STORE)||'null')}catch{saved=null}}
-  else saved=named()[name];
-  if(!saved||typeof saved!=='object')return;
-  state={...defaults(),...saved};
-  fullSync();
-  panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';
-  scheduleSave();
-};
-panel.querySelector('[data-ps-delete]').onclick=()=>{
-  const name=panel.querySelector('[data-ps-saves]').value;
-  if(!name)return;
-  if(name===AUTO_OPTION_VALUE){panel.querySelector('[data-ps-status]').textContent='แบบร่างอัตโนมัติไม่ถูกลบจากเมนูนี้';return;}
-  const saves=named();delete saves[name];
-  const times=namedTimes();delete times[name];
-  localStorage.setItem(NAMED,JSON.stringify(saves));
-  localStorage.setItem(NAMED_TIMES_KEY,JSON.stringify(times));
-  panel.querySelector('[data-ps-saves]').value='';
-  refresh();
-};
 for(const key of ['rp','noteText']){const t=panel.querySelector(`[data-ps-key="${key}"]`);if(typeof window.__ddsInstallBbcodeToolbarForTarget==='function')window.__ddsInstallBbcodeToolbarForTarget(t);}
 refresh();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';renderInitial();showAutoSaveTime(localStorage.getItem(AUTO_SAVED_AT_KEY));return panel;}
 function fitCard(){if(!cardFrame?.contentDocument)return;const wrapper=cardFrame.parentElement;const art=cardFrame.contentDocument.querySelector('.ddspslove-wrap');if(!art||!wrapper)return;const w=Math.max(400,art.scrollWidth||700),h=Math.max(450,art.scrollHeight||900),scale=Math.min(1,(wrapper.clientWidth||300)/w,(wrapper.clientHeight||230)/h);cardFrame.style.width=w+'px';cardFrame.style.height=h+'px';cardFrame.style.position='absolute';cardFrame.style.left='50%';cardFrame.style.top='50%';cardFrame.style.transformOrigin='top left';cardFrame.style.transform=`translate(-${w*scale/2}px,-${h*scale/2}px) scale(${scale})`;}

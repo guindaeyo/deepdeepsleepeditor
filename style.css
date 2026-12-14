@@ -18059,3 +18059,32 @@ body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-code013-bbcode="spoile
 body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-food-bbcode="spoiler"],
 body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-hans-bbcode="spoiler"],
 body.dds-y2k-vampire .dds-unified-bbcode-v235 button[data-action="spoiler"] {min-width:66px!important;padding:0 9px!important;font-size:10px!important;letter-spacing:.04em!important;white-space:nowrap!important;}
+
+/* v514 CODE016 — central save manager host, no custom named save controls */
+html body .dds-panel.dds-code016-editor .dds-protected-commission-draft.dds-ps-savebar{
+ display:flex!important;flex-direction:column!important;gap:8px!important;align-items:stretch!important;min-height:0!important;
+ padding:10px 14px!important;flex:0 0 auto!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-library{
+ display:grid!important;grid-template-columns:1fr!important;gap:7px!important;margin:0!important;padding:0!important;
+ width:100%!important;border:0!important;background:none!important;min-width:0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-heading,
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-empty{display:none!important;}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-create,
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-picker{
+ display:flex!important;flex-direction:row!important;align-items:end!important;gap:7px!important;width:100%!important;min-width:0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-name-field{
+ display:block!important;flex:1 1 55%!important;min-width:0!important;margin:0!important;
+}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-name-field>span{display:none!important;}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-picker select{flex:1 1 auto!important;min-width:0!important;}
+html body .dds-panel.dds-code016-editor .dds-ps-savebar :is(.dds-named-save-create input,.dds-named-save-picker select,.dds-named-save-library button){
+ height:36px!important;min-height:36px!important;box-sizing:border-box!important;margin:0!important;
+}
+@media(min-width:1100px){
+ html body .dds-panel.dds-code016-editor .dds-ps-savebar .dds-named-save-library{
+   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important;gap:7px!important;
+ }
+}
