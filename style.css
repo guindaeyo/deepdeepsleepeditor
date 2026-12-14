@@ -18148,3 +18148,30 @@ html body .dds-panel.dds-code016-editor .dds-ps-savebar :is(.dds-named-save-crea
 .dds-farewell-view-inner{width:min(750px,100%);margin:0 auto;overflow:hidden}
 .dds-farewell-view-iframe{border:0;display:block;width:750px;max-width:none;min-height:1150px;transform-origin:top left}
 @media(max-width:850px){.dds-farewell-editor-grid{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);padding:0 12px 24px}.dds-farewell-preview-viewport{min-height:350px;max-height:65dvh}.dds-farewell-controls-column{overflow:visible}.dds-farewell-view-scroll{padding:14px 8px}}
+
+/* v524 — Farewell 2026 VIEW WORK: full natural-height page with hidden scrollbar. */
+html body .dds-farewell-view.dds-commission-view-panel.is-active{
+  position:fixed!important;inset:0!important;z-index:1000!important;
+  box-sizing:border-box!important;width:100%!important;height:100dvh!important;
+  min-height:0!important;max-height:none!important;
+  display:block!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain;background:#080708!important;
+  padding:0 0 32px!important;scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+html body .dds-farewell-view.dds-commission-view-panel.is-active::-webkit-scrollbar{display:none!important;width:0!important}
+html body .dds-farewell-view .dds-farewell-view-scroll{
+  box-sizing:border-box!important;width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;overflow:visible!important;
+  padding:24px 16px 44px!important;
+}
+html body .dds-farewell-view .dds-farewell-view-inner{
+  box-sizing:border-box!important;width:min(750px,100%)!important;
+  max-width:100%!important;height:auto;min-height:0!important;
+  margin:0 auto!important;overflow:visible!important;position:relative!important;
+}
+html body .dds-farewell-view .dds-farewell-view-iframe{
+  border:0!important;display:block!important;width:750px!important;
+  min-width:750px!important;max-width:none!important;min-height:0!important;
+  margin:0!important;transform-origin:top left!important;
+}
+@media(max-width:850px){html body .dds-farewell-view .dds-farewell-view-scroll{padding:14px 8px 32px!important}}
