@@ -1,1 +1,1 @@
-v538 — Cloud reload stays on Farewell 2026 editor/view. Based on v537. Only Farewell route restoration on initial page load, hashchange, and popstate changed. No change to Local/Cloud save data or other editors.
+v540 — Farewell 2026: keep 4:3 profile frame fixed while repositioning the image using object-position instead of translating the image out of the frame. Existing Local/Cloud saves unchanged. Based on v539.
