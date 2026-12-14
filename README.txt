@@ -1,1 +1,1 @@
-v534 — Farewell 2026 VIEW WORK: native HTML scrolling (no iframe), centered, full content. Based on v533. Local/Cloud and all other editors unchanged.
+v535 — Farewell 2026 only: two-column compact color fields, shadow color picker preserving rgba alpha. Based on v534. Other editors and local/cloud saves untouched.

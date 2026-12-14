@@ -18527,3 +18527,9 @@ html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-inner > .ddsrp
 @media(max-width:850px){
  html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-scroll{padding:12px 8px 40px!important}
 }
+
+/* Farewell 2026 only — compact two-column color controls */
+.dds-farewell-editor .dds-farewell-color-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 12px}
+.dds-farewell-editor .dds-farewell-color-grid .dds-farewell-color>div{display:flex;gap:6px;min-width:0}
+.dds-farewell-editor .dds-farewell-color-grid .dds-farewell-color>div input[type=color]{flex:0 0 30px;width:30px;height:32px}
+.dds-farewell-editor .dds-farewell-color-grid .dds-farewell-color>div input[type=text]{flex:1 1 0;width:0;min-width:0;padding:7px 6px;font-size:11px}
