@@ -60276,7 +60276,29 @@ function fit(){
 function renderInitial(){if(!panel||live)return;live=panel.querySelector('[data-ps-preview-scale]');const host=document.createElement('div');host.className='dds-pslove-livehost';live.append(host);const shadow=makeShadow(host,state);art=shadow.querySelector('[data-ps-art]');shadow.querySelectorAll('link').forEach(x=>x.addEventListener('load',()=>requestAnimationFrame(syncPreviewHeight),{once:true}));if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(syncPreviewHeight)).observe(art);requestAnimationFrame(fit);}
 function patch(key){if(!live)return;const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;if(!shadow)return;if(textItems.some(([k])=>k===key)){const el=shadow.querySelector(`[data-ps-text="${key}"]`);if(el){const next=key==='rp'||key==='noteText'?rich(state[key]):esc(state[key]);if(el.innerHTML!==next)el.innerHTML=next;}}else{shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));}if(key==='width')requestAnimationFrame(fit);else if(key==='rp'||key==='noteText')requestAnimationFrame(syncPreviewHeight);}
 function fullSync(){if(!panel)return;panel.querySelectorAll('[data-ps-key]').forEach(el=>{const k=el.dataset.psKey;el.type==='checkbox'?el.checked=!!state[k]:el.value=state[k]??''});panel.querySelectorAll('[data-ps-swatch]').forEach(el=>el.value=state[el.dataset.psSwatch]);panel.querySelectorAll('[data-ps-out]').forEach(el=>{const k=el.dataset.psOut;el.textContent=state[k]+(k==='photoZoom'||k==='photoX'||k==='photoY'?'%':'')});if(live){const shadow=live.querySelector('.dds-pslove-livehost')?.shadowRoot;shadow.querySelector('.ddspslove-wrap')?.setAttribute('style',vars(state));textItems.forEach(([k])=>patch(k));requestAnimationFrame(syncPreviewHeight);}}
-function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(STORE,JSON.stringify(state));panel.querySelector('[data-ps-status]').textContent='บันทึกอัตโนมัติแล้ว';}catch{}},200)}
+const AUTO_SAVED_AT_KEY=STORE+':savedAt';
+function showAutoSaveTime(savedAt){
+  const label=panel?.querySelector('[data-ps-status]');
+  if(!label)return;
+  const time=Number(savedAt);
+  label.textContent=Number.isFinite(time)&&time>0
+    ? 'บันทึกล่าสุด '+new Date(time).toLocaleString('th-TH',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+    : 'ยังไม่มีแบบร่าง';
+}
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{
+      const savedAt=Date.now();
+      localStorage.setItem(STORE,JSON.stringify(state));
+      localStorage.setItem(AUTO_SAVED_AT_KEY,String(savedAt));
+      showAutoSaveTime(savedAt);
+    }catch{
+      const label=panel?.querySelector('[data-ps-status]');
+      if(label)label.textContent='บันทึกอัตโนมัติไม่สำเร็จ';
+    }
+  },200);
+}
 function field(label,key,type='text'){return `<label class="dds-field"><span>${label}</span><input type="${type}" data-ps-key="${key}" data-dds-field-key="code016-${key}"></label>`;}
 function slider(label,key,min,max,step=1){return `<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-ps-key="${key}" min="${min}" max="${max}" step="${step}"><output data-ps-out="${key}"></output></label>`;}
 function section(n,title,contents){return `<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${contents}</section>`;}
@@ -60299,7 +60321,7 @@ panel.querySelector('[data-ps-save]').onclick=()=>{const name=panel.querySelecto
 panel.querySelector('[data-ps-load]').onclick=()=>{const name=panel.querySelector('[data-ps-saves]').value;const saved=named()[name];if(!saved)return;state={...defaults(),...saved};fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';scheduleSave();};
 panel.querySelector('[data-ps-delete]').onclick=()=>{const name=panel.querySelector('[data-ps-saves]').value;if(!name)return;const saves=named();delete saves[name];localStorage.setItem(NAMED,JSON.stringify(saves));refresh();};
 for(const key of ['rp','noteText']){const t=panel.querySelector(`[data-ps-key="${key}"]`);if(typeof window.__ddsInstallBbcodeToolbarForTarget==='function')window.__ddsInstallBbcodeToolbarForTarget(t);}
-refresh();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';renderInitial();return panel;}
+refresh();fullSync();panel.querySelector('[data-ps-filter]').value=state.photoGray?'gray':'normal';renderInitial();showAutoSaveTime(localStorage.getItem(AUTO_SAVED_AT_KEY));return panel;}
 function fitCard(){if(!cardFrame?.contentDocument)return;const wrapper=cardFrame.parentElement;const art=cardFrame.contentDocument.querySelector('.ddspslove-wrap');if(!art||!wrapper)return;const w=Math.max(400,art.scrollWidth||700),h=Math.max(450,art.scrollHeight||900),scale=Math.min(1,(wrapper.clientWidth||300)/w,(wrapper.clientHeight||230)/h);cardFrame.style.width=w+'px';cardFrame.style.height=h+'px';cardFrame.style.position='absolute';cardFrame.style.left='50%';cardFrame.style.top='50%';cardFrame.style.transformOrigin='top left';cardFrame.style.transform=`translate(-${w*scale/2}px,-${h*scale/2}px) scale(${scale})`;}
 function insertCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-ps016-card]'))return;card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.ps016Card='';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-ps016-card"><iframe title="p.s. i love you preview" scrolling="no" tabindex="-1" aria-hidden="true"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE016</span><h2 class="dds-roleplay-name">p.s. i love you</h2><button class="dds-roleplay-edit" type="button" data-ps016-open>EDIT CODE <span>↗</span></button></div>`;const prev=grid.querySelector('[data-015-open]')?.closest('.dds-roleplay-card');if(prev)prev.after(card);else grid.append(card);card.querySelector('[data-ps016-open]').onclick=open;cardFrame=card.querySelector('iframe');cardFrame.addEventListener('load',()=>{fitCard();cardFrame.contentDocument?.fonts?.ready?.then(fitCard);cardFrame.contentDocument?.querySelectorAll('link,img').forEach(el=>el.addEventListener('load',fitCard,{once:true}));});cardFrame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="'+CSS+'"><link rel="stylesheet" href="'+FONTS.replace(/&/g,'&amp;')+'"><style>html,body{margin:0;width:700px;overflow:hidden;background:transparent}</style></head><body>'+html(galleryDefaults())+'</body></html>';if(window.ResizeObserver)new ResizeObserver(fitCard).observe(card.querySelector('.dds-ps016-card'));}
 function open(){if(!panel)createPanel();document.querySelectorAll('.dds-panel.is-active').forEach(x=>x.classList.remove('is-active'));panel.classList.add('is-active');document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');if(location.hash!=='#editor-code016')history.pushState({code016:true},'','#editor-code016');window.scrollTo(0,0);requestAnimationFrame(fit);}

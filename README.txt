@@ -1,1 +1,1 @@
-v510 — CODE016 photo X/Y sliders now -100% to +100%, 0% centered, existing draft values kept. Only CODE016 logic and script cache version changed.
+v511 — CODE016 only: automatic draft status now shows last saved date and time, persisted separately without modifying draft format. Other editors unchanged.
