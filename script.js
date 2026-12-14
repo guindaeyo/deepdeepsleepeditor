@@ -60967,6 +60967,29 @@ window.addEventListener('message',e=>{if(e.source===viewIframe?.contentWindow&&N
  }
  return;
 }const f=card?.querySelector('iframe');if(e.source===f?.contentWindow){f.dataset.naturalHeight=String(Math.max(100,e.data.farewellHeight));fitCard();}});
-function init(){let tries=0;function mount(){mountCard();if(!card&&tries++<150)setTimeout(mount,120)}mount();window.addEventListener('resize',()=>{requestFit();resizeView();fitCard();});window.addEventListener('popstate',()=>{const hash=location.hash.slice(1);if(hash===ID){editorPanel();state=read();syncControls();patch();show(ID);requestFit()}else if(hash===VIEW){workView();show(VIEW);}else if(editor?.classList.contains('is-active')||view?.classList.contains('is-active')){show('commission');document.querySelector('[data-work-tab="activity"]')?.click()}});}
+function init(){
+ let tries=0;
+ function mount(){mountCard();if(!card&&tries++<150)setTimeout(mount,120)}
+ mount();
+ window.addEventListener('resize',()=>{requestFit();resizeView();fitCard();});
+ function restoreFarewellRoute(){
+  const hash=location.hash.slice(1);
+  if(hash===ID){
+   if(editor?.classList.contains('is-active'))return;
+   editorPanel();state=read();syncControls();patch();show(ID);requestFit();
+  }else if(hash===VIEW){
+   if(view?.classList.contains('is-active'))return;
+   workView();show(VIEW);
+  }else if(editor?.classList.contains('is-active')||view?.classList.contains('is-active')){
+   show('commission');document.querySelector('[data-work-tab="activity"]')?.click();
+  }
+ }
+ window.addEventListener('popstate',restoreFarewellRoute);
+ window.addEventListener('hashchange',restoreFarewellRoute);
+ // Cloud sign-in/switch/import can reload the document without firing popstate.
+ // Reopen the URL's existing editor/view instead of leaving the Home panel visible.
+ restoreFarewellRoute();
+ window.addEventListener('load',restoreFarewellRoute,{once:true});
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
