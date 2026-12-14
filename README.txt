@@ -1,1 +1,1 @@
-v517 — Shared SAVE AS / LOAD / UPDATE / DELETE / UNDO / REDO for supported Editor panels. REDO restores undone changes. A new edit invalidates redo history. Named saves retained. Source: v516.
+v518 — Fresh editor image URLs start blank. Saved draft loading remains intact. Showcase and View Work keep their original images. No image is removed from named/automatic saved drafts.

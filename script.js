@@ -60819,3 +60819,125 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   else init();
   window.addEventListener('hashchange', queueScan);
 })();
+
+
+
+/* v518 — Blank image fields ONLY for genuinely new editor sessions.
+   Existing automatic and named drafts are not changed. Showcase/View Work
+   previews remain sourced from their original display examples. */
+(()=>{
+  'use strict';
+  if(window.__DDS_FRESH_IMAGE_DEFAULTS_V518__)return;
+  window.__DDS_FRESH_IMAGE_DEFAULTS_V518__=true;
+
+  // Snapshot before opening any editor. Never infer "no saved draft" by
+  // checking storage after initialisation, because initialisation may autosave.
+  const alreadySaved=new Set();
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(key&&localStorage.getItem(key)!==null)alreadySaved.add(key);
+    }
+  }catch{}
+  const initDone=new WeakSet();
+  const queued=new WeakSet();
+  const keyByPanel={
+    'commission-jasper-profile-editor':['dds:commission:jasper-profile:draft'],
+    'editor-cartier-profile':['dds:commission-draft:cartier-profile:v2'],
+    'editor-basil-history':['dds:my-own-code:basil-history:draft:v2'],
+    'editor-ares-profile':['dds:commission:ares-profile:draft'],
+    'editor-franklin-reblog':['dds:roleplay:franklin-reblog:draft:v1'],
+    'editor-code015':['dds-code-draft-v3:code015'],
+    'editor-code016':['dds-code-draft-v3:code016']
+  };
+  const knownDraftKeys=[
+    'dds:commission-draft:landon:commission001:structured',
+    'dds:commission-draft:landon:commission002:structured-v1',
+    'dds:commission-draft:mikael:commission003:structured-v1',
+    'dds:commission-draft:eric-hawkins:profile-v1',
+    'dds:commission-draft:mikael:cover-song:structured-v1',
+    'dds:commission-draft:landon:desktop-profile:structured-v1',
+    'dds:commission-draft:hans:roleplay:structured-v6',
+    'dds:commission-draft:hans:solo-roleplay:structured-v2',
+    'dds:commission-draft:hans:roraima-house:v4',
+    'dds:commission-draft:jewel-zimmonne:roleplay:v2',
+    'dds:commission-draft:landon-file-roleplay:v2',
+    'dds:roleplay:code013:draft:v3',
+    'dds:commission:alan-profile:draft:v2',
+    'dds:commission-draft:mikael-history-free:v1',
+    'dds:commission:floyd-profile:draft:v1',
+    'dds:commission:floyd-roleplay:draft:v1',
+    'dds:commission:aphrodi-sketchbook:draft:v1',
+    'dds:commission:aphrodi-roleplay:draft:v1',
+    'dds:commission:cartier-roleplay:draft:v1'
+  ];
+  const editorSelector='[data-panel^="editor-"], [data-panel*="-editor"]';
+  const imageHost=/\b(?:pinimg\.com|iili\.io|fbcdn\.net|postimg\.|gifyu\.|imgur\.|images\.|unsplash\.|cloudinary\.|imagekit\.)/i;
+  const imageExt=/\.(?:png|jpe?g|webp|gif|avif|bmp|svg)(?:[?#]|$)/i;
+  const imageField=/\b(?:image|photo|picture|avatar|banner|thumbnail|png|gif|jpg|jpeg|webp|img|cover-image)\b|รูป|ภาพ|พื้นหลังรูป/i;
+  const notImage=/เพลง|music|audio|sound|video|youtube|ลิงก์เว็บไซต์|page link/i;
+
+  function isImageURL(input){
+    if(!input||input.disabled||input.readOnly)return false;
+    if(!/^(?:https?:)?\/\//i.test(input.value.trim()))return false;
+    const label=input.closest('label')?.innerText||'';
+    const metadata=[input.id,input.name,input.placeholder,
+      ...Object.entries(input.dataset).map(([k,v])=>k+' '+v),label].join(' ');
+    if(notImage.test(label)&&!imageField.test(metadata))return false;
+    return imageField.test(metadata)||imageHost.test(input.value)||imageExt.test(input.value);
+  }
+  function hasOlderDraft(panel){
+    const id=String(panel.dataset.panel||'');
+    const matches=[...(keyByPanel[id]||[]),'dds-code-draft-v3:'+id,
+      'dds-code-draft-v3:'+id.replace(/^editor-/,''),
+      'dds:named-local-saves:v1:'+id];
+    for(const key of knownDraftKeys){
+      const normalized=key.toLowerCase().replace(/[^a-z0-9]+/g,'');
+      const target=id.toLowerCase().replace(/^(?:editor|commission)/,'').replace(/[^a-z0-9]+/g,'');
+      if(target.length>=8&&(normalized.includes(target)||target.includes(normalized.slice(-Math.min(13,normalized.length)))))matches.push(key);
+    }
+    return matches.some(k=>alreadySaved.has(k));
+  }
+  function active(panel){
+    if(!panel.isConnected||!panel.classList.contains('is-active'))return false;
+    if(panel.hidden||getComputedStyle(panel).display==='none')return false;
+    return true;
+  }
+  function cleanOnFirstOpen(panel){
+    if(initDone.has(panel)||!active(panel)||!panel.querySelector('input'))return;
+    initDone.add(panel);
+    if(hasOlderDraft(panel))return;
+    // Only clear the editor control state, never example HTML in gallery cards.
+    // Dispatch real input/change events so each editor's existing code updates
+    // its own internal state and the exported HTML consistently.
+    const fields=Array.from(panel.querySelectorAll('input[type="url"],input[type="text"],input:not([type])')).filter(isImageURL);
+    for(const field of fields){
+      field.value='';
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      field.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    panel.dataset.ddsFreshImageDefaults='blank';
+  }
+  function schedule(panel){
+    if(queued.has(panel)||initDone.has(panel))return;
+    queued.add(panel);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      queued.delete(panel);
+      cleanOnFirstOpen(panel);
+    }));
+  }
+  function scan(){
+    document.querySelectorAll(editorSelector).forEach(panel=>{
+      if(active(panel))schedule(panel);
+    });
+  }
+  function start(){
+    scan();
+    const observer=new MutationObserver(scan);
+    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+    window.addEventListener('hashchange',scan);
+    document.addEventListener('click',()=>requestAnimationFrame(scan),true);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
