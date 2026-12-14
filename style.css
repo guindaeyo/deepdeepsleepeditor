@@ -18138,8 +18138,11 @@ html body .dds-panel.dds-code016-editor .dds-ps-savebar :is(.dds-named-save-crea
 .dds-farewell-copy button{cursor:pointer;flex:1;border:1px solid #b18e98;border-radius:6px;background:#fff;color:#785964;padding:11px 14px;font:600 12px 'Bai Jamjuree',sans-serif}
 .dds-farewell-copy [data-farewell-copy]{background:#8b5362;color:white}
 .dds-farewell-card-preview{overflow:hidden;position:relative}
-.dds-farewell-card-iframe{display:block;border:0;width:750px;max-width:none;pointer-events:none;transform:scale(.4);transform-origin:top left;position:absolute;left:50%;margin-left:-150px;top:0}
-.dds-farewell-card .dds-roleplay-card-preview{min-height:320px}
+.dds-farewell-card-iframe{display:block;border:0;width:750px;max-width:none;pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.15);transform-origin:center center;background:#fff}
+.dds-farewell-card > .dds-farewell-card-preview{width:100%;aspect-ratio:16/10;min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden}
+.dds-farewell-card > .dds-commission-card-body{min-height:205px}
+.dds-farewell-card .dds-commission-card-actions{margin-top:auto}
+
 .dds-farewell-view{width:100%}
 .dds-farewell-view-scroll{overflow:auto;scrollbar-width:none;max-height:calc(100dvh - 115px);padding:15px 20px 30px;min-width:0}
 .dds-farewell-view-inner{width:min(750px,100%);margin:0 auto;overflow:hidden}
