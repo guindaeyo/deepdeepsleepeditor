@@ -1,1 +1,1 @@
-v553: Fix only HANS X. FROST (Pine Woods Rd. No.7) commission card type label: two stacked lines. Preserve every other code, editor, Local/Cloud.
+v555 — Only the HANS X. FROST (สำหรับฮันส์คนเดียว) commission card tag is fixed. The Pine Woods card and all editors/saves remain unchanged. Source v554.

@@ -18611,7 +18611,74 @@ html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-commiss
 /* v552 — Hans Pine Woods subtype on its own line inside the existing type tag */
 .dds-hans-roleplay-commission-card .dds-hans-commission-card-subtype{display:block!important;margin-top:2px!important}
 
-/* v553 — Hans Pine Woods card label: stack two lines despite the shared inline-flex tag */
-html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-hans-roleplay-commission-card .dds-commission-card-type:has(.dds-hans-commission-card-main){display:inline-flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;white-space:normal!important;}
-html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-hans-roleplay-commission-card .dds-commission-card-type .dds-hans-commission-card-main,
-html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-hans-roleplay-commission-card .dds-commission-card-type .dds-hans-commission-card-subtype{display:block!important;flex:0 0 auto!important;width:100%!important;margin:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;}
+/* v554 — Hans Pine Woods label only: keep a stable, full-width two-line tag. */
+html body.dds-y2k-vampire [data-panel="commission"] [data-work-panel="commission"] .dds-hans-roleplay-commission-card:not(.dds-hans-solo-roleplay-commission-card) .dds-commission-card-type {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  flex:none!important;
+  margin:12px 0 7px!important;
+  padding:7px 11px!important;
+  border-radius:12px!important;
+  line-height:1.6!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  box-sizing:border-box!important;
+}
+html body.dds-y2k-vampire [data-panel="commission"] [data-work-panel="commission"] .dds-hans-roleplay-commission-card:not(.dds-hans-solo-roleplay-commission-card) .dds-commission-card-type .dds-hans-commission-card-main,
+html body.dds-y2k-vampire [data-panel="commission"] [data-work-panel="commission"] .dds-hans-roleplay-commission-card:not(.dds-hans-solo-roleplay-commission-card) .dds-commission-card-type .dds-hans-commission-card-subtype {
+  display:block!important;
+  width:auto!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  flex:none!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  writing-mode:horizontal-tb!important;
+  text-orientation:mixed!important;
+}
+
+/* v555 — HANS solo card: same two-line tag layout as working Pine Woods card. */
+html body.dds-y2k-vampire [data-panel="commission"] [data-work-panel="commission"] .dds-hans-roleplay-commission-card.dds-hans-solo-roleplay-commission-card .dds-commission-card-type {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  flex:none!important;
+  margin:12px 0 7px!important;
+  padding:7px 11px!important;
+  border-radius:12px!important;
+  line-height:1.6!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  box-sizing:border-box!important;
+}
+html body.dds-y2k-vampire [data-panel="commission"] [data-work-panel="commission"] .dds-hans-roleplay-commission-card.dds-hans-solo-roleplay-commission-card .dds-commission-card-type .dds-hans-commission-card-main,
+html body.dds-y2k-vampire [data-panel="commission"] [data-work-panel="commission"] .dds-hans-roleplay-commission-card.dds-hans-solo-roleplay-commission-card .dds-commission-card-type .dds-hans-commission-card-subtype {
+  display:block!important;
+  width:auto!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  flex:none!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  writing-mode:horizontal-tb!important;
+  text-orientation:mixed!important;
+}
