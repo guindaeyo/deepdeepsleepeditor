@@ -1,1 +1,1 @@
-v541 — Farewell 2026: update ACTIVITY card preview and VIEW WORK only, using the supplied showcase HTML, 4:3 profile image at 50% 12%, and white paper. Editor, saved drafts, and other codes unchanged.
+v542 — Based on v541. Farewell 2026: removed the hint below section 04 (questions remain locked). COMMISSION page: code type labels on all work cards use readable rounded tags. Local and Cloud saving unchanged.

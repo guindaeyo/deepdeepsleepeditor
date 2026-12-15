@@ -18533,3 +18533,35 @@ html body.dds-y2k-vampire > .dds-farewell-view .dds-farewell-view-inner > .ddsrp
 .dds-farewell-editor .dds-farewell-color-grid .dds-farewell-color>div{display:flex;gap:6px;min-width:0}
 .dds-farewell-editor .dds-farewell-color-grid .dds-farewell-color>div input[type=color]{flex:0 0 30px;width:30px;height:32px}
 .dds-farewell-editor .dds-farewell-color-grid .dds-farewell-color>div input[type=text]{flex:1 1 0;width:0;min-width:0;padding:7px 6px;font-size:11px}
+
+/* v542 — Clear, rounded code-type labels on COMMISSION & ACTIVITY page only */
+html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-commission-card-type{
+  display:inline-flex!important;
+  align-items:center!important;
+  align-self:flex-start!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:12px 0 7px!important;
+  padding:6px 12px!important;
+  border:1px solid rgba(224,105,126,.55)!important;
+  border-radius:999px!important;
+  background:rgba(132,28,48,.22)!important;
+  color:#ffd3dc!important;
+  font-family:"Bai Jamjuree",sans-serif!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.5!important;
+  letter-spacing:0!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  text-transform:none!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:600px){
+  html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-commission-card-type{
+    font-size:11px!important;
+    padding:5px 10px!important;
+  }
+}
