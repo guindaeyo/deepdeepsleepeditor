@@ -60999,3 +60999,93 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+
+/* v544 — keep the originating ACTIVITY / MY OWN CODE work tab on return. */
+(() => {
+  'use strict';
+  if (window.__DDS_WORK_TAB_RETURN_V544__) return;
+  window.__DDS_WORK_TAB_RETURN_V544__ = true;
+  const allowed = new Set(['activity', 'my-own-code']);
+  const mainPanel = () => document.querySelector('.dds-panel[data-panel="commission"]');
+  let origin = '';
+  let awaitingReturn = false;
+  let scheduled = false;
+
+  function selectedTab() {
+    return mainPanel()?.querySelector('[data-work-tab].is-active')?.dataset.workTab || '';
+  }
+  function activeWorkPanel() {
+    return [...document.querySelectorAll('.dds-main > .dds-panel.is-active, body > .dds-panel.is-active')]
+      .find(p => p.dataset.panel !== 'commission' && p.dataset.panel !== 'home') || null;
+  }
+  function inferredOrigin(panel) {
+    const signature = [panel?.dataset.panel || '', panel?.className || ''].join(' ').toLowerCase();
+    if (/activity|farewell|movie/.test(signature)) return 'activity';
+    if (/my-own-code|myown|basil|franklin/.test(signature)) return 'my-own-code';
+    return '';
+  }
+  function restoreTab() {
+    const panel = mainPanel();
+    if (!panel || !allowed.has(origin)) return;
+    const tab = panel.querySelector(`[data-work-tab="${origin}"]`);
+    if (tab && !tab.classList.contains('is-active')) tab.click();
+  }
+  function finishIfReturned() {
+    scheduled = false;
+    if (!awaitingReturn || !allowed.has(origin)) return;
+    if (!mainPanel()?.classList.contains('is-active')) return;
+    restoreTab();
+    awaitingReturn = false;
+  }
+  function queueCheck() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(finishIfReturned);
+  }
+  function markOrigin(type) {
+    if (!allowed.has(type)) return;
+    origin = type;
+    awaitingReturn = true;
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const tab = target.closest('[data-work-tab]');
+    if (tab && allowed.has(tab.dataset.workTab)) {
+      // Browsing the directory is not a return operation.
+      origin = tab.dataset.workTab;
+      awaitingReturn = false;
+      return;
+    }
+    const cardButton = target.closest('[data-work-panel="activity"] button, [data-work-panel="my-own-code"] button');
+    if (cardButton && /VIEW WORK|EDIT CODE/i.test(cardButton.textContent || '')) {
+      markOrigin(cardButton.closest('[data-work-panel]')?.dataset.workPanel);
+      return;
+    }
+    const backButton = target.closest('button.dds-back-button, button[class*="back-button"], button[aria-label*="กลับ"]');
+    if (!backButton) return;
+    const panel = backButton.closest('.dds-panel');
+    if (!panel || panel.dataset.panel === 'commission') return;
+    const type = inferredOrigin(panel);
+    if (allowed.has(type)) markOrigin(type);
+    else if (!allowed.has(origin)) return;
+    // Each legacy editor owns its own back handler. Let it execute, then
+    // restore only the originating directory tab once commission reappears.
+    queueMicrotask(queueCheck);
+    requestAnimationFrame(() => requestAnimationFrame(queueCheck));
+  }, true);
+
+  const init = () => {
+    const main = document.querySelector('.dds-main');
+    if (!main) return;
+    new MutationObserver(queueCheck).observe(main, {
+      subtree:true, childList:true, attributes:true, attributeFilter:['class']
+    });
+    window.addEventListener('popstate', queueCheck);
+    window.addEventListener('hashchange', queueCheck);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
+})();

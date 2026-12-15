@@ -1,1 +1,1 @@
-v543 — Based on v542. Changed ONLY code-type rounded tags on COMMISSION / ACTIVITY / MY OWN CODE from pink to black and red. All other editor, preview, saving and cloud logic unchanged.
+v544 — Return from ACTIVITY and MY OWN CODE viewers/editors to their originating tab; unify title letters/numerals for COMMISSION & ACTIVITY card titles. Based on v543. No save or cloud changes.
