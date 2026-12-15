@@ -1,1 +1,1 @@
-v557 — Based on v556. Only Cartier De Pelissier Biography: VIEW WORK canvas without its separate toolbar; removed editor section 04 ขนาดและพื้นที่; COPY CODE is now section 04. Other editor fields, saved values and Local/Cloud are unchanged.
+v558: Based on v557. Only Cartier De Pelissier Biography VIEW WORK: hide site browser chrome (tabs and address bar) while the view is active; full viewport fixed canvas with its own scroll and centered 750px code. No changes to editor, cards, other work or Local/Cloud saves.
