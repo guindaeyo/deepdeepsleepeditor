@@ -1,1 +1,1 @@
-v546 — EDIT CODE BACK from ACTIVITY / MY OWN CODE restores the original tab. Based on v545; cloud and saved drafts unchanged.
+v547 — Browser Back restores originating COMMISSION & ACTIVITY directory tab (ACTIVITY / MY OWN CODE / COMMISSION & SHOWCASE). Fixes history checkpoint in index.html. Based on v546. No draft or cloud changes.
