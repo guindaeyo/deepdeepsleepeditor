@@ -25,7 +25,7 @@
 <link href="//s13.gifyu.com" rel="dns-prefetch"/>
 <link href="//dl.dropboxusercontent.com" rel="dns-prefetch"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
-<link href="./style.css?v547-browser-history-tab" rel="stylesheet"/>
+<link href="./style.css?v548-browser-tab-restore" rel="stylesheet"/>
 </head>
 <body class="dds-y2k-vampire">
 <div aria-hidden="true" class="dds-noise"></div>
@@ -5617,7 +5617,9 @@ Comedy" rows="5"></textarea></label>
     const hash = (location.hash || "").toLowerCase();
     const panel = (activePanel() || "").toLowerCase();
 
-    if (hash === "#home" || panel === "home") return "home";
+    if (hash === "#commission") return "commission";
+    if (hash === "#home") return "home";
+    if (panel === "home" && !hash) return "home";
     if (hash.includes("commission") || panel.includes("commission")) return "commission";
     if (hash.includes("review") || panel.includes("review")) return "review";
     if (hash.includes("profile") || panel.includes("profile")) return "profile";
@@ -5678,7 +5680,8 @@ Comedy" rows="5"></textarea></label>
   function markCurrentEntry(page = categoryFromRoute()) {
     try {
       history.replaceState(
-        { ...(history.state || {}), ddsBrowserPage: page },
+        { ...(history.state || {}), ddsBrowserPage: page,
+          ...(page === 'commission' ? {ddsWorkTab: window.__DDS_WORK_DIRECTORY_TAB__?.() || 'commission'} : {}) },
         "",
         location.href
       );
@@ -5691,52 +5694,112 @@ Comedy" rows="5"></textarea></label>
    * route can safely replace the duplicate, while Browser Back still lands
    * on the untouched category entry behind it.
    */
-  // Each commission directory tab is a distinct browser-history destination.
+  // Commission directory tabs share #commission. Preserve the real tab across
+  // a browser Back transition, even when older editors select tab 01 later.
+  const workTabs = new Set(['commission', 'activity', 'my-own-code']);
+  let desiredWorkTab = null;
+  let returnedToWorkDirectory = false;
+  let lastOpenedWorkTab = null;
+
+  function workPanel() {
+    return document.querySelector('.dds-panel[data-panel="commission"]');
+  }
+
   function getWorkTab() {
-    const panel = document.querySelector('.dds-panel[data-panel="commission"]');
-    const selected = panel?.querySelector('[data-work-tab].is-active')?.dataset.workTab;
-    return ['commission', 'activity', 'my-own-code'].includes(selected) ? selected : 'commission';
+    const selected = workPanel()?.querySelector('[data-work-tab].is-active')?.dataset.workTab;
+    return workTabs.has(selected) ? selected : 'commission';
   }
 
   function applyWorkTab(tabName) {
-    const chosen = ['commission', 'activity', 'my-own-code'].includes(tabName) ? tabName : 'commission';
-    const host = document.querySelector('.dds-panel[data-panel="commission"]');
+    const chosen = workTabs.has(tabName) ? tabName : 'commission';
+    const host = workPanel();
     if (!host) return;
     host.querySelectorAll('[data-work-tab]').forEach(button => {
       const active = button.dataset.workTab === chosen;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-selected', String(active));
-      button.tabIndex = active ? 0 : -1;
+      if (button.classList.contains('is-active') !== active) button.classList.toggle('is-active', active);
+      if (button.getAttribute('aria-selected') !== String(active)) button.setAttribute('aria-selected', String(active));
+      if (button.tabIndex !== (active ? 0 : -1)) button.tabIndex = active ? 0 : -1;
     });
     host.querySelectorAll('[data-work-panel]').forEach(panel => {
       const active = panel.dataset.workPanel === chosen;
-      panel.hidden = !active;
-      panel.classList.toggle('is-active', active);
+      if (panel.hidden === active) panel.hidden = !active;
+      if (panel.classList.contains('is-active') !== active) panel.classList.toggle('is-active', active);
     });
   }
 
   function rememberWorkTab(tabName) {
-    if (!['commission', 'activity', 'my-own-code'].includes(tabName)) return;
+    if (!workTabs.has(tabName)) return;
+    desiredWorkTab = tabName;
+    lastOpenedWorkTab = tabName;
     if (location.hash !== '#commission') return;
     try {
       history.replaceState({ ...(history.state || {}), ddsBrowserPage: 'commission', ddsWorkTab: tabName }, '', location.href);
     } catch (_) {}
   }
 
-  // The tab buttons do not change the URL. Keep the selected tab on the
-  // current history entry so the real browser Back button can restore it.
+  function restoreWorkDirectory(tabName) {
+    const chosen = workTabs.has(tabName) ? tabName :
+      (workTabs.has(lastOpenedWorkTab) ? lastOpenedWorkTab : 'commission');
+    desiredWorkTab = chosen;
+    returnedToWorkDirectory = true;
+    applyWorkTab(chosen);
+    try {
+      history.replaceState({ ...(history.state || {}), ddsBrowserPage: 'commission', ddsWorkTab: chosen }, '', '#commission');
+    } catch (_) {}
+  }
+
+  // Old editors still mutate the tab classes/hidden properties on hashchange
+  // and popstate. An observer keeps the restored directory selection stable,
+  // without a chain of race-prone timed tab.click() calls.
+  function observeWorkDirectory() {
+    const host = workPanel();
+    if (!host || host.dataset.ddsBackTabGuard === 'yes') return;
+    host.dataset.ddsBackTabGuard = 'yes';
+    const observer = new MutationObserver(() => {
+      if (!returnedToWorkDirectory || location.hash !== '#commission' ||
+          !host.classList.contains('is-active')) return;
+      const selected = getWorkTab();
+      const displayed = host.querySelector('[data-work-panel="' + desiredWorkTab + '"]');
+      if (selected !== desiredWorkTab || !displayed || displayed.hidden) applyWorkTab(desiredWorkTab);
+    });
+    observer.observe(host, {subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-selected']});
+  }
+
   document.addEventListener('click', event => {
-    const button = event.target?.closest?.('[data-work-tab]');
-    if (!button || !event.isTrusted) return;
-    rememberWorkTab(button.dataset.workTab);
+    if (!event.isTrusted) return;
+    const tab = event.target?.closest?.('[data-work-tab]');
+    if (tab && workTabs.has(tab.dataset.workTab)) {
+      returnedToWorkDirectory = false;
+      rememberWorkTab(tab.dataset.workTab);
+      return;
+    }
+    const action = event.target?.closest?.('button,a');
+    if (!action) return;
+    const source = action.closest('[data-work-panel]')?.dataset.workPanel;
+    if (workTabs.has(source) && /(?:EDIT CODE|VIEW WORK|แก้ไข|ดูโคด)/i.test(action.textContent || '')) {
+      lastOpenedWorkTab = source;
+      rememberWorkTab(source);
+      returnedToWorkDirectory = false;
+    }
   }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', observeWorkDirectory, {once:true});
+  } else observeWorkDirectory();
+
+  // v230 history wrapper and legacy editors may replace a #commission entry
+  // with a new empty state; allow them to retain the captured directory tab.
+  window.__DDS_WORK_DIRECTORY_TAB__ = () =>
+    (workTabs.has(desiredWorkTab) ? desiredWorkTab :
+      (workTabs.has(lastOpenedWorkTab) ? lastOpenedWorkTab : getWorkTab()));
 
   function addHistoryCheckpoint(forcedPage = null) {
     if (checkpointLock) return;
     checkpointLock = true;
     const page = forcedPage && PAGE_META[forcedPage] ? forcedPage : categoryFromRoute();
     const directoryHash = `#${page}`;
-    const directoryTab = page === "commission" ? getWorkTab() : null;
+    const directoryTab = page === "commission" ?
+      (workTabs.has(lastOpenedWorkTab) && activePanel() !== 'commission' ? lastOpenedWorkTab : getWorkTab()) : null;
     const workTabState = directoryTab ? { ddsWorkTab: directoryTab } : {};
 
     /*
@@ -5772,6 +5835,7 @@ Comedy" rows="5"></textarea></label>
     if (!PAGE_META[page]) return;
     if (checkpoint && categoryFromRoute() !== page) addHistoryCheckpoint();
 
+    if (page !== 'commission') returnedToWorkDirectory = false;
     leaveEditorModeForDirectory();
     const original = legacyPageButton(page);
     syntheticNavigation = true;
@@ -5781,7 +5845,8 @@ Comedy" rows="5"></textarea></label>
 
     if (writeHash) {
       try {
-        history.replaceState({ ddsBrowserPage: page }, "", `#${page}`);
+        history.replaceState({ ...(history.state || {}), ddsBrowserPage: page,
+          ...(page === 'commission' ? {ddsWorkTab: window.__DDS_WORK_DIRECTORY_TAB__?.() || 'commission'} : {}) }, "", `#${page}`);
       } catch (_) {}
     }
 
@@ -5859,7 +5924,7 @@ Comedy" rows="5"></textarea></label>
     }
   }, true);
 
-  function resetCommissionDirectoryView() {
+  function resetCommissionDirectoryView(originTab) {
     // Browser Back returns to the actual origin directory tab, not always 01.
     leaveEditorModeForDirectory();
 
@@ -5885,8 +5950,9 @@ Comedy" rows="5"></textarea></label>
       });
     }
 
-    const returnTab = history.state?.ddsWorkTab || 'commission';
-    applyWorkTab(returnTab);
+    const returnTab = workTabs.has(originTab) ? originTab :
+      (history.state?.ddsWorkTab || lastOpenedWorkTab || 'commission');
+    restoreWorkDirectory(returnTab);
 
     document.querySelectorAll('[data-page], [data-go]').forEach((button) => {
       const target = button.dataset.page || button.dataset.go;
@@ -5919,16 +5985,9 @@ Comedy" rows="5"></textarea></label>
     const page = statePage && PAGE_META[statePage] ? statePage : hashPage;
 
     if (page === "commission") {
-      const entryTab = event?.state?.ddsWorkTab || 'commission';
-      openCategory("commission", { checkpoint: false, writeHash: false });
-      requestAnimationFrame(resetCommissionDirectoryView);
-      // Some old editor modules react to popstate/hashchange and choose tab 01
-      // after the browser router. Restore only the tab recorded on this entry.
-      [0, 50, 160, 350].forEach(delay => window.setTimeout(() => {
-        if (location.hash !== '#commission') return;
-        if (history.state?.ddsWorkTab !== entryTab && entryTab !== 'commission') return;
-        applyWorkTab(entryTab);
-      }, delay));
+      const entryTab = workTabs.has(event?.state?.ddsWorkTab) ? event.state.ddsWorkTab :
+        (lastOpenedWorkTab || 'commission');
+      resetCommissionDirectoryView(entryTab);
       return;
     }
 
@@ -6038,7 +6097,7 @@ Comedy" rows="5"></textarea></label>
 </script>
 <script src="./cloud-config.js?v=20260922-code014-sssluv-v132"></script>
 <script src="./cloud-bridge.js?v=20260922-code014-sssluv-v132"></script>
-<script src="./script.js?v547-browser-history-tab"></script>
+<script src="./script.js?v548-browser-tab-restore"></script>
 <script id="dds-code009-sample-card-v398">
 // CODE009 ONLY: the shop's demonstration card is independent of the blank editor.
 // The original controller ships the sample as defaults009; leave that artwork intact.
@@ -7157,6 +7216,7 @@ Comedy" rows="5"></textarea></label>
         {
           ...(state && typeof state === "object" ? state : {}),
           ddsBrowserPage: "commission",
+          ddsWorkTab: history.state?.ddsWorkTab || window.__DDS_WORK_DIRECTORY_TAB__?.() || 'commission',
           ddsCommissionChild: true
         },
         title,
@@ -7164,6 +7224,14 @@ Comedy" rows="5"></textarea></label>
       );
     }
 
+    if (targetHash === '#commission') {
+      const savedTab = (state && typeof state === 'object' && state.ddsWorkTab) || history.state?.ddsWorkTab || window.__DDS_WORK_DIRECTORY_TAB__?.();
+      return nativeReplaceState(
+        { ...(state && typeof state === 'object' ? state : {}),
+          ...(savedTab ? {ddsWorkTab:savedTab} : {}), ddsBrowserPage:'commission' },
+        title, url
+      );
+    }
     return nativeReplaceState(state, title, url);
   };
 

@@ -1,1 +1,1 @@
-v547 — Browser Back restores originating COMMISSION & ACTIVITY directory tab (ACTIVITY / MY OWN CODE / COMMISSION & SHOWCASE). Fixes history checkpoint in index.html. Based on v546. No draft or cloud changes.
+v548 — Browser Back for ACTIVITY / MY OWN CODE / COMMISSION & SHOWCASE. Fixes the commission history restore path, preserves origin on legacy history.replaceState, and guards against older editor handlers resetting the selected tab. Based on v547. No editor drafts or Cloud changes.
