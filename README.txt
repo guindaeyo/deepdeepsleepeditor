@@ -1,1 +1,1 @@
-v555 — Only the HANS X. FROST (สำหรับฮันส์คนเดียว) commission card tag is fixed. The Pine Woods card and all editors/saves remain unchanged. Source v554.
+v556 — Cartier De Pelissier Biography only: card after Cartier profile, protected editor, original texts/photos in defaults, full-height scrolling live preview. Base v555. Existing Local/Cloud saved records untouched.
