@@ -1,1 +1,1 @@
-v542 — Based on v541. Farewell 2026: removed the hint below section 04 (questions remain locked). COMMISSION page: code type labels on all work cards use readable rounded tags. Local and Cloud saving unchanged.
+v543 — Based on v542. Changed ONLY code-type rounded tags on COMMISSION / ACTIVITY / MY OWN CODE from pink to black and red. All other editor, preview, saving and cloud logic unchanged.
