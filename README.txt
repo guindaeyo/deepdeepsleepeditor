@@ -1,1 +1,1 @@
-v550 — Added COMMISSION Cartier De Pelissier biography. All original text, photographs and styling remain as editor defaults. Central named saves, auto draft, copy, view work and editing. Based on v549.
+v552 — Cartier biography card directly after Cartier profile, password-protected EDIT CODE and removed sizing controls. Based on v551; keeps Local/Cloud saves unchanged.

@@ -18578,30 +18578,35 @@ html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-commiss
   font-feature-settings: "lnum" 1, "pnum" 1;
 }
 
-/* Cartier Biography v550 */
-.dds-cartier-bio-editor .dds-cartier-bio-preview{min-height:0;flex:1;overflow:auto;scrollbar-width:none;padding:14px 8px;display:flex;justify-content:center;align-items:flex-start}
-.dds-cartier-bio-editor .dds-cartier-bio-preview::-webkit-scrollbar,.dds-cartier-bio-view-scroll::-webkit-scrollbar{display:none}
-.dds-cartier-bio-space{position:relative;margin:0 auto;min-height:1px;flex:none}
-.dds-cartier-bio-art{position:absolute;top:0;left:0;width:750px;transform-origin:top left;display:block}
-.dds-cartier-bio-editor .dds-protected-commission-preview-column{min-height:0;overflow:hidden}
-.dds-cartier-bio-view{position:fixed!important;inset:0!important;z-index:9999!important;background:#080808!important;min-height:0!important;padding:0!important;overflow:hidden!important}
-.dds-cartier-bio-view:not(.is-active){display:none!important}
-.dds-cartier-bio-view .dds-commission-view-toolbar{position:absolute;top:0;left:0;right:0;z-index:2;padding:12px 24px;background:#090909;min-height:58px}
-.dds-cartier-bio-view-scroll{height:100dvh;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:none;padding:75px 16px 38px;box-sizing:border-box;-webkit-overflow-scrolling:touch}
-.dds-cartier-bio-view [data-bio-view-host]{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}
-.dds-cartier-bio-section{padding-bottom:10px}
-.dds-cartier-bio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.dds-cartier-bio-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#d2c6c8;font-size:11px}
-.dds-cartier-bio-field>span{font-size:11px;line-height:1.4}
-.dds-cartier-bio-field input:not([type=range]),.dds-cartier-bio-field textarea,.dds-cartier-bio-field select{width:100%;min-width:0;box-sizing:border-box;background:#160f12;color:#f1e6e9;border:1px solid #49343a;border-radius:5px;padding:9px 10px;font:inherit;font-size:12px}
-.dds-cartier-bio-field textarea{min-height:83px;resize:vertical;line-height:1.7}
-.dds-cartier-bio-field input[type=range]{width:100%;accent-color:#b51f31}
-.dds-cartier-bio-color{display:flex;align-items:center;gap:6px;min-width:0}
-.dds-cartier-bio-color input[type=color]{flex:none;width:30px!important;height:31px!important;padding:2px!important;cursor:pointer}
-.dds-cartier-bio-color input:not([type=color]){min-width:0!important;flex:1}
-.dds-cartier-bio-image{border-top:1px solid #49343a;padding-top:14px;margin-top:12px;display:flex;flex-direction:column;gap:11px}
-.dds-cartier-bio-image>strong{font-size:12px;color:#eee}
-.dds-cartier-bio-texts{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
-.dds-cartier-bio-card-preview{overflow:hidden;position:relative}
-.dds-cartier-bio-card-preview iframe{position:absolute!important;width:750px!important;max-width:none!important;left:50%!important;top:50%!important;border:0!important;transform-origin:center center!important;pointer-events:none!important;opacity:1!important}
-@media(max-width:700px){.dds-cartier-bio-grid{grid-template-columns:minmax(0,1fr)}.dds-cartier-bio-view-scroll{padding:68px 10px 25px}}
+/* v550 — Cartier biography commission card, editor and view */
+.dds-ct-card-preview{position:relative;overflow:hidden}
+.dds-ct-card-preview>iframe{border:0!important;display:block;pointer-events:none;max-width:none!important;transform-origin:top left}
+.dds-ct-editor .dds-ct-preview-viewport{position:relative;width:100%;height:calc(100vh - 225px);min-height:480px;max-height:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;padding:20px 0 50px}
+.dds-ct-editor .dds-ct-preview-viewport::-webkit-scrollbar,.dds-ct-editor .dds-protected-commission-scroll::-webkit-scrollbar,.dds-ct-view-scroll::-webkit-scrollbar{display:none}
+.dds-ct-editor .dds-ct-preview-space{position:relative;margin:0 auto;min-height:200px}
+.dds-ct-editor .dds-ct-preview-art{width:750px;position:absolute;top:0;left:0;transform-origin:top left}
+.dds-ct-editor .dds-ct-controls{scrollbar-width:none;overflow-y:auto;min-height:0}
+.dds-ct-editor .dds-control-section{padding-bottom:22px}
+.dds-ct-editor .dds-ct-color-grid,.dds-ct-editor .dds-ct-field-grid,.dds-ct-editor .dds-ct-text-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dds-ct-editor .dds-ct-text-grid .dds-field:has(textarea){grid-column:1/-1}
+.dds-ct-editor .dds-ct-color{display:flex;gap:6px;min-width:0}
+.dds-ct-editor .dds-ct-color input[type=color]{flex:0 0 32px;width:32px;height:34px;padding:2px}
+.dds-ct-editor .dds-ct-color input[type=text]{flex:1 1 0;width:0;min-width:0}
+.dds-ct-editor .dds-ct-image-group{margin:0 0 20px;padding:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025)}
+.dds-ct-editor .dds-ct-image-group>strong{display:block;margin:0 0 12px;font-size:12px;color:#eee}
+.dds-ct-editor .dds-ct-image-group>.dds-field{margin-bottom:12px}
+.dds-ct-editor .dds-ct-field{min-width:0;display:flex;flex-direction:column;gap:7px}
+.dds-ct-editor .dds-ct-field>span{font-size:11px;color:#ddd}
+.dds-ct-editor .dds-ct-field input[type=text],.dds-ct-editor .dds-ct-field textarea,.dds-ct-editor .dds-ct-field select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.dds-ct-editor .dds-ct-field input[type=range]{width:100%;accent-color:#ad2334}
+.dds-ct-editor .dds-ct-field textarea{min-height:78px;resize:vertical}
+.dds-ct-view{position:fixed!important;inset:0!important;z-index:950!important;overflow:hidden!important;background:#0a0809!important;min-height:100vh!important}
+.dds-ct-view.dds-panel.is-active{display:flex!important;flex-direction:column!important}
+.dds-ct-view .dds-commission-view-toolbar{flex:0 0 auto;position:relative;z-index:2}
+.dds-ct-view-scroll{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:30px 18px 80px}
+.dds-ct-view-art{width:min(750px,100%);max-width:750px;margin:0 auto;box-sizing:border-box}
+.dds-ct-view-art .cmm-prozbcartier-editorial{max-width:100%}
+@media(max-width:700px){.dds-ct-editor .dds-ct-color-grid,.dds-ct-editor .dds-ct-field-grid,.dds-ct-editor .dds-ct-text-grid{grid-template-columns:1fr}.dds-ct-editor .dds-ct-preview-viewport{min-height:350px;height:55vh}.dds-ct-view-scroll{padding:18px 12px 45px}}
+
+/* v551 — Hans Pine Woods roleplay subtype sits directly after its type label */
+.dds-hans-roleplay-commission-card .dds-hans-commission-card-subtype{display:inline!important;margin-top:0!important}
