@@ -1,1 +1,1 @@
-v549 — Farewell 2026 exported profile image fix. Based on v548. The exported HTML now places the editor image position and zoom as inline !important styles and eliminates the duplicated background image. No changes to Local/Cloud saves or other editors.
+v550 — Added COMMISSION Cartier De Pelissier biography. All original text, photographs and styling remain as editor defaults. Central named saves, auto draft, copy, view work and editing. Based on v549.

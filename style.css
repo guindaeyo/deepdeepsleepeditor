@@ -18577,3 +18577,31 @@ html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-commiss
   font-variant-numeric: lining-nums proportional-nums;
   font-feature-settings: "lnum" 1, "pnum" 1;
 }
+
+/* Cartier Biography v550 */
+.dds-cartier-bio-editor .dds-cartier-bio-preview{min-height:0;flex:1;overflow:auto;scrollbar-width:none;padding:14px 8px;display:flex;justify-content:center;align-items:flex-start}
+.dds-cartier-bio-editor .dds-cartier-bio-preview::-webkit-scrollbar,.dds-cartier-bio-view-scroll::-webkit-scrollbar{display:none}
+.dds-cartier-bio-space{position:relative;margin:0 auto;min-height:1px;flex:none}
+.dds-cartier-bio-art{position:absolute;top:0;left:0;width:750px;transform-origin:top left;display:block}
+.dds-cartier-bio-editor .dds-protected-commission-preview-column{min-height:0;overflow:hidden}
+.dds-cartier-bio-view{position:fixed!important;inset:0!important;z-index:9999!important;background:#080808!important;min-height:0!important;padding:0!important;overflow:hidden!important}
+.dds-cartier-bio-view:not(.is-active){display:none!important}
+.dds-cartier-bio-view .dds-commission-view-toolbar{position:absolute;top:0;left:0;right:0;z-index:2;padding:12px 24px;background:#090909;min-height:58px}
+.dds-cartier-bio-view-scroll{height:100dvh;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:none;padding:75px 16px 38px;box-sizing:border-box;-webkit-overflow-scrolling:touch}
+.dds-cartier-bio-view [data-bio-view-host]{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}
+.dds-cartier-bio-section{padding-bottom:10px}
+.dds-cartier-bio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dds-cartier-bio-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#d2c6c8;font-size:11px}
+.dds-cartier-bio-field>span{font-size:11px;line-height:1.4}
+.dds-cartier-bio-field input:not([type=range]),.dds-cartier-bio-field textarea,.dds-cartier-bio-field select{width:100%;min-width:0;box-sizing:border-box;background:#160f12;color:#f1e6e9;border:1px solid #49343a;border-radius:5px;padding:9px 10px;font:inherit;font-size:12px}
+.dds-cartier-bio-field textarea{min-height:83px;resize:vertical;line-height:1.7}
+.dds-cartier-bio-field input[type=range]{width:100%;accent-color:#b51f31}
+.dds-cartier-bio-color{display:flex;align-items:center;gap:6px;min-width:0}
+.dds-cartier-bio-color input[type=color]{flex:none;width:30px!important;height:31px!important;padding:2px!important;cursor:pointer}
+.dds-cartier-bio-color input:not([type=color]){min-width:0!important;flex:1}
+.dds-cartier-bio-image{border-top:1px solid #49343a;padding-top:14px;margin-top:12px;display:flex;flex-direction:column;gap:11px}
+.dds-cartier-bio-image>strong{font-size:12px;color:#eee}
+.dds-cartier-bio-texts{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.dds-cartier-bio-card-preview{overflow:hidden;position:relative}
+.dds-cartier-bio-card-preview iframe{position:absolute!important;width:750px!important;max-width:none!important;left:50%!important;top:50%!important;border:0!important;transform-origin:center center!important;pointer-events:none!important;opacity:1!important}
+@media(max-width:700px){.dds-cartier-bio-grid{grid-template-columns:minmax(0,1fr)}.dds-cartier-bio-view-scroll{padding:68px 10px 25px}}
