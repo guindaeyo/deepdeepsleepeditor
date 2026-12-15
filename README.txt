@@ -1,1 +1,1 @@
-v552 — Cartier biography card directly after Cartier profile, password-protected EDIT CODE and removed sizing controls. Based on v551; keeps Local/Cloud saves unchanged.
+v551 — Only HANS X. FROST Pine Woods Rd. No.7 commission card: keep type/subtype together in a single tag, preserving natural line wrap. Based on v550.
