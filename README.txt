@@ -1,1 +1,1 @@
-v556 — Cartier De Pelissier Biography only: card after Cartier profile, protected editor, original texts/photos in defaults, full-height scrolling live preview. Base v555. Existing Local/Cloud saved records untouched.
+v557 — Based on v556. Only Cartier De Pelissier Biography: VIEW WORK canvas without its separate toolbar; removed editor section 04 ขนาดและพื้นที่; COPY CODE is now section 04. Other editor fields, saved values and Local/Cloud are unchanged.

@@ -18602,7 +18602,6 @@ html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-commiss
 .dds-ct-editor .dds-ct-field textarea{min-height:78px;resize:vertical}
 .dds-ct-view{position:fixed!important;inset:0!important;z-index:950!important;overflow:hidden!important;background:#0a0809!important;min-height:100vh!important}
 .dds-ct-view.dds-panel.is-active{display:flex!important;flex-direction:column!important}
-.dds-ct-view .dds-commission-view-toolbar{flex:0 0 auto;position:relative;z-index:2}
 .dds-ct-view-scroll{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:30px 18px 80px}
 .dds-ct-view-art{width:min(750px,100%);max-width:750px;margin:0 auto;box-sizing:border-box}
 .dds-ct-view-art .cmm-prozbcartier-editorial{max-width:100%}
