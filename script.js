@@ -61001,95 +61001,100 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 
-/* v545 — restore originating ACTIVITY / MY OWN CODE tab from both EDIT CODE and VIEW WORK. */
+/* v546 — restore the originating directory tab after EDIT CODE BACK.
+   Do not reset the return state on synthetic tab clicks made by older editors. */
 (() => {
   'use strict';
-  if (window.__DDS_WORK_TAB_RETURN_V545__) return;
-  window.__DDS_WORK_TAB_RETURN_V545__ = true;
-  const choices = new Set(['activity', 'my-own-code']);
+  if (window.__DDS_WORK_TAB_RETURN_V546__) return;
+  window.__DDS_WORK_TAB_RETURN_V546__ = true;
+
+  const valid = new Set(['activity', 'my-own-code']);
   const commission = () => document.querySelector('.dds-panel[data-panel="commission"]');
   let origin = '';
-  let returning = false;
-  let returningUntil = 0;
-  let checkTimer = 0;
+  let returnToken = 0;
+  let pendingReturn = false;
 
-  function infer(panel) {
+  function sourceFromPanel(panel) {
     const text = String(panel?.dataset?.panel || '') + ' ' + String(panel?.className || '');
     if (/activity|farewell|movie/i.test(text)) return 'activity';
     if (/my-own-code|myown|franklin|basil|personal/i.test(text)) return 'my-own-code';
     return '';
   }
+
   function remember(value) {
-    if (choices.has(value)) origin = value;
+    if (valid.has(value)) origin = value;
   }
-  function returnTab() {
+
+  function restoreTab() {
     const host = commission();
-    if (!returning || !choices.has(origin) || !host?.classList.contains('is-active')) return;
-    const button = host.querySelector('[data-work-tab="' + origin + '"]');
-    if (!button) return;
-    if (!button.classList.contains('is-active')) button.click();
-    // Keep guarding briefly: older commission handlers also change tabs
-    // after 80 ms, so one successful restoration is not enough.
+    if (!pendingReturn || !valid.has(origin) || !host?.classList.contains('is-active')) return;
+    const tab = host.querySelector('[data-work-tab="' + origin + '"]');
+    const target = host.querySelector('[data-work-panel="' + origin + '"]');
+    if (!tab || !target) return;
+
+    // Apply the same state as the site's directory-tab handler directly.
+    // Calling tab.click() here made v545 cancel its own pending return.
+    host.querySelectorAll('[data-work-tab]').forEach(button => {
+      const selected = button === tab;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-selected', String(selected));
+    });
+    host.querySelectorAll('[data-work-panel]').forEach(panel => {
+      const selected = panel === target;
+      panel.hidden = !selected;
+      panel.classList.toggle('is-active', selected);
+    });
   }
-  function scheduleReturn() {
-    if (!returning || checkTimer) return;
-    checkTimer = window.setTimeout(() => {
-      checkTimer = 0;
-      returnTab();
-      if (returning && Date.now() < returningUntil) scheduleReturn();
-      else returning = false;
-    }, 55);
+
+  function startReturn(value) {
+    remember(value);
+    if (!valid.has(origin)) return;
+    const token = ++returnToken;
+    pendingReturn = true;
+    // Run after the old editor's click handlers, then guard against legacy
+    // callbacks that select COMMISSION & SHOWCASE a little later.
+    [0, 20, 70, 140, 260, 450, 750, 1100].forEach(delay => {
+      window.setTimeout(() => {
+        if (token !== returnToken || !pendingReturn) return;
+        restoreTab();
+        if (delay === 1100) pendingReturn = false;
+      }, delay);
+    });
   }
-  function expectReturn(type) {
-    remember(type);
-    if (!choices.has(origin)) return;
-    returning = true;
-    returningUntil = Date.now() + 270;
-    scheduleReturn();
-  }
-  function backLike(button) {
+
+  function isBack(button) {
     if (!button) return false;
-    if (button.matches('.dds-back-button, [data-franklin-back], [data-farewell-back], [data-activity-back], [data-my-own-back], [data-vmac-back], [data-vmac-view-back]')) return true;
+    if (button.matches('.dds-back-button, [data-franklin-back], [data-farewell-back]')) return true;
     if (Array.from(button.attributes).some(a => /^data-.*back(?:-button)?$/.test(a.name))) return true;
     if (/กลับ|ย้อนกลับ/i.test(button.getAttribute('aria-label') || '')) return true;
     return /^(?:←\s*)?(?:BACK|กลับ)(?:\s*←)?$/i.test((button.textContent || '').trim());
   }
+
   document.addEventListener('click', event => {
     const el = event.target;
     if (!(el instanceof Element)) return;
     const tab = el.closest('[data-work-tab]');
     if (tab) {
-      if (choices.has(tab.dataset.workTab)) remember(tab.dataset.workTab);
-      // Do not turn a normal directory-tab click into a return.
-      returning = false;
+      // Older editors call the COMMISSION tab with .click() on their own.
+      // Such synthetic clicks must not erase the remembered ACTIVITY/OWN tab.
+      if (event.isTrusted) {
+        if (valid.has(tab.dataset.workTab)) remember(tab.dataset.workTab);
+        pendingReturn = false;
+        ++returnToken;
+      }
       return;
     }
-    const card = el.closest('[data-work-panel="activity"] button, [data-work-panel="my-own-code"] button');
-    if (card && /VIEW WORK|EDIT CODE/i.test(card.textContent || '')) {
-      remember(card.closest('[data-work-panel]')?.dataset.workPanel);
-      returning = false;
+    const cardAction = el.closest('[data-work-panel="activity"] button, [data-work-panel="my-own-code"] button');
+    if (cardAction && /VIEW WORK|EDIT CODE/i.test(cardAction.textContent || '')) {
+      remember(cardAction.closest('[data-work-panel]')?.dataset.workPanel);
+      pendingReturn = false;
+      ++returnToken;
       return;
     }
     const button = el.closest('button');
-    if (!backLike(button)) return;
+    if (!isBack(button)) return;
     const source = button.closest('.dds-panel');
     if (!source || source.dataset.panel === 'commission') return;
-    const inferred = infer(source);
-    if (choices.has(inferred)) expectReturn(inferred);
-    else if (choices.has(origin)) expectReturn(origin);
+    startReturn(sourceFromPanel(source) || origin);
   }, true);
-
-  function checkNavigation() {
-    if (returning) scheduleReturn();
-  }
-  const init = () => {
-    const main = document.querySelector('.dds-main');
-    if (main) new MutationObserver(checkNavigation).observe(main, {
-      subtree:true, childList:true, attributes:true, attributeFilter:['class']
-    });
-    window.addEventListener('popstate', checkNavigation);
-    window.addEventListener('hashchange', checkNavigation);
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
-  else init();
 })();
