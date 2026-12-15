@@ -18608,5 +18608,5 @@ html body.dds-y2k-vampire [data-panel="commission"] .dds-work-panel .dds-commiss
 .dds-ct-view-art .cmm-prozbcartier-editorial{max-width:100%}
 @media(max-width:700px){.dds-ct-editor .dds-ct-color-grid,.dds-ct-editor .dds-ct-field-grid,.dds-ct-editor .dds-ct-text-grid{grid-template-columns:1fr}.dds-ct-editor .dds-ct-preview-viewport{min-height:350px;height:55vh}.dds-ct-view-scroll{padding:18px 12px 45px}}
 
-/* v551 — Hans Pine Woods roleplay subtype sits directly after its type label */
-.dds-hans-roleplay-commission-card .dds-hans-commission-card-subtype{display:inline!important;margin-top:0!important}
+/* v552 — Hans Pine Woods subtype on its own line inside the existing type tag */
+.dds-hans-roleplay-commission-card .dds-hans-commission-card-subtype{display:block!important;margin-top:2px!important}
