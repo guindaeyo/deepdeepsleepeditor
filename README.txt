@@ -1,1 +1,1 @@
-v548 — Browser Back for ACTIVITY / MY OWN CODE / COMMISSION & SHOWCASE. Fixes the commission history restore path, preserves origin on legacy history.replaceState, and guards against older editor handlers resetting the selected tab. Based on v547. No editor drafts or Cloud changes.
+v549 — Farewell 2026 exported profile image fix. Based on v548. The exported HTML now places the editor image position and zoom as inline !important styles and eliminates the duplicated background image. No changes to Local/Cloud saves or other editors.
