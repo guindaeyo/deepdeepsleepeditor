@@ -1,1 +1,1 @@
-v559: Based on v558. Fixed COMMISSION & SHOWCASE search: the later high-specificity display:flex!important card layout overrode the search-hidden display:none!important; the targeted hide rule now wins. Search results can show only matching commission cards, while clearing the query restores all. No changes to card content, editors, VIEW WORK or Local/Cloud saves.
+v560 — CODE017 kissxmas added to ROLEPLAY, connected to shared named saves and editor controls. Based on v559. Original Local/Cloud storage files preserved.

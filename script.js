@@ -61202,3 +61202,90 @@ function route(){const hash=location.hash.slice(1);if(hash===ID){askCartierBioPa
 function init(){let tries=0;const mount=()=>{mountCard();if(!card&&++tries<100)setTimeout(mount,150)};mount();window.addEventListener('resize',fitPreview);window.addEventListener('popstate',route);window.addEventListener('hashchange',route);route();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+
+/* CODE017 — kissxmas / shared editor named saves */
+(() => {
+  'use strict';
+  if (window.__DDS_CODE017__) return;
+  window.__DDS_CODE017__=true;
+  const ID='editor-code017', KEY='dds-code-draft-v3:code017';
+  const STYLE='https://guindaeyo.github.io/deepdshop/ddsh-kissxmas.css';
+  const FONTS='https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600&family=Courier+Prime:wght@400;700&family=Great+Vibes&display=swap';
+  const COLORS=[
+    ['paper','พื้นหลังกระดาษ','#fffdf7'],['paper01','กระดาษชั้นที่ 1','#f6f3ec'],['paper02','กระดาษชั้นที่ 2','#faf7f0'],
+    ['red','สีแดงหลัก','#970c20'],['clip','สีคลิป','#b51e2b'],['cliplight','สีคลิปสว่าง','#cf4248'],['clipdark','สีคลิปเข้ม','#78101b'],
+    ['frame','สีกรอบ','#970c20'],['text','สีข้อความ','#514943'],['name','สีชื่อ','#970c20'],['script','สีนามสกุล','#970c20'],
+    ['subtext','สีคำโปรย','#776e65'],['note','สีหมายเหตุ','#776e65'],['edge','สีขอบกระดาษ','#e7e1d8'],
+    ['photo-bg','พื้นหลังรูป','#e6dbd1'],['shadow','สีเงา','rgba(65,45,35,.15)'],['grain','สีเกรน','rgba(95,77,56,.025)']
+  ];
+  const EXAMPLE={
+    photo01:'https://i.pinimg.com/736x/b4/13/df/b413df60137ac1fa3a6adf8be0f59baa.jpg',
+    photo02:'https://i.pinimg.com/1200x/c3/99/86/c3998609604fa7e26a8ceb94bd6b5e4d.jpg',
+    name:'Dwight',surname:'Cruze',kicker:'YOU WANNA TALK HUH?',subtitle:'I collect kisses, not promises.',
+    roleplay:'คนนั้นเป็นใครกันนะ ใส ๆ อ๊ะ ๆ น่ากิ๊นน่ากิน เหมือนเนื้อโกเบไหมหนอ ที่มันนุ่มคอ ที่มันนุ่มลิ้น อย่างนี้สิเทรนด์เกาหลี มองดูดี ๆ นึกว่าวอนบิน โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน ชักช้าลีลามากนัก ยึกยัก ยึกยัก จะไม่ทันกิน เหมือน ๆ นั่งกินก๋วยเตี๋ยว หันหลังแว้บเดียวถูกฉกลูกชิ้น ต้องสู้ ต้องสู้ ต้องซ่า ต้องกล้า ต้องกล้า ต้องกินบ้าบิ่น โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน แต่แบบอุ๊ยดันมีจงอาง ยืนข้าง ๆ เป็นงูหวงไข่ ประมาณว่าใครแย่งแฟน ใครแย่งไปเอาตาย หวงสุดฤทธิ์ ไม่ให้ใกล้ ไม่ให้ชิดเข้าวงใน ก็แล้วใคร ใครล่ะใครจะกล้ากับเขา เจ้าที่แรง อ๊า จ้องแย่งซีน อ๊า เท้าเอววีน อ๊า ตาเขียวปั้ด อ๊า ดุคะดุ แถมหึงสู้ฟัด ก็เลยเลิกแลกหมัดกับเจ๊',
+    note:'— เจ้าที่แรง —'
+  };
+  function defaults(){return {
+    ...Object.fromEntries(COLORS.map(([key,,value])=>[key,value])),
+    name:'',surname:'',kicker:'YOU WANNA TALK HUH?',subtitle:'',roleplay:'',note:'',
+    photo01:'',photo02:'',photo01X:0,photo01Y:0,photo01Zoom:100,photo02X:0,photo02Y:0,photo02Zoom:100,
+    nameX:0,nameY:0,surnameX:0,surnameY:0,
+    width:800,filmWidth:30,filmX:-30,filmY:-10,nameSize:78,scriptSize:27,nameGap:0,nameOffset:10,scriptOffset:32,subtitleSize:11,subtitleGap:16
+  }}
+  function sample(){return {...defaults(),...EXAMPLE}}
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const url=s=>/^https?:\/\//i.test(String(s||'').trim())?String(s).trim().replace(/["'<>\\\r\n]/g,''):'';
+  const number=(v,f,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):f};
+  const text=s=>esc(s).replace(/\r?\n/g,'<br>');
+  const safeColor=(k,v)=>k==='shadow'||k==='grain'?( /^(?:#[a-f0-9]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(String(v).trim())?String(v).trim():defaults()[k]):(/^#[a-f0-9]{6}$/i.test(String(v))?v:defaults()[k]);
+  const vars=s=>{
+    let out='--hr-width:800px;--hr-film-width:30%;--hr-film-x:-30px;--hr-film-y:-10px;';
+    out+=COLORS.map(([k])=>`--hr-${k}:${safeColor(k,s[k])};`).join('');
+    out+=`--hr-name-size:78px;--hr-script-size:27px;--hr-name-gap:0px;--hr-name-offset:10%;--hr-script-offset:32%;--hr-subtitle-size:11px;--hr-subtitle-gap:16px;`;
+    for (const i of [1,2]) {
+      out+=`--hr-photo0${i}:url('${url(s['photo0'+i])}');--hr-photo0${i}-x:${number(s['photo0'+i+'X'],0,-100,100)}%;--hr-photo0${i}-y:${number(s['photo0'+i+'Y'],0,-100,100)}%;--hr-photo0${i}-zoom:${number(s['photo0'+i+'Zoom'],100,30,400)/100};`;
+    }
+    return out;
+  };
+  const OVERRIDE=`.ddshkissxmas-wrap .ddshkissxmas-name{position:relative!important;transform:translate(var(--k17-name-x,0px),var(--k17-name-y,0px))!important}.ddshkissxmas-wrap .ddshkissxmas-script{position:relative!important;transform:translate(var(--k17-surname-x,0px),var(--k17-surname-y,0px))!important}`;
+  function markup(s){
+    const dx=number(s.nameX,0,-250,250),dy=number(s.nameY,0,-250,250),sx=number(s.surnameX,0,-250,250),sy=number(s.surnameY,0,-250,250);
+    return `<div class="ddshkissxmas-wrap" style="${vars(s)}--k17-name-x:${dx}px;--k17-name-y:${dy}px;--k17-surname-x:${sx}px;--k17-surname-y:${sy}px"><div class="ddshkissxmas-stage"><div class="ddshkissxmas-paper"><div class="ddshkissxmas-clip"><span></span></div><div class="ddshkissxmas-kicker" data-k17-text="kicker">${text(s.kicker)}</div><div class="ddshkissxmas-header"><div class="ddshkissxmas-heading"><div class="ddshkissxmas-name" data-k17-text="name">${text(s.name)}</div><div class="ddshkissxmas-script" data-k17-text="surname">${text(s.surname)}</div><div class="ddshkissxmas-subtitle" data-k17-text="subtitle">${text(s.subtitle)}</div></div><div class="ddshkissxmas-film"><div class="ddshkissxmas-photo"><div class="ddshkissxmas-photo01"></div></div><div class="ddshkissxmas-photo"><div class="ddshkissxmas-photo02"></div></div></div></div><div class="ddshkissxmas-body"><div class="ddshkissxmas-content" data-k17-text="roleplay">${text(s.roleplay)}</div></div><div class="ddshkissxmas-footer" data-k17-text="note">${text(s.note)}</div></div></div><div class="ddscreo-credit"><span></span></div></div>`;
+  }
+  const links=`<link href="${STYLE}" rel="stylesheet"><link href="${FONTS.replace(/&/g,'&amp;')}" rel="stylesheet"><style>${OVERRIDE}</style>`;
+  const exportCode=s=>links+markup(s);
+  let state=defaults();try{const parsed=JSON.parse(localStorage.getItem(KEY)||'null');if(parsed&&typeof parsed==='object')state={...defaults(),...parsed}}catch{}
+  let editor=null,stage=null,shadow=null,art=null,cardFrame=null,saveTimer=0,scheduled=false;
+  function saveDraft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}const el=editor?.querySelector('[data-k17-status]');if(el)el.textContent='บันทึกล่าสุด '+new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});},250)}
+  const section=(n,title,html)=>`<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${html}</section>`;
+  const field=(label,key,type='text')=>`<label class="dds-field"><span>${label}</span><input type="${type}" data-k17="${key}" data-dds-field-key="code017-${key}" autocomplete="off"></label>`;
+  const range=(label,key,min,max,step=1)=>`<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-k17="${key}" data-dds-field-key="code017-${key}" min="${min}" max="${max}" step="${step}"><output data-k17-out="${key}"></output></label>`;
+  const area=(label,key,rows)=>`<label class="dds-field dds-field-full"><span>${label}</span><textarea rows="${rows}" data-k17="${key}" data-dds-field-key="code017-${key}"></textarea></label>`;
+  function controlHTML(){
+    const colorFields=COLORS.map(([key,label])=>`<label class="dds-field dds-k17-color"><span>${label}</span><div class="dds-k17-color-inner"><input type="color" data-k17-swatch="${key}" aria-label="เลือก${label}"><input type="text" data-k17="${key}" data-dds-field-key="code017-${key}" spellcheck="false"></div></label>`).join('');
+    return section('01','สีทั้งหมด',`<div class="dds-k17-color-grid">${colorFields}</div>`)+
+      section('02','รูปภาพ 2 รูป',`<div class="dds-form-grid">${field('URL รูปที่ 1','photo01','url')}${field('URL รูปที่ 2','photo02','url')}</div><div class="dds-k17-image-controls"><strong>รูปที่ 1</strong>${range('เลื่อนซ้าย–ขวา','photo01X',-100,100)}${range('เลื่อนขึ้น–ลง','photo01Y',-100,100)}${range('ซูมเข้า–ออก','photo01Zoom',30,400)}<strong>รูปที่ 2</strong>${range('เลื่อนซ้าย–ขวา','photo02X',-100,100)}${range('เลื่อนขึ้น–ลง','photo02Y',-100,100)}${range('ซูมเข้า–ออก','photo02Zoom',30,400)}</div>`)+
+      section('03','ชื่อและข้อความส่วนหัว',`<div class="dds-form-grid">${field('ชื่อ','name')}${field('นามสกุล','surname')}${field('ข้อความด้านบน','kicker')}${field('คำโปรยใต้ชื่อ','subtitle')}</div><div class="dds-k17-image-controls"><strong>ตำแหน่งชื่อ</strong>${range('ชื่อ ซ้าย–ขวา','nameX',-250,250)}${range('ชื่อ ขึ้น–ลง','nameY',-250,250)}<strong>ตำแหน่งนามสกุล</strong>${range('นามสกุล ซ้าย–ขวา','surnameX',-250,250)}${range('นามสกุล ขึ้น–ลง','surnameY',-250,250)}</div>`)+
+      section('04','เนื้อหาโรลเพลย์',area('เนื้อหาโรลเพลย์','roleplay',9))+
+      section('05','ข้อความหมายเหตุ',area('หมายเหตุ / ข้อความท้ายโคด','note',4));
+  }
+  function updateControls(){if(!editor)return;editor.querySelectorAll('[data-k17]').forEach(el=>{const key=el.dataset.k17;el.value=state[key]??''});editor.querySelectorAll('[data-k17-swatch]').forEach(el=>{const key=el.dataset.k17Swatch;const val=String(state[key]||'');const hex=val.match(/^#[0-9a-f]{6}$/i)?.[0]||val.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);el.value=typeof hex==='string'?hex:hex?'#'+[hex[1],hex[2],hex[3]].map(n=>Number(n).toString(16).padStart(2,'0')).join(''):'#000000'});editor.querySelectorAll('[data-k17-out]').forEach(el=>el.textContent=String(state[el.dataset.k17Out])+(el.dataset.k17Out.endsWith('Zoom')?'%':el.dataset.k17Out.endsWith('X')||el.dataset.k17Out.endsWith('Y')&&!el.dataset.k17Out.startsWith('photo')?' px':'%'))}
+  function fit(){if(!editor?.classList.contains('is-active')||!art)return;const viewport=editor.querySelector('[data-k17-viewport]');const space=editor.querySelector('[data-k17-space]');if(!viewport||!space)return;const width=800;const available=Math.max(150,viewport.clientWidth-32);const factor=Math.min(1,available/width);stage.style.width=width+'px';stage.style.transformOrigin='top center';stage.style.transform=`scale(${factor})`;space.style.height=Math.ceil(Math.max(350,art.scrollHeight||700)*factor+30)+'px';space.style.width=Math.ceil(width*factor)+'px';}
+  function render(){if(!shadow)return;const shell=shadow.querySelector('[data-k17-host]');const prior=shell.firstElementChild;const tmp=document.createElement('template');tmp.innerHTML=markup(state);const next=tmp.content.firstElementChild;if(prior){prior.setAttribute('style',next.getAttribute('style'));prior.querySelectorAll('[data-k17-text]').forEach(el=>{const key=el.dataset.k17Text;el.innerHTML=text(state[key]);});}else shell.innerHTML=markup(state);art=shell.querySelector('.ddshkissxmas-wrap');requestAnimationFrame(fit)}
+  function scheduleRender(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;render()})}
+  function createEditor(){if(editor?.isConnected)return;editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-code017-editor';editor.dataset.panel=ID;editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-k17-back type="button" aria-label="กลับหน้า Roleplay">←</button><div><p class="dds-eyebrow">ROLEPLAY CODE EDITOR · CODE017</p><h1>kissxmas</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE017 / ROLEPLAY</strong></div><div class="dds-k17-preview-viewport" data-k17-viewport><div class="dds-k17-preview-space" data-k17-space><div class="dds-k17-preview-stage" data-k17-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-k17-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controlHTML()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>06</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-k17-copy>COPY CODE <span>↗</span></button><button type="button" data-k17-reset>RESET</button></div></section></div></div>`;
+    document.querySelector('.dds-main')?.append(editor);stage=editor.querySelector('[data-k17-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=links+'<style>:host{display:block;width:800px}*,*::before,*::after{box-sizing:border-box}</style><div data-k17-host></div>';shadow.querySelectorAll('link').forEach(el=>el.addEventListener('load',fit));shadow.addEventListener('load',fit,true);
+    editor.addEventListener('input',event=>{const el=event.target;if(el.hasAttribute('data-k17')){const key=el.dataset.k17;state[key]=el.type==='range'?Number(el.value):el.value;if(COLORS.some(([k])=>k===key)&&/^#[0-9a-f]{6}$/i.test(el.value)){const sw=editor.querySelector(`[data-k17-swatch="${key}"]`);if(sw)sw.value=el.value;}const out=editor.querySelector(`[data-k17-out="${key}"]`);if(out)out.textContent=el.value+(key.endsWith('Zoom')?'%':key.startsWith('photo')?'%':' px');scheduleRender();saveDraft();}else if(el.hasAttribute('data-k17-swatch')){const key=el.dataset.k17Swatch,old=String(state[key]||'');const alpha=old.match(/^rgba?\([^)]*?,\s*([\d.]+)\s*\)$/i);if(alpha){const hex=el.value;const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));state[key]=`rgba(${rgb.join(',')},${alpha[1]})`;}else state[key]=el.value;editor.querySelector(`[data-k17="${key}"]`).value=state[key];scheduleRender();saveDraft();}});
+    editor.querySelector('[data-k17-copy]').addEventListener('click',async()=>{const code=exportCode(state);try{await navigator.clipboard.writeText(code)}catch{const t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();document.execCommand('copy');t.remove()}editor.querySelector('[data-k17-status]').textContent='คัดลอกโคดแล้ว'});
+    editor.querySelector('[data-k17-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ต CODE017 กลับเป็นค่าเริ่มต้นหรือไม่? (เซฟที่ตั้งชื่อไว้จะไม่ถูกลบ)'))return;state=defaults();updateControls();render();saveDraft()});
+    editor.querySelector('[data-k17-back]').addEventListener('click',()=>{history.pushState({ddsPage:'roleplay'},'','#roleplay');route();});
+    updateControls();render();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(editor.querySelector('[data-k17-viewport]'));document.fonts?.ready?.then(fit);
+  }
+  function fitCard(){if(!cardFrame?.contentDocument)return;const parent=cardFrame.parentElement,element=cardFrame.contentDocument.querySelector('.ddshkissxmas-wrap');if(!parent||!element)return;const w=Math.max(800,element.scrollWidth||800),h=Math.max(500,element.scrollHeight||950);const scale=Math.min(1,(parent.clientWidth||310)/w,(parent.clientHeight||210)/h);cardFrame.style.position='absolute';cardFrame.style.width=w+'px';cardFrame.style.height=h+'px';cardFrame.style.left='50%';cardFrame.style.top='50%';cardFrame.style.transform=`translate(-50%,-50%) scale(${scale})`;cardFrame.style.transformOrigin='center center';}
+  function createCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-k17-card]'))return;const item=document.createElement('article');item.className='dds-roleplay-card';item.dataset.k17Card='';item.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-k17-card"><iframe title="kissxmas preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE017</span><h2 class="dds-roleplay-name">kissxmas</h2><button type="button" class="dds-roleplay-edit" data-k17-open>EDIT CODE <span>↗</span></button></div>`;const after=grid.querySelector('[data-ps016-card]');if(after)after.after(item);else grid.append(item);item.querySelector('[data-k17-open]').addEventListener('click',()=>open(true));cardFrame=item.querySelector('iframe');cardFrame.addEventListener('load',()=>{fitCard();cardFrame.contentDocument?.fonts?.ready?.then(fitCard);cardFrame.contentDocument?.querySelectorAll('link,img').forEach(el=>el.addEventListener('load',fitCard,{once:true}))});cardFrame.srcdoc=`<!doctype html><html><head><meta charset="utf-8">${links}<style>html,body{margin:0;width:800px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;if(window.ResizeObserver)new ResizeObserver(fitCard).observe(item.querySelector('.dds-k17-card'))}
+  function open(push){createEditor();document.querySelectorAll('.dds-panel.is-active').forEach(x=>x.classList.remove('is-active'));editor.classList.add('is-active');document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');if(push&&location.hash!=='#editor-code017')history.pushState({ddsCode017:true},'','#editor-code017');window.scrollTo(0,0);requestAnimationFrame(fit)}
+  function route(){if(location.hash==='#editor-code017'){open(false)}else if(editor){editor.classList.remove('is-active')}}
+  function init(){createCard();createEditor();route();window.addEventListener('popstate',route);window.addEventListener('hashchange',route);window.addEventListener('resize',fit)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
