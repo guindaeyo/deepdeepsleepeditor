@@ -1,1 +1,1 @@
-v565 — CODE017 kissxmas: font rendering in live preview and export, inline !important on four text elements. Based on v564; no saved user data changed.
+v566 — CODE017: register Great Vibes, Courier Prime and Bai Jamjuree font faces in document HEAD (outside Shadow DOM) and wait for fonts before refitting live preview. No layout, save, content or other code changes.
