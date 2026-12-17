@@ -1,1 +1,1 @@
-v561 — CODE017 kissxmas only: centered full-height scrollable left editor canvas; fresh editor and RESET have blank text, colors retain defaults. Existing Local and Cloud saved drafts untouched.
+v562 — CODE017 kissxmas: restore original Bai Jamjuree / Great Vibes font styling in Editor preview and exported code. Based on v561; other code and save systems unchanged.
