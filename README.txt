@@ -1,1 +1,1 @@
-v560 — CODE017 kissxmas added to ROLEPLAY, connected to shared named saves and editor controls. Based on v559. Original Local/Cloud storage files preserved.
+v561 — CODE017 kissxmas only: centered full-height scrollable left editor canvas; fresh editor and RESET have blank text, colors retain defaults. Existing Local and Cloud saved drafts untouched.

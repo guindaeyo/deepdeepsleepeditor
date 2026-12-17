@@ -18732,3 +18732,20 @@ html body.dds-y2k-vampire [data-panel="commission"] [data-work-panel="commission
 .dds-code017-editor .dds-ps-photo-slider output{font-size:11px;color:#b9a7a7}
 .dds-code017-editor .dds-protected-commission-preview-column{min-width:0}
 @media(max-width:680px){.dds-code017-editor .dds-k17-color-grid{grid-template-columns:1fr}.dds-code017-editor .dds-k17-preview-viewport{height:480px}}
+
+
+/* CODE017 — centered full-height preview and blank fresh editor */
+html body.dds-y2k-vampire .dds-panel.dds-code017-editor.is-active > .dds-protected-commission-layout{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(350px,2fr)!important;gap:12px!important;align-items:stretch!important;height:calc(100dvh - 132px)!important;min-height:460px!important;margin:8px 0 12px!important;padding:0!important}
+html body .dds-panel.dds-code017-editor .dds-editor-heading{margin:0 0 8px!important;padding:0!important;min-height:0!important}
+html body .dds-panel.dds-code017-editor .dds-editor-heading h1{font-size:clamp(23px,2vw,32px)!important;line-height:1.2!important;margin:0!important}
+html body .dds-panel.dds-code017-editor .dds-protected-commission-preview-column,html body .dds-panel.dds-code017-editor .dds-protected-commission-controls-column{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important;margin:0!important;gap:0!important;border:1px solid rgba(255,255,255,.12);background:#100b0d}
+html body .dds-panel.dds-code017-editor .dds-editor-preview-top{flex:none!important;min-height:42px!important}
+html body .dds-panel.dds-code017-editor .dds-k17-preview-viewport{position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none!important;overscroll-behavior:contain!important;padding:24px 16px 38px!important;margin:0!important;background:#202020!important}
+html body .dds-panel.dds-code017-editor .dds-k17-preview-viewport::-webkit-scrollbar{display:none!important;width:0!important}
+html body .dds-panel.dds-code017-editor .dds-k17-preview-space{position:relative!important;display:block!important;flex:none!important;max-width:none!important;margin:0 auto!important;padding:0!important}
+html body .dds-panel.dds-code017-editor .dds-k17-preview-stage{position:absolute!important;top:0!important;left:0!important;right:auto!important;translate:none!important;max-width:none!important;margin:0!important}
+html body .dds-panel.dds-code017-editor .dds-protected-commission-draft{flex:none!important}
+html body .dds-panel.dds-code017-editor .dds-protected-commission-scroll{display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;padding:16px!important}
+html body .dds-panel.dds-code017-editor .dds-protected-commission-scroll::-webkit-scrollbar{display:none!important}
+html body .dds-panel.dds-code017-editor .dds-protected-commission-copy{flex:none!important}
+@media(max-width:900px){html body.dds-y2k-vampire .dds-panel.dds-code017-editor.is-active > .dds-protected-commission-layout{grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important}html body .dds-panel.dds-code017-editor .dds-protected-commission-preview-column{height:58dvh!important;min-height:320px!important}html body .dds-panel.dds-code017-editor .dds-protected-commission-controls-column{height:74dvh!important;min-height:440px!important}}
