@@ -1,1 +1,1 @@
-v564 CODE017 kissxmas typography only: Dwight uses Great Vibes script; Cruze uses uppercase Courier Prime; kicker and subtitle use Courier Prime. The original colors, dimensions, positions, saved drafts, central editor, all other codes and styles remain untouched. Base: v563.
+v565 — CODE017 kissxmas: font rendering in live preview and export, inline !important on four text elements. Based on v564; no saved user data changed.
