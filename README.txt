@@ -1,1 +1,1 @@
-v569 — Added CODE018 tell me, tell me, so what? to ROLEPLAY. Integrated with central named saves and draft storage. All other codes preserved.
+v570 — Added MY TOP 5 MOVIES 2026 reply activity card, central editor draft, movie poster controls, and placeholder descriptions. Based on v569.

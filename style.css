@@ -18778,3 +18778,33 @@ html body .dds-panel.dds-code018-editor .dds-protected-commission-scroll{display
 html body .dds-panel.dds-code018-editor .dds-protected-commission-copy{flex:none!important}
 @media(max-width:900px){html body.dds-y2k-vampire .dds-panel.dds-code018-editor.is-active > .dds-protected-commission-layout{grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important}html body .dds-panel.dds-code018-editor .dds-protected-commission-preview-column{height:58dvh!important;min-height:320px!important}html body .dds-panel.dds-code018-editor .dds-protected-commission-controls-column{height:74dvh!important;min-height:440px!important}}
 @media(max-width:650px){.dds-code018-editor .dds-k18-colors,.dds-code018-editor .dds-k18-images{grid-template-columns:1fr}}
+
+
+/* v570 activity movie response editor */
+.dds-k570-editor .dds-k570-preview-viewport{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#242424;position:relative}
+.dds-k570-editor .dds-k570-preview-viewport::-webkit-scrollbar,.dds-k570-view-scroll::-webkit-scrollbar,.dds-k570-editor .dds-protected-commission-scroll::-webkit-scrollbar{display:none}
+.dds-k570-preview-space{position:relative;margin:18px auto 30px;min-height:180px}
+.dds-k570-preview-stage{position:absolute;top:0;left:0;width:650px;transform-origin:top left}
+.dds-k570-editor .dds-protected-commission-preview-column{min-height:0;display:flex;flex-direction:column}
+.dds-k570-editor .dds-k570-preview-viewport{flex:1}
+.dds-k570-editor .dds-protected-commission-scroll{overflow-y:auto;scrollbar-width:none}
+.dds-k570-group{padding:17px 20px 22px;border:1px solid #342428;background:#130c0e;margin:0 0 13px}
+.dds-k570-group h3{font-size:14px;color:#d11b2c;margin:0 0 18px;border-bottom:1px dotted #3e252b;padding-bottom:14px}
+.dds-k570-group h3 span{color:#f5eded;margin-left:17px}
+.dds-k570-field{display:flex;flex-direction:column;gap:9px;min-width:0;margin-bottom:16px;color:#a89b9d;font:500 13px 'Bai Jamjuree',sans-serif}
+.dds-k570-field input:not([type=color]):not([type=range]),.dds-k570-field textarea{box-sizing:border-box;min-width:0;width:100%;padding:11px 12px;background:#10080b;color:#f4e9ea;border:1px solid #433035;border-radius:3px;font:inherit}
+.dds-k570-field textarea{resize:vertical;min-height:118px;line-height:1.6}
+.dds-k570-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 16px}
+.dds-k570-color{display:flex;align-items:center;gap:8px;min-width:0}
+.dds-k570-color input[type=color]{width:34px;height:35px;flex:0 0 34px;padding:2px;background:#000;border:1px solid #444}
+.dds-k570-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
+.dds-k570-sliders input[type=range]{width:100%;accent-color:#b50f26}
+.dds-k570-movie{border-top:1px solid #3b292d;padding:18px 0 6px}
+.dds-k570-movie h4{color:#ff8c9d;margin:0 0 16px}
+.dds-k570-view{position:fixed!important;inset:0!important;z-index:1200;background:#171313!important;padding:0!important;min-height:0!important;overflow:hidden!important}
+.dds-k570-view .dds-k570-back{position:fixed;top:12px;left:18px;z-index:5}
+.dds-k570-view-scroll{height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain;display:block;box-sizing:border-box;padding:56px 15px 35px}
+.dds-k570-view-inner{width:min(100%,750px);margin:0 auto}
+.dds-k570-view-inner .ddmtmr-wrap{margin:0 auto!important;max-width:100%}
+.dds-k570-card-preview iframe{border:0;pointer-events:none}
+@media(max-width:650px){.dds-k570-colors,.dds-k570-sliders{grid-template-columns:1fr}.dds-k570-group{padding:15px}}
