@@ -1,1 +1,1 @@
-v570 — Added MY TOP 5 MOVIES 2026 reply activity card, central editor draft, movie poster controls, and placeholder descriptions. Based on v569.
+v571 — MY TOP 5 MOVIES 2026 reply: title MY TOP 5 / MOVIES / 2026 and subtitle Five films that made your year. are fixed, not editable. Removed only their four editor inputs; existing named saves, photos, posters, movie titles and descriptions remain intact. Based on v570.
