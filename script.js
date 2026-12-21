@@ -61320,3 +61320,131 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function init(){createCard();createEditor();route();window.addEventListener('popstate',route);window.addEventListener('hashchange',route);window.addEventListener('resize',fit)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* CODE018 — tell me, tell me, so what? / integrated shared editor */
+(() => {
+  'use strict';
+  if (window.__DDS_CODE018__) return;
+  window.__DDS_CODE018__ = true;
+  const ID='editor-code018', KEY='dds-code-draft-v3:code018';
+  const STYLE='https://guindaeyo.github.io/deepdshop/ddsh-tellmex2sowhat.css';
+  const COLORS=[
+    ['bg','พื้นหลัง','#ffffff'],['text','ข้อความ','#171717'],['title','ชื่อและหัวเรื่อง','#080808'],
+    ['line','เส้น','#171717'],['border','เส้นขอบ','#929292'],['photo','พื้นหลังรูป','#f3f3f3'],
+    ['star','สีดาว','#d8b94b'],['muted','ข้อความรอง','#777777']
+  ];
+  const EXAMPLE={
+    firstName:'franklin d.',lastName:'Bloodworth',star1:'☆',star2:'★',star3:'☆',mark:'*',
+    label1:'01',label2:'02',label3:'03',label4:'04',noteLabel:'note :',note:'หมายเหตุ',tag:'vampire',
+    photo1:'https://i.pinimg.com/736x/7b/cc/a7/7bcca7126d748e23a923f37ca9ca44ea.jpg',
+    photo2:'https://i.pinimg.com/736x/f1/c9/84/f1c984b93043739e2968d35d7a1f7bc3.jpg',
+    photo3:'https://i.pinimg.com/736x/5f/4c/42/5f4c42160a29dcbfec2102df4b9afb83.jpg',
+    photo4:'https://i.pinimg.com/736x/86/41/49/864149c6c5cbbf8bd3d4aeb51352c66d.jpg',
+    story:'คนนั้นเป็นใครกันนะ ใส ๆ อ๊ะ ๆ น่ากิ๊นน่ากิน เหมือนเนื้อโกเบไหมหนอ ที่มันนุ่มคอ ที่มันนุ่มลิ้น อย่างนี้สิเทรนด์เกาหลี มองดูดี ๆ นึกว่าวอนบิน โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน ชักช้าลีลามากนัก ยึกยัก ยึกยัก จะไม่ทันกิน เหมือน ๆ นั่งกินก๋วยเตี๋ยว หันหลังแว้บเดียวถูกฉกลูกชิ้น ต้องสู้ ต้องสู้ ต้องซ่า ต้องกล้า ต้องกล้า ต้องกินบ้าบิ่น โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน แต่แบบอุ๊ยดันมีจงอาง ยืนข้าง ๆ เป็นงูหวงไข่ ประมาณว่าใครแย่งแฟน ใครแย่งไปเอาตาย หวงสุดฤทธิ์ ไม่ให้ใกล้ ไม่ให้ชิดเข้าวงใน ก็แล้วใคร ใครล่ะใครจะกล้ากับเขา เจ้าที่แรง อ๊า จ้องแย่งซีน อ๊า เท้าเอววีน อ๊า ตาเขียวปั้ด อ๊า ดุคะดุ แถมหึงสู้ฟัด ก็เลยเลิกแลกหมัดกับเจ๊'
+  };
+  const defaults=()=>({
+    ...Object.fromEntries(COLORS.map(([k,,v])=>[k,v])),firstName:'',lastName:'',
+    firstNameX:0,firstNameY:0,lastNameX:0,lastNameY:0,
+    star1:'☆',star2:'★',star3:'☆',mark:'*',label1:'01',label2:'02',label3:'03',label4:'04',
+    photo1:'',photo2:'',photo3:'',photo4:'',
+    ...Object.fromEntries(Array.from({length:4},(_,i)=>[i+1]).flatMap(([i])=>[[`photo${i}X`,0],[`photo${i}Y`,0],[`photo${i}Zoom`,100]])),
+    story:'',noteLabel:'note :',note:'',tag:'vampire'
+  });
+  const sample=()=>({...defaults(),...EXAMPLE});
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeURL=v=>/^https?:\/\//i.test(String(v||'').trim())?String(v).trim().replace(/["'<>\\\r\n]/g,''):'';
+  const clamp=(v,def,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):def};
+  const text=v=>esc(v).replace(/\r?\n/g,'<br>');
+  const bb=v=>{
+    let s=esc(v).replace(/\r\n?/g,'\n');
+    for(let i=0;i<3;i++)s=s.replace(/\[b\]([\s\S]*?)\[\/b\]/gi,'<strong>$1</strong>').replace(/\[i\]([\s\S]*?)\[\/i\]/gi,'<em>$1</em>').replace(/\[u\]([\s\S]*?)\[\/u\]/gi,'<u>$1</u>').replace(/\[s\]([\s\S]*?)\[\/s\]/gi,'<s>$1</s>').replace(/\[color=(#[a-f0-9]{3,8})\]([\s\S]*?)\[\/color\]/gi,'<span style="color:$1">$2</span>');
+    return s.replace(/\n/g,'<br>');
+  };
+  const color=(k,v)=>/^#[a-f0-9]{6}$/i.test(String(v||''))?v:COLORS.find(x=>x[0]===k)[2];
+  const vars=s=>COLORS.map(([k])=>`--rp-${k}:${color(k,s[k])};`).join('')+'--rp-width:650px;'+
+    `--k18-name-x:${clamp(s.firstNameX,0,-250,250)}px;--k18-name-y:${clamp(s.firstNameY,0,-250,250)}px;--k18-surname-x:${clamp(s.lastNameX,0,-250,250)}px;--k18-surname-y:${clamp(s.lastNameY,0,-250,250)}px;`;
+  const POSCSS=`.ddsh-sowhattz .ddsh-sowhattzi-firstname{position:relative;transform:translate(var(--k18-name-x,0px),var(--k18-name-y,0px))}.ddsh-sowhattz .ddsh-sowhattzi-lastname{position:relative;transform:translate(var(--k18-surname-x,0px),var(--k18-surname-y,0px))}.ddsh-sowhattz .ddsh-sowhattzi-photo{overflow:hidden}.ddsh-sowhattz .ddsh-sowhattzi-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none;max-height:none}.ddsh-sowhattz .ddsh-sowhattzi-story strong,.ddsh-sowhattz .ddsh-sowhattzi-notetext strong{font-weight:700}.ddsh-sowhattz .ddsh-sowhattzi-story em,.ddsh-sowhattz .ddsh-sowhattzi-notetext em{font-style:italic}`;
+  function markup(s,preview=false){
+    const first=String(s.lastName||'').slice(0,1),rest=String(s.lastName||'').slice(1);
+    const figures=Array.from({length:4},(_,i)=>{
+      const n=i+1, x=clamp(s[`photo${n}X`],0,-100,100),y=clamp(s[`photo${n}Y`],0,-100,100),z=clamp(s[`photo${n}Zoom`],100,30,400)/100,src=safeURL(s[`photo${n}`]);
+      // Keep the exact settings in copied HTML, independent of CSS variable inheritance.
+      return `<figure class="ddsh-sowhattzi-figure" style="--pic-x:${x}%;--pic-y:${y}%;--pic-zoom:${z};"><figcaption data-k18-text="label${n}">${text(s[`label${n}`])}</figcaption><div class="ddsh-sowhattzi-frame"><div class="ddsh-sowhattzi-photo">${src?`<img data-k18-img="${n}" src="${esc(src)}" alt="Photo ${n}" style="object-position:calc(50% + ${x}%) calc(50% + ${y}%);transform:scale(${z});transform-origin:center center;">`:''}</div></div></figure>`;
+    }).join('');
+    return `<div class="ddsh-sowhattz" style="${vars(s)}"><div class="ddsh-sowhattzi-stars"><span data-k18-text="star1">${text(s.star1)}</span><span class="ddsh-sowhattzi-oval" data-k18-text="star2">${text(s.star2)}</span><span data-k18-text="star3">${text(s.star3)}</span></div><header class="ddsh-sowhattzi-heading"><div class="ddsh-sowhattzi-firstname" data-k18-text="firstName">${text(s.firstName)}</div><div class="ddsh-sowhattzi-lastname"><span class="ddsh-sowhattzi-initial">${text(first)}</span><span>${text(rest)}</span></div></header><div class="ddsh-sowhattzi-gallery">${figures}</div><div class="ddsh-sowhattzi-markrow"><span class="ddsh-sowhattzi-mark" data-k18-text="mark">${text(s.mark)}</span></div><section class="ddsh-sowhattzi-roleplay"><div class="ddsh-sowhattzi-story" data-k18-text="story">${preview?bb(s.story):text(s.story)}</div></section><section class="ddsh-sowhattzi-note"><span class="ddsh-sowhattzi-notelabel" data-k18-text="noteLabel">${text(s.noteLabel)}</span> <span class="ddsh-sowhattzi-notetext" data-k18-text="note">${preview?bb(s.note):text(s.note)}</span></section><div class="ddsh-sowhattzi-ovalrow"><span class="ddsh-sowhattzi-vampire" data-k18-text="tag">${text(s.tag)}</span></div></div><div class="ddscreo-credit ddsh-sowhattz-credit"><span></span></div>`;
+  }
+  const LINKS=`<link href="${STYLE}" rel="stylesheet"><style>${POSCSS}</style>`;
+  const exported=s=>LINKS+markup(s);
+  let state=defaults();try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(data&&typeof data==='object'&&!Array.isArray(data))state={...defaults(),...data}}catch{}
+  let editor,stage,shadow,art,frame,saveTimer=0,pending=false;
+  const section=(id,title,html)=>`<section class="dds-control-section"><div class="dds-control-title"><span>${id}</span><h2>${title}</h2></div>${html}</section>`;
+  const field=(label,key,type='text')=>`<label class="dds-field"><span>${label}</span><input type="${type}" data-k18="${key}" data-dds-field-key="code018-${key}" autocomplete="off"></label>`;
+  const range=(label,key,min,max,unit)=>`<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-k18="${key}" data-dds-field-key="code018-${key}" min="${min}" max="${max}" step="1"><output data-k18-out="${key}" data-k18-unit="${unit}"></output></label>`;
+  const area=(label,key,rows)=>`<label class="dds-field dds-field-full"><span>${label}</span><textarea rows="${rows}" data-k18="${key}" data-dds-field-key="code018-${key}"></textarea></label>`;
+  function controls(){
+    const colors=COLORS.map(([key,label])=>`<label class="dds-field dds-k18-color"><span>${label}</span><div class="dds-k18-color-control"><input type="color" data-k18-swatch="${key}" aria-label="เลือก${label}"><input type="text" data-k18="${key}" data-dds-field-key="code018-${key}" spellcheck="false"></div></label>`).join('');
+    const image=Array.from({length:4},(_,i)=>{const n=i+1;return `<div class="dds-k18-image-group"><strong>รูปที่ ${n}</strong>${field(`URL รูปที่ ${n}`,`photo${n}`,'url')}${range('เลื่อนซ้าย ↔ ขวา',`photo${n}X`,-100,100,'%')}${range('เลื่อนขึ้น ↕ ลง',`photo${n}Y`,-100,100,'%')}${range('ซูมรูป',`photo${n}Zoom`,30,400,'%')}</div>`}).join('');
+    return section('01','สีทั้งหมด',`<div class="dds-k18-colors">${colors}</div>`)+
+      section('02','รูปภาพ 4 รูป',`<div class="dds-k18-images">${image}</div>`)+
+      section('03','ชื่อและตำแหน่ง',`<div class="dds-form-grid">${field('ชื่อ','firstName')}${field('นามสกุล','lastName')}</div><div class="dds-k18-position"><strong>ชื่อ</strong>${range('ซ้าย–ขวา','firstNameX',-250,250,'px')}${range('ขึ้น–ลง','firstNameY',-250,250,'px')}<strong>นามสกุล</strong>${range('ซ้าย–ขวา','lastNameX',-250,250,'px')}${range('ขึ้น–ลง','lastNameY',-250,250,'px')}</div>`)+
+      section('04','สัญลักษณ์และคำตกแต่ง',`<div class="dds-form-grid">${field('ดาวตำแหน่ง 1','star1')}${field('ดาวตำแหน่ง 2','star2')}${field('ดาวตำแหน่ง 3','star3')}${field('สัญลักษณ์ *','mark')}${field('คำด้านล่าง (vampire)','tag')}${field('เลขรูป 1','label1')}${field('เลขรูป 2','label2')}${field('เลขรูป 3','label3')}${field('เลขรูป 4','label4')}</div>`)+
+      section('05','เนื้อหาโรลเพลย์',area('เนื้อหาโรลเพลย์','story',9))+
+      section('06','หมายเหตุ',`<div class="dds-form-grid">${field('หัวหมายเหตุ','noteLabel')}</div>${area('ข้อความหมายเหตุ','note',4)}`);
+  }
+  function updateControls(){if(!editor)return;editor.querySelectorAll('[data-k18]').forEach(el=>{el.value=state[el.dataset.k18]??''});editor.querySelectorAll('[data-k18-swatch]').forEach(el=>{const key=el.dataset.k18Swatch;el.value=color(key,state[key])});editor.querySelectorAll('[data-k18-out]').forEach(el=>{el.textContent=String(state[el.dataset.k18Out])+(el.dataset.k18Unit||'')})}
+  function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}const el=editor?.querySelector('[data-k18-status]');if(el)el.textContent='บันทึกล่าสุด '+new Date().toLocaleString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});},160)}
+  function fit(){if(!editor?.classList.contains('is-active')||!art)return;const viewport=editor.querySelector('[data-k18-viewport]'),space=editor.querySelector('[data-k18-space]');if(!viewport||!space)return;const w=650,scale=Math.min(1,Math.max(.1,(viewport.clientWidth-36)/w)),h=Math.max(360,art.scrollHeight||600);stage.style.position='absolute';stage.style.top='0';stage.style.left='0';stage.style.width=w+'px';stage.style.transformOrigin='top left';stage.style.transform=`scale(${scale})`;space.style.width=Math.ceil(w*scale)+'px';space.style.height=Math.ceil(h*scale+45)+'px';space.style.margin='18px auto 30px';}
+  function render(){
+    if(!shadow)return;
+    const target=shadow.querySelector('[data-k18-host]');
+    const nextTemplate=document.createElement('template');nextTemplate.innerHTML=markup(state,true);
+    const next=nextTemplate.content.querySelector('.ddsh-sowhattz');
+    const current=target.querySelector('.ddsh-sowhattz');
+    if(!current){target.replaceChildren(nextTemplate.content);}
+    else {
+      current.setAttribute('style',next.getAttribute('style'));
+      current.querySelectorAll('[data-k18-text]').forEach(el=>{
+        const source=next.querySelector(`[data-k18-text="${el.dataset.k18Text}"]`);
+        if(source&&el.innerHTML!==source.innerHTML)el.innerHTML=source.innerHTML;
+      });
+      const originalName=current.querySelector('.ddsh-sowhattzi-lastname');
+      const updatedName=next.querySelector('.ddsh-sowhattzi-lastname');
+      if(originalName&&updatedName&&originalName.innerHTML!==updatedName.innerHTML)originalName.innerHTML=updatedName.innerHTML;
+      current.querySelectorAll('.ddsh-sowhattzi-figure').forEach((fig,i)=>{
+        const newFig=next.querySelectorAll('.ddsh-sowhattzi-figure')[i];
+        if(!newFig)return;
+        fig.setAttribute('style',newFig.getAttribute('style'));
+        const photo=fig.querySelector('.ddsh-sowhattzi-photo');
+        const incoming=newFig.querySelector('img'),old=photo?.querySelector('img');
+        if(!photo)return;
+        if(!incoming){if(old)old.remove();return;}
+        if(!old||old.getAttribute('src')!==incoming.getAttribute('src')){
+          const image=incoming.cloneNode(true);
+          image.addEventListener('load',fit,{once:true});image.addEventListener('error',fit,{once:true});
+          photo.replaceChildren(image);
+        }else if(old.getAttribute('style')!==incoming.getAttribute('style'))old.setAttribute('style',incoming.getAttribute('style'));
+      });
+    }
+    art=target.querySelector('.ddsh-sowhattz');requestAnimationFrame(fit);
+  }
+  function scheduleRender(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+  function createEditor(){
+    if(editor?.isConnected)return;
+    editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-code018-editor';editor.dataset.panel=ID;
+    editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-k18-back type="button" aria-label="กลับหน้า Roleplay">←</button><div><p class="dds-eyebrow">ROLEPLAY CODE EDITOR · CODE018</p><h1>tell me, tell me, so what?</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE018 / ROLEPLAY</strong></div><div class="dds-k18-preview-viewport" data-k18-viewport><div class="dds-k18-preview-space" data-k18-space><div class="dds-k18-preview-stage" data-k18-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-k18-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controls()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>07</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-k18-copy>COPY CODE <span>↗</span></button><button type="button" data-k18-reset>RESET</button></div></section></div></div>`;
+    document.querySelector('.dds-main')?.append(editor);
+    stage=editor.querySelector('[data-k18-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=LINKS+'<style>:host{display:block;width:650px}*,*::before,*::after{box-sizing:border-box}</style><div data-k18-host></div>';
+    shadow.querySelectorAll('link').forEach(el=>el.addEventListener('load',fit));
+    editor.addEventListener('input',event=>{const el=event.target;if(el.hasAttribute('data-k18')){const key=el.dataset.k18;state[key]=el.type==='range'?Number(el.value):el.value;if(COLORS.some(([k])=>k===key)&&/^#[0-9a-f]{6}$/i.test(el.value)){const sw=editor.querySelector(`[data-k18-swatch="${key}"]`);if(sw)sw.value=el.value}const out=editor.querySelector(`[data-k18-out="${key}"]`);if(out)out.textContent=el.value+(out.dataset.k18Unit||'');scheduleRender();save();}else if(el.hasAttribute('data-k18-swatch')){const key=el.dataset.k18Swatch;state[key]=el.value;const txt=editor.querySelector(`[data-k18="${key}"]`);if(txt)txt.value=el.value;scheduleRender();save()}});
+    editor.querySelector('[data-k18-copy]').addEventListener('click',async()=>{const html=exported(state);try{await navigator.clipboard.writeText(html)}catch{const el=document.createElement('textarea');el.value=html;document.body.append(el);el.select();document.execCommand('copy');el.remove()}editor.querySelector('[data-k18-status]').textContent='คัดลอกโคดแล้ว'});
+    editor.querySelector('[data-k18-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ต CODE018 กลับเป็นค่าเริ่มต้นหรือไม่? (แบบร่างที่ตั้งชื่อไว้จะยังอยู่)'))return;state=defaults();updateControls();render();save()});
+    editor.querySelector('[data-k18-back]').addEventListener('click',()=>{history.pushState({ddsPage:'roleplay'},'','#roleplay');route()});
+    updateControls();render();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(editor.querySelector('[data-k18-viewport]'));
+  }
+  function cardFit(){if(!frame?.contentDocument)return;const container=frame.parentElement,root=frame.contentDocument.querySelector('.ddsh-sowhattz');if(!container||!root)return;const w=Math.max(650,root.scrollWidth||650),h=Math.max(450,root.scrollHeight||950),scale=Math.min(1,(container.clientWidth||310)/w,(container.clientHeight||210)/h);frame.style.position='absolute';frame.style.width=w+'px';frame.style.height=h+'px';frame.style.left='50%';frame.style.top='50%';frame.style.transform=`translate(-50%,-50%) scale(${scale})`;frame.style.transformOrigin='center center';}
+  function createCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-k18-card]'))return;const card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.k18Card='';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-k18-card"><iframe title="tell me, tell me, so what? preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE018</span><h2 class="dds-roleplay-name">tell me, tell me, so what?</h2><button type="button" class="dds-roleplay-edit" data-k18-open>EDIT CODE <span>↗</span></button></div>`;const prior=grid.querySelector('[data-k17-card]');if(prior)prior.after(card);else grid.append(card);card.querySelector('[data-k18-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',()=>{cardFit();frame.contentDocument?.fonts?.ready?.then(cardFit);frame.contentDocument?.querySelectorAll('link,img').forEach(x=>x.addEventListener('load',cardFit,{once:true}))});frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8">${LINKS}<style>html,body{margin:0;width:650px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;if(window.ResizeObserver)new ResizeObserver(cardFit).observe(card.querySelector('.dds-k18-card'));}
+  function open(push){createEditor();document.querySelectorAll('.dds-panel.is-active').forEach(p=>p.classList.remove('is-active'));editor.classList.add('is-active');document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');if(push&&location.hash!=='#editor-code018')history.pushState({ddsCode018:true},'','#editor-code018');window.scrollTo(0,0);requestAnimationFrame(fit)}
+  function route(){if(location.hash==='#editor-code018')open(false);else if(editor)editor.classList.remove('is-active')}
+  function init(){createCard();createEditor();route();window.addEventListener('popstate',route);window.addEventListener('hashchange',route);window.addEventListener('resize',fit)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
