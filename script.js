@@ -61550,3 +61550,126 @@ function route(){if(location.hash==='#editor-code019')open(false);else if(editor
 function init(){createCard();createEditor();route();window.addEventListener('popstate',route);window.addEventListener('hashchange',route);window.addEventListener('resize',fit)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* CODE005 — [ลายเซ็น] st4rtRek / central editor */
+(()=>{
+'use strict';
+if(window.__DDS_PROFILE005__)return;
+window.__DDS_PROFILE005__=true;
+const ID='editor-profile005', CATEGORY='profile', KEY='dds-code-draft-v3:profile005';
+const initialRoute=window.__DDS_INITIAL_DEEP_LINK_HASH__||location.hash;
+const STYLE='https://guindaeyo.github.io/deepdshop/ddsh-sgzst4r.css';
+const BASECSS="@import url('https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&display=swap');\n\n.ddsh-polaroid-signature,.ddsh-polaroid-signature *{\n    box-sizing:border-box;\n}\n\n.ddsh-polaroid-signature{\n    position:relative;\n    isolation:isolate;\n    container-type:inline-size;\n    width:100%;\n    max-width:var(--ps-width,500px);\n    margin:0 auto;\n    padding:0 0 8px;\n    background:transparent;\n    text-align:center;\n    font-family:'Bai Jamjuree',sans-serif;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-stage{\n    position:relative;\n    isolation:isolate;\n    width:100%;\n    aspect-ratio:1.75;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-grid{\n    position:absolute;\n    z-index:0;\n    inset:0;\n    pointer-events:none;\n    opacity:var(--ps-grid-opacity);\n    -webkit-mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 25%,#000 47%,transparent 85%);\n    mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 25%,#000 47%,transparent 85%);\n}\n\n.ddsh-polaroid-signature .ddsh-ps-grid::before{\n    content:\"\";\n    position:absolute;\n    inset:0;\n    background:var(--ps-grid);\n    -webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Crect width='7' height='7' fill='white'/%3E%3C/svg%3E\") repeat;\n    mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Crect width='7' height='7' fill='white'/%3E%3C/svg%3E\") repeat;\n    -webkit-mask-size:1.15cqw 1.15cqw;\n    mask-size:1.15cqw 1.15cqw;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-photos{\n    position:absolute;\n    z-index:1;\n    top:26%;\n    left:10%;\n    right:10%;\n    display:grid;\n    grid-template-columns:repeat(3,minmax(0,1fr));\n    gap:2.7%;\n    align-items:start;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-card{\n    min-width:0;\n    padding:7.5% 7.5% 0;\n    border-radius:1px;\n    background:var(--ps-paper);\n}\n\n.ddsh-polaroid-signature .ddsh-ps-image{\n    position:relative;\n    width:100%;\n    aspect-ratio:1;\n    overflow:hidden;\n    background:var(--ps-photo);\n}\n\n.ddsh-polaroid-signature .ddsh-ps-image::before{\n    content:\"\";\n    position:absolute;\n    inset:0;\n    background-image:var(--ps-image);\n    background-position:center;\n    background-repeat:no-repeat;\n    background-size:cover;\n    -webkit-filter:grayscale(100%);\n    filter:grayscale(100%);\n    transform:translate(var(--ps-x,0%),var(--ps-y,0%)) scale(var(--ps-zoom,1));\n    transform-origin:center;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-label{\n    width:100%;\n    min-height:6cqw;\n    display:flex;\n    align-items:center;\n    justify-content:flex-start;\n    padding:1.5cqw 0 .7cqw;\n    color:var(--ps-label);\n    font-family:'Cormorant Garamond','Bai Jamjuree',serif;\n    font-size:clamp(9px,3cqw,var(--ps-label-size,13px));\n    font-weight:500;\n    font-style:italic;\n    letter-spacing:.035em;\n    line-height:1.1;\n    text-align:left;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-card:last-child .ddsh-ps-label{\n    justify-content:flex-end;\n    text-align:right;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star{\n    position:absolute;\n    z-index:2;\n    display:block;\n    width:var(--star-size);\n    aspect-ratio:1;\n    left:var(--star-x);\n    top:var(--star-y);\n    transform:rotate(var(--star-rotate));\n    pointer-events:none;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star::before,\n.ddsh-polaroid-signature .ddsh-ps-star::after{\n    content:\"\";\n    position:absolute;\n    inset:0;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star::before{\n    background:var(--ps-star);\n    -webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cmask id='cut' maskUnits='userSpaceOnUse' x='0' y='0' width='100' height='100' style='mask-type:luminance'%3E%3Crect width='100' height='100' fill='white'/%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='black' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/mask%3E%3C/defs%3E%3Cpath fill='white' mask='url(%23cut)' d='M50 2 64 34 99 38 73 62 80 98 50 80 19 98 26 62 1 38 36 34Z'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n    mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cmask id='cut' maskUnits='userSpaceOnUse' x='0' y='0' width='100' height='100' style='mask-type:luminance'%3E%3Crect width='100' height='100' fill='white'/%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='black' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/mask%3E%3C/defs%3E%3Cpath fill='white' mask='url(%23cut)' d='M50 2 64 34 99 38 73 62 80 98 50 80 19 98 26 62 1 38 36 34Z'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star::after{\n    background:var(--ps-star-line,transparent);\n    -webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='white' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n    mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='white' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s1{\n    --star-size:12%;\n    --star-x:22.5%;\n    --star-y:15%;\n    --star-rotate:-19deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s2{\n    --star-size:7%;\n    --star-x:69%;\n    --star-y:4%;\n    --star-rotate:17deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s3{\n    --star-size:9%;\n    --star-x:5%;\n    --star-y:48%;\n    --star-rotate:-19deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s4{\n    --star-size:7%;\n    --star-x:88%;\n    --star-y:43%;\n    --star-rotate:20deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s5{\n    --star-size:20%;\n    --star-x:62%;\n    --star-y:56%;\n    --star-rotate:-14deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s6{\n    --star-size:10%;\n    --star-x:31%;\n    --star-y:80%;\n    --star-rotate:14deg;\n}\n";
+const OVERRIDE='.ddsh-polaroid-signature{background:var(--ps-background,transparent)!important}.ddsh-polaroid-signature .ddsh-ps-card{box-shadow:inset 0 0 0 1px var(--ps-border,transparent)!important}.ddsh-polaroid-signature .ddsh-ps-image::before{-webkit-filter:grayscale(var(--ps-gray,100%))!important;filter:grayscale(var(--ps-gray,100%))!important;transform:translate(var(--ps-x,0%),var(--ps-y,0%)) scale(var(--ps-zoom,1))!important;transform-origin:center!important}';
+const COLORS=[
+ ['grid','สีตาราง','#b0120a'],['background','สีพื้นหลัง','transparent'],['paper','สีกระดาษ / ขอบโพลารอยด์','#ededed'],['border','สีเส้นขอบโพลารอยด์','transparent'],['photo','สีพื้นหลังภาพ','#d6d6d6'],['label','สีข้อความ','#555555'],['star','สีดาว','#b0120a'],['star-line','สีเส้นดาว','transparent']
+];
+const N=[1,2,3], SRC=[
+ ['https://i.pinimg.com/736x/50/55/81/5055819c4c0412ae134c38afec9a31c6.jpg','kiss',0,10,200],
+ ['https://i.pinimg.com/1200x/8d/5d/32/8d5d3273391530d7bec9420c016f283d.jpg','or',0,9,200],
+ ['https://i.pinimg.com/736x/49/83/81/498381dd7a1a242dbfaeae29ff18e9c0.jpg','lie',-2,10,200]
+];
+const defaults=()=>({...Object.fromEntries(COLORS.map(([k,,v])=>[k,v])),opacity:72,labelSize:13,...Object.fromEntries(N.flatMap(n=>[[`photo${n}`,''],[`label${n}`,''],[`x${n}`,0],[`y${n}`,0],[`zoom${n}`,100],[`gray${n}`,100]]))});
+function sample(){const s=defaults();N.forEach(n=>{[s['photo'+n],s['label'+n],s['x'+n],s['y'+n],s['zoom'+n]]=SRC[n-1]});return s}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeURL=v=>/^https?:\/\//i.test(String(v||'').trim())?String(v).trim().replace(/["'<>\\\r\n]/g,''):'';
+const validColor=v=>/^(?:#[0-9a-f]{6}|transparent)$/i.test(String(v||''));
+const color=(k,v)=>validColor(v)?String(v).toLowerCase():COLORS.find(x=>x[0]===k)[2];
+const num=(v,d,min,max)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d;
+const norm=d=>{const s=defaults();if(!d||typeof d!=='object'||Array.isArray(d))return s;for(const [k] of COLORS)s[k]=color(k,d[k]);s.opacity=num(d.opacity,72,0,100);s.labelSize=num(d.labelSize,13,9,30);for(const n of N){s['photo'+n]=typeof d['photo'+n]==='string'?d['photo'+n]:'';s['label'+n]=typeof d['label'+n]==='string'?d['label'+n]:'';s['x'+n]=num(d['x'+n],0,-150,150);s['y'+n]=num(d['y'+n],0,-150,150);s['zoom'+n]=num(d['zoom'+n],100,30,400);s['gray'+n]=num(d['gray'+n],100,0,100)}return s};
+let state=defaults(),savedAt=0;try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored){state=norm(stored.values||stored);savedAt=Number(stored.savedAt)||0}}catch{}
+const rootVars=s=>`--ps-width:500px;--ps-label-size:${num(s.labelSize,13,9,30)}px;--ps-grid-opacity:${num(s.opacity,72,0,100)/100};`+COLORS.map(([k])=>`--ps-${k}:${color(k,s[k])};`).join('');
+const imageVars=(s,n)=>`--ps-image:${safeURL(s['photo'+n])?`url('${safeURL(s['photo'+n])}')`:'none'};--ps-x:${num(s['x'+n],0,-150,150)}%;--ps-y:${num(s['y'+n],0,-150,150)}%;--ps-zoom:${num(s['zoom'+n],100,30,400)/100};--ps-gray:${num(s['gray'+n],100,0,100)}%;`;
+function markup(s){return `<div class="ddsh-polaroid-signature" style="${esc(rootVars(s))}"><div class="ddsh-ps-stage"><div class="ddsh-ps-grid"></div><div class="ddsh-ps-photos">${N.map(n=>`<div class="ddsh-ps-card"><div class="ddsh-ps-image" style="${esc(imageVars(s,n))}"></div><div class="ddsh-ps-label">${esc(s['label'+n])}</div></div>`).join('')}</div>${Array.from({length:6},(_,i)=>`<i class="ddsh-ps-star ddsh-ps-s${i+1}"></i>`).join('')}</div></div>`}
+const exportCode=s=>`<link href="${STYLE}" rel="stylesheet"><style>${OVERRIDE}</style>`+markup(s);
+let editor,stage,shadow,art,card,frame,pending=false,timer=0;
+const field=(label,k,type='text')=>`<label class="dds-field"><span>${label}</span><input type="${type}" data-st4r="${k}" data-dds-field-key="profile005-${k}" data-dds-no-bbcode autocomplete="off"></label>`;
+const range=(label,k,min,max,unit='%')=>`<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-st4r="${k}" data-dds-field-key="profile005-${k}" min="${min}" max="${max}" step="1"><output data-st4r-out="${k}" data-st4r-unit="${unit}"></output></label>`;
+const section=(n,title,body)=>`<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${body}</section>`;
+function controls(){
+ const colors=COLORS.map(([k,label])=>`<label class="dds-field dds-st4r-color"><span>${label}</span><div class="dds-st4r-color-control"><input type="color" data-st4r-picker="${k}" data-dds-no-save aria-label="เลือก${label}"><input type="text" data-st4r="${k}" data-dds-field-key="profile005-${k}" data-dds-no-bbcode spellcheck="false" placeholder="#000000 หรือ transparent"></div></label>`).join('');
+ const photos=N.map(n=>`<div class="dds-st4r-photo-group"><strong>รูปที่ ${n}</strong>${field('URL รูปที่ '+n,'photo'+n,'url')}${field('ข้อความใต้รูปที่ '+n,'label'+n)}${range('เลื่อนซ้าย–ขวา','x'+n,-150,150)}${range('เลื่อนขึ้น–ลง','y'+n,-150,150)}${range('ซูมรูป','zoom'+n,30,400)}${range('ขาวดำ (0% = สีปกติ / 100% = ขาวดำ)','gray'+n,0,100)}</div>`).join('');
+ return section('01','สีทั้งหมด',`<div class="dds-st4r-colors">${colors}</div>${range('ความชัดของตาราง','opacity',0,100)}`)+section('02','รูปภาพและข้อความ',`<div class="dds-st4r-photos">${photos}</div>`)+section('03','ขนาดข้อความ',range('ขนาดข้อความใต้รูป','labelSize',9,30,'px'));
+}
+function updateStatus(){const el=editor?.querySelector('[data-st4r-status]');if(el)el.textContent=savedAt?'บันทึกล่าสุด '+new Date(savedAt).toLocaleString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'พร้อมแก้ไข'}
+function flushSave(){clearTimeout(timer);timer=0;try{savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify({values:state,savedAt}));updateStatus()}catch{const el=editor?.querySelector('[data-st4r-status]');if(el)el.textContent='บันทึกไม่ได้ กรุณาคัดลอกโคดเก็บไว้'}}
+function save(){clearTimeout(timer);timer=setTimeout(flushSave,180)}
+function fill(){if(!editor)return;editor.querySelectorAll('[data-st4r]').forEach(el=>el.value=state[el.dataset.st4r]??'');editor.querySelectorAll('[data-st4r-picker]').forEach(el=>el.value=state[el.dataset.st4rPicker]==='transparent'?'#000000':color(el.dataset.st4rPicker,state[el.dataset.st4rPicker]));editor.querySelectorAll('[data-st4r-out]').forEach(el=>el.textContent=String(state[el.dataset.st4rOut])+el.dataset.st4rUnit);updateStatus()}
+function fit(){
+ if(!editor?.classList.contains('is-active')||!art)return;
+ const viewport=editor.querySelector('[data-st4r-viewport]'),space=editor.querySelector('[data-st4r-space]');
+ const width=500,scale=Math.min(1,Math.max(.1,(viewport.clientWidth-32)/width)),height=Math.max(1,art.offsetHeight);
+ stage.style.width=width+'px';stage.style.transform=`scale(${scale})`;space.style.width=Math.ceil(width*scale)+'px';space.style.height=Math.ceil(height*scale)+'px';
+}
+function render(){
+ if(!shadow)return;
+ if(!art){shadow.querySelector('[data-st4r-host]').innerHTML=markup(state);art=shadow.querySelector('.ddsh-polaroid-signature')}
+ art.setAttribute('style',rootVars(state));
+ art.querySelectorAll('.ddsh-ps-image').forEach((el,i)=>{const v=imageVars(state,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v)});
+ art.querySelectorAll('.ddsh-ps-label').forEach((el,i)=>{const value=String(state['label'+(i+1)]??'');if(el.textContent!==value)el.textContent=value});
+ fit();
+}
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+function onField(e){
+ const el=e.target;if(el.hasAttribute('data-st4r')){
+  const k=el.dataset.st4r;
+  if(COLORS.some(([c])=>c===k)){if(!validColor(el.value))return;state[k]=color(k,el.value);const picker=editor.querySelector(`[data-st4r-picker="${k}"]`);if(picker&&state[k]!=='transparent')picker.value=state[k]}
+  else state[k]=el.type==='range'?Number(el.value):el.value;
+  const out=editor.querySelector(`[data-st4r-out="${k}"]`);if(out)out.textContent=el.value+out.dataset.st4rUnit;
+ }else if(el.hasAttribute('data-st4r-picker')){const k=el.dataset.st4rPicker;state[k]=el.value;editor.querySelector(`[data-st4r="${k}"]`).value=el.value}
+ else return;
+ schedule();save();
+}
+async function copy(){
+ const code=exportCode(state);let okay=false;
+ try{await navigator.clipboard.writeText(code);okay=true}catch{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();try{okay=document.execCommand('copy')}catch{}t.remove()}
+ if(okay){if(typeof window.showToast==='function')window.showToast('คัดลอกโคดแล้ว');editor.querySelector('[data-st4r-status]').textContent='คัดลอกโคดแล้ว'}
+ else{editor.querySelector('[data-st4r-status]').textContent='คัดลอกไม่สำเร็จ กรุณาลองใหม่'}
+}
+function createEditor(){
+ if(editor?.isConnected)return;
+ editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-profile005-editor';editor.dataset.panel=ID;
+ editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-st4r-back type="button" aria-label="กลับหน้ารวมโคด">←</button><div><p class="dds-eyebrow">SIGNATURE CODE EDITOR · CODE005</p><h1>[ลายเซ็น] st4rtRek</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE005 / SIGNATURE</strong></div><div class="dds-st4r-preview-viewport" data-st4r-viewport><div class="dds-st4r-preview-space" data-st4r-space><div class="dds-st4r-preview-stage" data-st4r-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-st4r-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controls()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>04</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-st4r-copy>COPY CODE <span>↗</span></button><button type="button" data-st4r-reset>RESET</button></div></section></div></div>`;
+ document.querySelector('.dds-main')?.append(editor);stage=editor.querySelector('[data-st4r-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=`<style>${BASECSS}\n${OVERRIDE}\n:host{display:block;width:500px}*,*::before,*::after{box-sizing:border-box}</style><div data-st4r-host></div>`;
+ editor.addEventListener('input',onField);
+ editor.querySelector('[data-st4r-copy]').addEventListener('click',copy);
+ editor.querySelector('[data-st4r-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ต CODE005 กลับเป็นค่าเริ่มต้นหรือไม่?'))return;state=defaults();fill();render();flushSave();editor.querySelector('[data-st4r]').dispatchEvent(new Event('change',{bubbles:true}))});
+ editor.querySelector('[data-st4r-back]').addEventListener('click',()=>{if(timer)flushSave();history.replaceState({ddsBrowserPage:CATEGORY},'','#'+CATEGORY);showDirectory()});
+ fill();render();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(editor.querySelector('[data-st4r-viewport]'));
+}
+function cardFit(){
+ try{const root=frame?.contentDocument?.querySelector('.ddsh-polaroid-signature'),box=frame?.parentElement;if(!root||!box)return;const w=500,h=root.offsetHeight||294,scale=Math.min(1,(box.clientWidth-12)/w,(box.clientHeight-12)/h);if(!(scale>0))return;Object.assign(frame.style,{position:'absolute',width:w+'px',height:h+'px',left:'50%',top:'50%',transform:`translate(-50%,-50%) scale(${scale})`,transformOrigin:'center center'})}catch{}
+}
+function createCard(){
+ const grid=document.querySelector(`[data-panel="${CATEGORY}"] .dds-roleplay-grid`);if(!grid||grid.querySelector('[data-st4r-card]'))return;
+ card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.st4rCard='';
+ card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-st4r-card"><iframe title="st4rtRek preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE005</span><h2 class="dds-roleplay-name">[ลายเซ็น] st4rtRek</h2><button type="button" class="dds-roleplay-edit" data-st4r-open>EDIT CODE <span>↗</span></button></div>`;
+ grid.append(card);card.querySelector('[data-st4r-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',cardFit);
+ frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${BASECSS}\n${OVERRIDE}\nhtml,body{margin:0;width:500px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;
+ if(window.ResizeObserver)new ResizeObserver(cardFit).observe(frame.parentElement);
+}
+function syncChrome(active){
+ document.querySelectorAll('[data-browser-page]').forEach(b=>{const on=b.dataset.browserPage===CATEGORY;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',String(on))});
+ document.querySelectorAll('.dds-nav-button[data-page]').forEach(b=>b.classList.toggle('is-active',b.dataset.page===CATEGORY));
+ const pageNumber=document.querySelector('#currentPageNumber');if(pageNumber)pageNumber.textContent='02';
+ const addr=document.querySelector('#ddsBrowserAddress');if(addr)addr.textContent='deepdeepsleep.codes/for-'+CATEGORY+(active?'/edit-profile005':'');
+}
+function showDirectory(){
+ document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===CATEGORY));
+ for(const e of [document.body,document.documentElement]){e.classList.remove('dds-editor-mode','dds-force-editor-mode','dds-editor-one-screen','dds-commission-editor-mode');for(const k of ['overflow','overflow-y','height'])e.style.removeProperty(k)}
+ syncChrome(false);window.scrollTo(0,0);requestAnimationFrame(cardFit);
+}
+function open(push){
+ createEditor();document.querySelectorAll('.dds-panel.is-active').forEach(p=>p.classList.remove('is-active'));editor.classList.add('is-active');
+ document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');
+ if(push&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);
+ syncChrome(true);window.scrollTo(0,0);requestAnimationFrame(fit);
+}
+function route(){
+ if(location.hash==='#'+ID)open(false);
+ else if(location.hash==='#'+CATEGORY && (editor?.classList.contains('is-active')||CATEGORY==='signature'))showDirectory();
+ else if(editor?.classList.contains('is-active'))editor.classList.remove('is-active');
+}
+function init(){createCard();createEditor();if(initialRoute==='#'+ID&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);window.addEventListener('resize',fit);window.addEventListener('pagehide',()=>{if(timer)flushSave()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

@@ -1,1 +1,1 @@
-v574 — CODE019 skipping stones: remove name-size input from Editor and add spacing before caption and time fields. All other code and saved state unchanged.
+v577 — FOR PROFILE CODE005 [ลายเซ็น] st4rtRek: integrated central editor, per-photo URL, text, free pan, zoom and grayscale; editable colors and polaroid frame; persistent local drafts and central named saves. Existing templates unchanged.
