@@ -1,1 +1,1 @@
-v572 — MY TOP 5 MOVIES 2026: match supplied HTML for the activity reply template. Correct original .css path retained; poster image placeholders URL_โปสเตอร์อันดับ_1–5 in generated HTML until an actual URL is entered. All controls, named saves, local/cloud data, and other codes are unchanged. Based on v571.
+v573 — CODE019 skipping stones. Added roleplay card, integrated central editor and named saves, two independently adjustable photographs with grayscale, color/text controls and copy-out. Based on v572. Existing codes and local/cloud save data unchanged.
