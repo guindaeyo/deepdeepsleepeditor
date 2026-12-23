@@ -1,1 +1,1 @@
-v573 — CODE019 skipping stones. Added roleplay card, integrated central editor and named saves, two independently adjustable photographs with grayscale, color/text controls and copy-out. Based on v572. Existing codes and local/cloud save data unchanged.
+v574 — CODE019 skipping stones: remove name-size input from Editor and add spacing before caption and time fields. All other code and saved state unchanged.

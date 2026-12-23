@@ -18835,3 +18835,6 @@ html body .dds-panel.dds-code019-editor .dds-protected-commission-scroll{display
 html body .dds-panel.dds-code019-editor .dds-protected-commission-copy{flex:none!important}
 @media(max-width:900px){html body.dds-y2k-vampire .dds-panel.dds-code019-editor.is-active > .dds-protected-commission-layout{grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important}html body .dds-panel.dds-code019-editor .dds-protected-commission-preview-column{height:58dvh!important;min-height:320px!important}html body .dds-panel.dds-code019-editor .dds-protected-commission-controls-column{height:74dvh!important;min-height:440px!important}}
 @media(max-width:650px){.dds-code019-editor .dds-k19-colors,.dds-code019-editor .dds-k19-photos{grid-template-columns:1fr}}
+
+.dds-code019-editor .dds-k19-text-block{margin-top:24px}
+.dds-code019-editor .dds-k19-text-block .dds-field{margin:0}
