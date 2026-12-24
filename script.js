@@ -61673,3 +61673,137 @@ function route(){
 function init(){createCard();createEditor();if(initialRoute==='#'+ID&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);window.addEventListener('resize',fit);window.addEventListener('pagehide',()=>{if(timer)flushSave()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* PROFILE CODE006 — [ลายเซ็น] st4rtB0Y / central editor */
+(()=>{
+'use strict';
+if(window.__DDS_PROFILE006__)return;
+window.__DDS_PROFILE006__=true;
+const ID='editor-profile006', CATEGORY='profile', KEY='dds-code-draft-v3:profile006';
+const initialRoute=window.__DDS_INITIAL_DEEP_LINK_HASH__||location.hash;
+const STYLE='https://guindaeyo.github.io/deepdshop/ddsh-backfm.css';
+const BASECSS="@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');\n\n.ddsh-backfm,\n.ddsh-backfm *{\n    box-sizing:border-box;\n}\n\n.ddsh-backfm{\n    position:relative;\n    isolation:isolate;\n    container-type:inline-size;\n    width:100%;\n    max-width:var(--backfm-width,530px);\n    margin:0 auto;\n    padding:10px 0 15px;\n    font-family:'DM Sans',sans-serif;\n    background-color:transparent;\n    background-image:\n        radial-gradient(circle at 1px 1px,var(--backfm-dot) .8px,transparent 1px),\n        radial-gradient(circle at 1px 1px,var(--backfm-dot) .8px,transparent 1px),\n        linear-gradient(to right,var(--backfm-grid) 1px,transparent 1px),\n        linear-gradient(to bottom,var(--backfm-grid) 1px,transparent 1px),\n        linear-gradient(var(--backfm-grid),var(--backfm-grid));\n    background-size:\n        var(--backfm-grid-size) var(--backfm-grid-size),\n        var(--backfm-grid-size) 2px,\n        var(--backfm-grid-size) var(--backfm-grid-size),\n        var(--backfm-grid-size) var(--backfm-grid-size),\n        100% 1px;\n    background-position:\n        left top,\n        left bottom,\n        left top,\n        left top,\n        left bottom;\n    background-repeat:\n        repeat,\n        repeat-x,\n        repeat,\n        repeat,\n        no-repeat;\n}\n\n.ddsh-backfm-name{\n    width:fit-content;\n    max-width:65%;\n    margin:0 0 5px 13%;\n    color:var(--backfm-name);\n    font-size:var(--backfm-name-size);\n    font-weight:600;\n    line-height:1.4;\n    text-align:left;\n    text-underline-offset:2px;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-backfm-row{\n    display:grid;\n    grid-template-columns:12px minmax(0,1fr) 12px;\n    align-items:center;\n    gap:10px;\n    width:86%;\n    margin:0 auto;\n}\n\n.ddsh-backfm-gallery{\n    display:grid;\n    grid-template-columns:repeat(3,minmax(0,1fr));\n    gap:8px;\n    width:100%;\n    min-width:0;\n}\n\n.ddsh-backfm-photo{\n    position:relative;\n    isolation:isolate;\n    width:100%;\n    min-width:0;\n    aspect-ratio:1/1;\n    border:1px solid var(--backfm-border);\n    border-radius:clamp(9px,3cqw,16px);\n    background:var(--backfm-photo);\n    overflow:hidden;\n}\n\n.ddsh-backfm .ddsh-backfm-photo img{\n    position:absolute;\n    display:block;\n    top:var(--backfm-y,50%);\n    left:var(--backfm-x,50%);\n    width:calc(100% * var(--backfm-zoom,1)) !important;\n    height:calc(100% * var(--backfm-zoom,1)) !important;\n    max-width:none !important;\n    max-height:none !important;\n    min-width:0 !important;\n    min-height:0 !important;\n    margin:0 !important;\n    padding:0 !important;\n    border:0 !important;\n    border-radius:0 !important;\n    box-shadow:none !important;\n    background:transparent !important;\n    object-fit:cover !important;\n    object-position:var(--backfm-x,50%) var(--backfm-y,50%) !important;\n    transform:translate(\n        calc(0% - var(--backfm-x,50%)),\n        calc(0% - var(--backfm-y,50%))\n    );\n    filter:var(--backfm-filter,none);\n}\n\n.ddsh-backfm-arrow{\n    position:relative;\n    display:flex;\n    justify-content:center;\n    align-items:center;\n    width:11px;\n    height:11px;\n    margin:auto;\n    border-radius:50%;\n    background:var(--backfm-arrow);\n}\n\n.ddsh-backfm-arrow::before{\n    content:\"\";\n    display:block;\n    width:4px;\n    height:4px;\n    border-top:1px solid var(--backfm-arrow-icon);\n    border-right:1px solid var(--backfm-arrow-icon);\n}\n\n.ddsh-backfm-prev::before{\n    transform:translateX(1px) rotate(-135deg);\n}\n\n.ddsh-backfm-next::before{\n    transform:translateX(-1px) rotate(45deg);\n}\n\n.ddsh-backfm-bottom{\n    display:flex;\n    align-items:center;\n    gap:22px;\n    width:65%;\n    margin:10px auto 0;\n}\n\n.ddsh-backfm-track{\n    position:relative;\n    flex:1;\n    min-width:0;\n    height:3px;\n    border-radius:10px;\n    background:var(--backfm-track);\n}\n\n.ddsh-backfm-progress{\n    position:relative;\n    width:clamp(0%,var(--backfm-value,40%),100%);\n    height:100%;\n    border-radius:10px;\n    background:var(--backfm-progress);\n}\n\n.ddsh-backfm-progress::after{\n    content:\"\";\n    position:absolute;\n    top:50%;\n    right:0;\n    width:10px;\n    height:10px;\n    border-radius:50%;\n    background:var(--backfm-progress);\n    transform:translate(50%,-50%);\n}\n\n.ddsh-backfm-value{\n    display:flex;\n    align-items:center;\n    justify-content:center;\n    flex-shrink:0;\n    min-width:55px;\n    padding:7px 10px;\n    border-radius:8px;\n    background:var(--backfm-value-bg);\n    color:var(--backfm-value-text);\n    font-size:10px;\n    font-weight:400;\n    line-height:1.2;\n}\n\n@container (max-width:400px){\n    .ddsh-backfm-name{\n        margin-bottom:17px;\n    }\n\n    .ddsh-backfm-row{\n        width:94%;\n        gap:6px;\n        grid-template-columns:10px minmax(0,1fr) 10px;\n    }\n\n    .ddsh-backfm-gallery{\n        gap:5px;\n    }\n\n    .ddsh-backfm-arrow{\n        width:9px;\n        height:9px;\n    }\n\n    .ddsh-backfm-bottom{\n        width:72%;\n        gap:15px;\n        margin-top:30px;\n    }\n\n    .ddsh-backfm-value{\n        min-width:43px;\n        padding:6px 8px;\n        font-size:9px;\n    }\n\n    .ddsh-backfm-progress::after{\n        width:8px;\n        height:8px;\n    }\n}\n";
+const IMAGE_STYLE='top:0!important;left:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform-origin:50% 50%!important;transform:translate(calc(var(--backfm-x,50%) - 50%),calc(var(--backfm-y,50%) - 50%)) scale(var(--backfm-zoom,1))!important;filter:var(--backfm-filter,none)!important';
+const OVERRIDE='.ddsh-backfm{background-color:var(--backfm-bg,transparent)!important}.ddsh-backfm .ddsh-backfm-photo img{'+IMAGE_STYLE+'}';
+const COLORS=[
+ ['bg','สีพื้นหลัง','transparent'],['grid','สีเส้นตาราง','#969696'],['dot','สีจุดบนตาราง','#969696'],['name','สีชื่อ','#ffffff'],['border','สีขอบรูป','#777777'],['photo','สีพื้นหลังรูป','transparent'],['arrow','สีพื้นหลังลูกศร','#ffffff'],['arrow-icon','สีไอคอนลูกศร','#000000'],['track','สีแถบพื้น','#d4d4d4'],['progress','สีแถบความคืบหน้าและจุด','#b0120a'],['value-bg','สีพื้นหลังเปอร์เซ็นต์','#f2f2f2'],['value-text','สีตัวเลขเปอร์เซ็นต์','#777777']
+];
+const N=[1,2,3], SRC=[
+ ['https://i.pinimg.com/736x/aa/42/af/aa42af42d7046a3c3025f7d21927739a.jpg',50,90,100],
+ ['https://i.pinimg.com/736x/3f/de/29/3fde297e8c8724803a636112ad0b437b.jpg',50,55,150],
+ ['https://i.pinimg.com/736x/8f/78/b2/8f78b24ecd6386268d13ac9d7ce3bf8e.jpg',50,40,100]
+];
+const defaults=()=>({...Object.fromEntries(COLORS.map(([k,,v])=>[k,v])),gridOpacity:12,dotOpacity:35,gridSize:22,nameSize:13,displayName:'',value:40,...Object.fromEntries(N.flatMap(n=>[[`photo${n}`,''],[`x${n}`,50],[`y${n}`,50],[`zoom${n}`,100],[`gray${n}`,100]]))});
+function sample(){const s=defaults();s.displayName='Dwight Cruze';N.forEach(n=>{[s['photo'+n],s['x'+n],s['y'+n],s['zoom'+n]]=SRC[n-1]});return s}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeURL=v=>/^https?:\/\//i.test(String(v||'').trim())?String(v).trim().replace(/["'<>\\\r\n]/g,''):'';
+const validColor=v=>/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|transparent)$/i.test(String(v||'').trim());
+function color(k,v){if(!validColor(v))return COLORS.find(a=>a[0]===k)[2];v=String(v).trim().toLowerCase();return v.length===4&&v[0]==='#'?'#'+v.slice(1).split('').map(c=>c+c).join(''):v}
+const num=(v,d,min,max)=>v!==''&&v!=null&&Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d;
+const pct=s=>Math.round(num(s.value,40,0,100));
+const colorAlpha=(k,v,a)=>{const c=color(k,v);if(c==='transparent')return c;const hex=c.slice(1);return `rgba(${parseInt(hex.slice(0,2),16)},${parseInt(hex.slice(2,4),16)},${parseInt(hex.slice(4,6),16)},${num(a,100,0,100)/100})`};
+const norm=d=>{const s=defaults();if(!d||typeof d!=='object'||Array.isArray(d))return s;for(const [k] of COLORS)s[k]=color(k,d[k]);s.gridOpacity=num(d.gridOpacity,12,0,100);s.dotOpacity=num(d.dotOpacity,35,0,100);s.gridSize=num(d.gridSize,22,8,50);s.nameSize=num(d.nameSize,13,9,30);s.displayName=typeof d.displayName==='string'?d.displayName:'';s.value=pct(d);for(const n of N){s['photo'+n]=typeof d['photo'+n]==='string'?d['photo'+n]:'';s['x'+n]=num(d['x'+n],50,-100,200);s['y'+n]=num(d['y'+n],50,-100,200);s['zoom'+n]=num(d['zoom'+n],100,30,400);s['gray'+n]=num(d['gray'+n],100,0,100)}return s};
+let state=defaults(),savedAt=0;try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored){state=norm(stored.values||stored);savedAt=Number(stored.savedAt)||0}}catch{}
+const rootVars=s=>`background-color:var(--backfm-bg,transparent)!important;--backfm-width:530px;--backfm-grid-size:${num(s.gridSize,22,8,50)}px;--backfm-name-size:${num(s.nameSize,13,9,30)}px;--backfm-value:${pct(s)}%;`+COLORS.map(([k])=>`--backfm-${k}:${k==='grid'?colorAlpha(k,s[k],s.gridOpacity):k==='dot'?colorAlpha(k,s[k],s.dotOpacity):color(k,s[k])};`).join('');
+const imageVars=(s,n)=>`--backfm-x:${num(s['x'+n],50,-100,200)}%;--backfm-y:${num(s['y'+n],50,-100,200)}%;--backfm-zoom:${num(s['zoom'+n],100,30,400)/100};--backfm-filter:grayscale(${num(s['gray'+n],100,0,100)}%);`;
+function markup(s,original=false){return `<div class="ddsh-backfm" style="${esc(rootVars(s))}"><div class="ddsh-backfm-name">${esc(s.displayName)}</div><div class="ddsh-backfm-row"><div class="ddsh-backfm-arrow ddsh-backfm-prev"></div><div class="ddsh-backfm-gallery">${N.map(n=>`<div class="ddsh-backfm-photo" style="${esc(imageVars(s,n))}">${safeURL(s['photo'+n])?`<img src="${esc(safeURL(s['photo'+n]))}" alt=""${original?'':` style="${IMAGE_STYLE}"`}>`:''}</div>`).join('')}</div><div class="ddsh-backfm-arrow ddsh-backfm-next"></div></div><div class="ddsh-backfm-bottom"><div class="ddsh-backfm-track"><div class="ddsh-backfm-progress"></div></div><div class="ddsh-backfm-value">${pct(s)}%</div></div></div>`}
+const exportCode=s=>`<link href="${STYLE}" rel="stylesheet">`+markup(s);
+let editor,stage,shadow,art,card,frame,pending=false,timer=0;
+const field=(label,k,type='text',extra='')=>`<label class="dds-field"><span>${label}</span><input type="${type}" data-st4b="${k}" data-dds-field-key="profile006-${k}" data-dds-no-bbcode autocomplete="off" ${extra}></label>`;
+const range=(label,k,min,max,unit='%')=>`<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-st4b="${k}" data-dds-field-key="profile006-${k}" min="${min}" max="${max}" step="1"><output data-st4b-out="${k}" data-st4b-unit="${unit}"></output></label>`;
+const section=(n,title,body)=>`<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${body}</section>`;
+function controls(){
+ const colors=COLORS.map(([k,label])=>`<label class="dds-field dds-st4b-color"><span>${label}</span><div class="dds-st4b-color-control"><input type="color" data-st4b-picker="${k}" data-dds-no-save aria-label="เลือก${label}"><input type="text" data-st4b="${k}" data-dds-field-key="profile006-${k}" data-dds-no-bbcode spellcheck="false" placeholder="#000000 หรือ transparent"></div></label>`).join('');
+ const photos=N.map(n=>`<div class="dds-st4b-photo-group"><strong>รูปที่ ${n}</strong>${field('URL รูปที่ '+n,'photo'+n,'url')}${range('เลื่อนซ้าย–ขวา','x'+n,-100,200)}${range('เลื่อนขึ้น–ลง','y'+n,-100,200)}${range('ซูมรูป','zoom'+n,30,400)}${range('ขาวดำ (0% = สีปกติ / 100% = ขาวดำ)','gray'+n,0,100)}</div>`).join('');
+ return section('01','สีทั้งหมด',`<div class="dds-st4b-colors">${colors}</div>${range('ความชัดของเส้นตาราง','gridOpacity',0,100)}${range('ความชัดของจุดตาราง','dotOpacity',0,100)}`)+section('02','ชื่อและเปอร์เซ็นต์',field('ชื่อ','displayName')+field('เปอร์เซ็นต์ (0–100%)','value','number','min="0" max="100" step="1"')+range('ขนาดตัวอักษรชื่อ','nameSize',9,30,'px')+range('ขนาดช่องตาราง','gridSize',8,50,'px'))+section('03','รูปภาพ',`<div class="dds-st4b-photos">${photos}</div>`);
+}
+function updateStatus(){const el=editor?.querySelector('[data-st4b-status]');if(el)el.textContent=savedAt?'บันทึกล่าสุด '+new Date(savedAt).toLocaleString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'พร้อมแก้ไข'}
+function flushSave(){clearTimeout(timer);timer=0;try{savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify({values:state,savedAt}));updateStatus()}catch{const el=editor?.querySelector('[data-st4b-status]');if(el)el.textContent='บันทึกไม่ได้ กรุณาคัดลอกโคดเก็บไว้'}}
+function save(){clearTimeout(timer);timer=setTimeout(flushSave,180)}
+function fill(){if(!editor)return;editor.querySelectorAll('[data-st4b]').forEach(el=>el.value=state[el.dataset.st4b]??'');editor.querySelectorAll('[data-st4b-picker]').forEach(el=>el.value=state[el.dataset.st4bPicker]==='transparent'?'#000000':color(el.dataset.st4bPicker,state[el.dataset.st4bPicker]));editor.querySelectorAll('[data-st4b-out]').forEach(el=>el.textContent=String(state[el.dataset.st4bOut])+el.dataset.st4bUnit);updateStatus()}
+function fit(){
+ if(!editor?.classList.contains('is-active')||!art)return;
+ const viewport=editor.querySelector('[data-st4b-viewport]'),space=editor.querySelector('[data-st4b-space]');
+ const width=530,scale=Math.min(1,Math.max(.1,(viewport.clientWidth-32)/width)),height=Math.max(1,art.offsetHeight);
+ stage.style.width=width+'px';stage.style.transform=`scale(${scale})`;space.style.width=Math.ceil(width*scale)+'px';space.style.height=Math.ceil(height*scale)+'px';
+}
+function render(){
+ if(!shadow)return;
+ if(!art){shadow.querySelector('[data-st4b-host]').innerHTML=markup(state);art=shadow.querySelector('.ddsh-backfm')}
+ const vars=rootVars(state);if(art.getAttribute('style')!==vars)art.setAttribute('style',vars);
+ const name=art.querySelector('.ddsh-backfm-name'),value=art.querySelector('.ddsh-backfm-value');
+ if(name.textContent!==state.displayName)name.textContent=state.displayName;
+ if(value.textContent!==pct(state)+'%')value.textContent=pct(state)+'%';
+ art.querySelectorAll('.ddsh-backfm-photo').forEach((el,i)=>{
+   const v=imageVars(state,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v);
+   const url=safeURL(state['photo'+(i+1)]),img=el.querySelector('img');
+   if(url){const node=img||el.appendChild(document.createElement('img'));node.alt='';if(node.getAttribute('style')!==IMAGE_STYLE)node.setAttribute('style',IMAGE_STYLE);if(node.getAttribute('src')!==url)node.setAttribute('src',url)}
+   else if(img)img.remove();
+ });
+ fit();
+}
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+function onField(e){
+ const el=e.target;if(el.hasAttribute('data-st4b')){
+  const k=el.dataset.st4b;
+  if(COLORS.some(([c])=>c===k)){if(!validColor(el.value))return;state[k]=color(k,el.value);const picker=editor.querySelector(`[data-st4b-picker="${k}"]`);if(picker&&state[k]!=='transparent')picker.value=state[k]}
+  else if(k==='value'){if(el.value===''||!Number.isFinite(Number(el.value)))return;state[k]=pct({value:el.value});if(e.type==='change')el.value=state[k]}
+  else state[k]=el.type==='range'?Number(el.value):el.value;
+  const out=editor.querySelector(`[data-st4b-out="${k}"]`);if(out)out.textContent=String(state[k])+out.dataset.st4bUnit;
+ }else if(el.hasAttribute('data-st4b-picker')){const k=el.dataset.st4bPicker;state[k]=el.value;editor.querySelector(`[data-st4b="${k}"]`).value=el.value}
+ else return;
+ schedule();save();
+}
+async function copy(){
+ const code=exportCode(state);let okay=false;
+ try{await navigator.clipboard.writeText(code);okay=true}catch{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();try{okay=document.execCommand('copy')}catch{}t.remove()}
+ if(okay){if(typeof window.showToast==='function')window.showToast('คัดลอกโคดแล้ว');editor.querySelector('[data-st4b-status]').textContent='คัดลอกโคดแล้ว'}
+ else{editor.querySelector('[data-st4b-status]').textContent='คัดลอกไม่สำเร็จ กรุณาลองใหม่'}
+}
+function createEditor(){
+ if(editor?.isConnected)return;
+ editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-profile006-editor';editor.dataset.panel=ID;
+ editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-st4b-back type="button" aria-label="กลับหน้ารวมโคด">←</button><div><p class="dds-eyebrow">SIGNATURE CODE EDITOR · CODE006</p><h1>[ลายเซ็น] st4rtB0Y</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE006 / SIGNATURE</strong></div><div class="dds-st4b-preview-viewport" data-st4b-viewport><div class="dds-st4b-preview-space" data-st4b-space><div class="dds-st4b-preview-stage" data-st4b-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-st4b-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controls()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>04</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-st4b-copy>COPY CODE <span>↗</span></button><button type="button" data-st4b-reset>RESET</button></div></section></div></div>`;
+ document.querySelector('.dds-main')?.append(editor);stage=editor.querySelector('[data-st4b-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=`<style>${BASECSS}\n${OVERRIDE}\n:host{display:block;width:530px}*,*::before,*::after{box-sizing:border-box}</style><div data-st4b-host></div>`;
+ editor.addEventListener('input',onField);editor.addEventListener('change',e=>{if(e.target.matches('[data-st4b="value"]')){if(e.target.value==='')e.target.value=state.value;onField(e)}});
+ editor.querySelector('[data-st4b-copy]').addEventListener('click',copy);
+ editor.querySelector('[data-st4b-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ต CODE006 กลับเป็นค่าเริ่มต้นหรือไม่?'))return;state=defaults();fill();render();flushSave();editor.querySelector('[data-st4b]').dispatchEvent(new Event('change',{bubbles:true}))});
+ editor.querySelector('[data-st4b-back]').addEventListener('click',()=>{if(timer)flushSave();history.replaceState({ddsBrowserPage:CATEGORY},'','#'+CATEGORY);showDirectory()});
+ fill();render();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(editor.querySelector('[data-st4b-viewport]'));
+}
+function cardFit(){
+ try{const root=frame?.contentDocument?.querySelector('.ddsh-backfm'),box=frame?.parentElement;if(!root||!box)return;const w=530,h=root.offsetHeight||192,scale=Math.min(1,(box.clientWidth-12)/w,(box.clientHeight-12)/h);if(!(scale>0))return;Object.assign(frame.style,{position:'absolute',width:w+'px',height:h+'px',left:'50%',top:'50%',transform:`translate(-50%,-50%) scale(${scale})`,transformOrigin:'center center'})}catch{}
+}
+function createCard(){
+ const grid=document.querySelector(`[data-panel="${CATEGORY}"] .dds-roleplay-grid`);if(!grid||grid.querySelector('[data-st4b-card]'))return;
+ card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.st4bCard='';
+ card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-st4b-card"><iframe title="st4rtB0Y preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE006</span><h2 class="dds-roleplay-name">[ลายเซ็น] st4rtB0Y</h2><button type="button" class="dds-roleplay-edit" data-st4b-open>EDIT CODE <span>↗</span></button></div>`;
+ grid.append(card);card.querySelector('[data-st4b-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',cardFit);
+ frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${BASECSS}\nhtml,body{margin:0;width:530px;overflow:hidden;background:transparent}</style></head><body>${markup(sample(),true)}</body></html>`;
+ if(window.ResizeObserver)new ResizeObserver(cardFit).observe(frame.parentElement);
+}
+function syncChrome(active){
+ document.querySelectorAll('[data-browser-page]').forEach(b=>{const on=b.dataset.browserPage===CATEGORY;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',String(on))});
+ document.querySelectorAll('.dds-nav-button[data-page]').forEach(b=>b.classList.toggle('is-active',b.dataset.page===CATEGORY));
+ const pageNumber=document.querySelector('#currentPageNumber');if(pageNumber)pageNumber.textContent='02';
+ const addr=document.querySelector('#ddsBrowserAddress');if(addr)addr.textContent='deepdeepsleep.codes/for-'+CATEGORY+(active?'/edit-profile006':'');
+}
+function showDirectory(){
+ document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===CATEGORY));
+ for(const e of [document.body,document.documentElement]){e.classList.remove('dds-editor-mode','dds-force-editor-mode','dds-editor-one-screen','dds-commission-editor-mode');for(const k of ['overflow','overflow-y','height'])e.style.removeProperty(k)}
+ syncChrome(false);window.scrollTo(0,0);requestAnimationFrame(cardFit);
+}
+function open(push){
+ createEditor();document.querySelectorAll('.dds-panel.is-active').forEach(p=>p.classList.remove('is-active'));editor.classList.add('is-active');
+ document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');
+ if(push&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);
+ syncChrome(true);window.scrollTo(0,0);requestAnimationFrame(fit);
+}
+function route(){
+ if(location.hash==='#'+ID)open(false);
+ else if(location.hash==='#'+CATEGORY&&editor?.classList.contains('is-active'))showDirectory();
+ else if(editor?.classList.contains('is-active'))editor.classList.remove('is-active');
+}
+function init(){createCard();createEditor();if(initialRoute==='#'+ID&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);window.addEventListener('resize',fit);window.addEventListener('pagehide',()=>{if(timer)flushSave()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

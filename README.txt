@@ -1,1 +1,1 @@
-v577 — FOR PROFILE CODE005 [ลายเซ็น] st4rtRek: integrated central editor, per-photo URL, text, free pan, zoom and grayscale; editable colors and polaroid frame; persistent local drafts and central named saves. Existing templates unchanged.
+v578 — FOR PROFILE CODE006 [ลายเซ็น] st4rtB0Y: editable colors/opacity, name, synced progress value, individual photo URL/free pan/zoom/grayscale, central editor and save tools. CODE005 and other templates preserved.
