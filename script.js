@@ -61560,7 +61560,7 @@ const ID='editor-profile005', CATEGORY='profile', KEY='dds-code-draft-v3:profile
 const initialRoute=window.__DDS_INITIAL_DEEP_LINK_HASH__||location.hash;
 const STYLE='https://guindaeyo.github.io/deepdshop/ddsh-sgzst4r.css';
 const BASECSS="@import url('https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&display=swap');\n\n.ddsh-polaroid-signature,.ddsh-polaroid-signature *{\n    box-sizing:border-box;\n}\n\n.ddsh-polaroid-signature{\n    position:relative;\n    isolation:isolate;\n    container-type:inline-size;\n    width:100%;\n    max-width:var(--ps-width,500px);\n    margin:0 auto;\n    padding:0 0 8px;\n    background:transparent;\n    text-align:center;\n    font-family:'Bai Jamjuree',sans-serif;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-stage{\n    position:relative;\n    isolation:isolate;\n    width:100%;\n    aspect-ratio:1.75;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-grid{\n    position:absolute;\n    z-index:0;\n    inset:0;\n    pointer-events:none;\n    opacity:var(--ps-grid-opacity);\n    -webkit-mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 25%,#000 47%,transparent 85%);\n    mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 25%,#000 47%,transparent 85%);\n}\n\n.ddsh-polaroid-signature .ddsh-ps-grid::before{\n    content:\"\";\n    position:absolute;\n    inset:0;\n    background:var(--ps-grid);\n    -webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Crect width='7' height='7' fill='white'/%3E%3C/svg%3E\") repeat;\n    mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Crect width='7' height='7' fill='white'/%3E%3C/svg%3E\") repeat;\n    -webkit-mask-size:1.15cqw 1.15cqw;\n    mask-size:1.15cqw 1.15cqw;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-photos{\n    position:absolute;\n    z-index:1;\n    top:26%;\n    left:10%;\n    right:10%;\n    display:grid;\n    grid-template-columns:repeat(3,minmax(0,1fr));\n    gap:2.7%;\n    align-items:start;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-card{\n    min-width:0;\n    padding:7.5% 7.5% 0;\n    border-radius:1px;\n    background:var(--ps-paper);\n}\n\n.ddsh-polaroid-signature .ddsh-ps-image{\n    position:relative;\n    width:100%;\n    aspect-ratio:1;\n    overflow:hidden;\n    background:var(--ps-photo);\n}\n\n.ddsh-polaroid-signature .ddsh-ps-image::before{\n    content:\"\";\n    position:absolute;\n    inset:0;\n    background-image:var(--ps-image);\n    background-position:center;\n    background-repeat:no-repeat;\n    background-size:cover;\n    -webkit-filter:grayscale(100%);\n    filter:grayscale(100%);\n    transform:translate(var(--ps-x,0%),var(--ps-y,0%)) scale(var(--ps-zoom,1));\n    transform-origin:center;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-label{\n    width:100%;\n    min-height:6cqw;\n    display:flex;\n    align-items:center;\n    justify-content:flex-start;\n    padding:1.5cqw 0 .7cqw;\n    color:var(--ps-label);\n    font-family:'Cormorant Garamond','Bai Jamjuree',serif;\n    font-size:clamp(9px,3cqw,var(--ps-label-size,13px));\n    font-weight:500;\n    font-style:italic;\n    letter-spacing:.035em;\n    line-height:1.1;\n    text-align:left;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-card:last-child .ddsh-ps-label{\n    justify-content:flex-end;\n    text-align:right;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star{\n    position:absolute;\n    z-index:2;\n    display:block;\n    width:var(--star-size);\n    aspect-ratio:1;\n    left:var(--star-x);\n    top:var(--star-y);\n    transform:rotate(var(--star-rotate));\n    pointer-events:none;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star::before,\n.ddsh-polaroid-signature .ddsh-ps-star::after{\n    content:\"\";\n    position:absolute;\n    inset:0;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star::before{\n    background:var(--ps-star);\n    -webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cmask id='cut' maskUnits='userSpaceOnUse' x='0' y='0' width='100' height='100' style='mask-type:luminance'%3E%3Crect width='100' height='100' fill='white'/%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='black' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/mask%3E%3C/defs%3E%3Cpath fill='white' mask='url(%23cut)' d='M50 2 64 34 99 38 73 62 80 98 50 80 19 98 26 62 1 38 36 34Z'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n    mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cmask id='cut' maskUnits='userSpaceOnUse' x='0' y='0' width='100' height='100' style='mask-type:luminance'%3E%3Crect width='100' height='100' fill='white'/%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='black' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/mask%3E%3C/defs%3E%3Cpath fill='white' mask='url(%23cut)' d='M50 2 64 34 99 38 73 62 80 98 50 80 19 98 26 62 1 38 36 34Z'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-star::after{\n    background:var(--ps-star-line,transparent);\n    -webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='white' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n    mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='white' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/svg%3E\") center/100% 100% no-repeat;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s1{\n    --star-size:12%;\n    --star-x:22.5%;\n    --star-y:15%;\n    --star-rotate:-19deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s2{\n    --star-size:7%;\n    --star-x:69%;\n    --star-y:4%;\n    --star-rotate:17deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s3{\n    --star-size:9%;\n    --star-x:5%;\n    --star-y:48%;\n    --star-rotate:-19deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s4{\n    --star-size:7%;\n    --star-x:88%;\n    --star-y:43%;\n    --star-rotate:20deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s5{\n    --star-size:20%;\n    --star-x:62%;\n    --star-y:56%;\n    --star-rotate:-14deg;\n}\n\n.ddsh-polaroid-signature .ddsh-ps-s6{\n    --star-size:10%;\n    --star-x:31%;\n    --star-y:80%;\n    --star-rotate:14deg;\n}\n";
-const OVERRIDE='.ddsh-polaroid-signature{background:var(--ps-background,transparent)!important}.ddsh-polaroid-signature .ddsh-ps-card{box-shadow:inset 0 0 0 1px var(--ps-border,transparent)!important}.ddsh-polaroid-signature .ddsh-ps-image::before{inset:0!important;background-size:cover!important;background-position:center!important;transform:translate(var(--ps-x,0%),var(--ps-y,0%)) scale(var(--ps-zoom,1))!important;transform-origin:center!important;-webkit-filter:grayscale(var(--ps-gray,100%))!important;filter:grayscale(var(--ps-gray,100%))!important}';
+const OVERRIDE='.ddsh-polaroid-signature{background:var(--ps-background,transparent)!important}.ddsh-polaroid-signature .ddsh-ps-card{box-shadow:inset 0 0 0 1px var(--ps-border,transparent)!important}.ddsh-polaroid-signature .ddsh-ps-image::before{inset:auto!important;left:calc(50% + var(--ps-x,0%))!important;top:calc(50% + var(--ps-y,0%))!important;width:var(--ps-fit-w,100%)!important;height:var(--ps-fit-h,100%)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;transform:translate(-50%,-50%) scale(var(--ps-zoom,1))!important;transform-origin:center!important;-webkit-filter:grayscale(var(--ps-gray,100%))!important;filter:grayscale(var(--ps-gray,100%))!important}';
 const COLORS=[
  ['grid','สีตาราง','#b0120a'],['background','สีพื้นหลัง','transparent'],['paper','สีกระดาษ / ขอบโพลารอยด์','#ededed'],['border','สีเส้นขอบโพลารอยด์','transparent'],['photo','สีพื้นหลังภาพ','#d6d6d6'],['label','สีข้อความ','#555555'],['star','สีดาว','#b0120a'],['star-line','สีเส้นดาว','transparent']
 ];
@@ -61578,8 +61578,34 @@ const color=(k,v)=>validColor(v)?String(v).toLowerCase():COLORS.find(x=>x[0]===k
 const num=(v,d,min,max)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d;
 const norm=d=>{const s=defaults();if(!d||typeof d!=='object'||Array.isArray(d))return s;for(const [k] of COLORS)s[k]=color(k,d[k]);s.opacity=num(d.opacity,72,0,100);s.labelSize=num(d.labelSize,13,9,30);for(const n of N){s['photo'+n]=typeof d['photo'+n]==='string'?d['photo'+n]:'';s['label'+n]=typeof d['label'+n]==='string'?d['label'+n]:'';s['x'+n]=num(d['x'+n],0,-150,150);s['y'+n]=num(d['y'+n],0,-150,150);s['zoom'+n]=num(d['zoom'+n],200,100,400);s['gray'+n]=num(d['gray'+n],100,0,100)}return s};
 let state=defaults(),savedAt=0;try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored){state=norm(stored.values||stored);savedAt=Number(stored.savedAt)||0}}catch{}
+const photoFits=new Map();
+function fullPhotoFit(width,height){
+ if(!(width>0&&height>0))return {w:100,h:100};
+ const ratio=width/height;
+ return {w:Math.round(Math.max(1,ratio)*1000000)/10000,h:Math.round(Math.max(1,1/ratio)*1000000)/10000};
+}
+function preparePhoto(url){
+ if(!url)return null;
+ if(photoFits.has(url))return photoFits.get(url);
+ const entry={w:100,h:100,ready:false,failed:false,promise:null};photoFits.set(url,entry);
+ entry.promise=new Promise(resolve=>{
+   const img=new Image();let done=false;
+   const finish=ok=>{
+     if(done)return;done=true;
+     if(ok&&img.naturalWidth>0&&img.naturalHeight>0)Object.assign(entry,fullPhotoFit(img.naturalWidth,img.naturalHeight));
+     else entry.failed=true;
+     entry.ready=true;resolve(entry);schedule();refreshCardImages();
+   };
+   img.onload=()=>finish(true);img.onerror=()=>finish(false);
+   img.src=url;
+   if(img.complete&&img.naturalWidth>0)finish(true);
+ });
+ return entry;
+}
+function prepareStatePhotos(s){return N.map(n=>preparePhoto(safeURL(s['photo'+n]))).filter(Boolean)}
+function photoFit(s,n){return photoFits.get(safeURL(s['photo'+n]))||{w:100,h:100}}
 const rootVars=s=>`--ps-width:500px;--ps-label-size:${num(s.labelSize,13,9,30)}px;--ps-grid-opacity:${num(s.opacity,72,0,100)/100};`+COLORS.map(([k])=>`--ps-${k}:${color(k,s[k])};`).join('');
-const imageVars=(s,n)=>`--ps-image:${safeURL(s['photo'+n])?`url('${safeURL(s['photo'+n])}')`:'none'};--ps-x:${num(s['x'+n],0,-150,150)}%;--ps-y:${num(s['y'+n],0,-150,150)}%;--ps-zoom:${num(s['zoom'+n],200,100,400)/100};--ps-gray:${num(s['gray'+n],100,0,100)}%;`;
+const imageVars=(s,n)=>`--ps-image:${safeURL(s['photo'+n])?`url('${safeURL(s['photo'+n])}')`:'none'};--ps-fit-w:${photoFit(s,n).w}%;--ps-fit-h:${photoFit(s,n).h}%;--ps-x:${num(s['x'+n],0,-150,150)}%;--ps-y:${num(s['y'+n],0,-150,150)}%;--ps-zoom:${num(s['zoom'+n],200,100,400)/100};--ps-gray:${num(s['gray'+n],100,0,100)}%;`;
 function markup(s){return `<div class="ddsh-polaroid-signature" style="${esc(rootVars(s))}"><div class="ddsh-ps-stage"><div class="ddsh-ps-grid"></div><div class="ddsh-ps-photos">${N.map(n=>`<div class="ddsh-ps-card"><div class="ddsh-ps-image" style="${esc(imageVars(s,n))}"></div><div class="ddsh-ps-label">${esc(s['label'+n])}</div></div>`).join('')}</div>${Array.from({length:6},(_,i)=>`<i class="ddsh-ps-star ddsh-ps-s${i+1}"></i>`).join('')}</div></div>`}
 const exportCode=s=>`<link href="${STYLE}" rel="stylesheet"><style>${OVERRIDE}</style>`+markup(s);
 let editor,stage,shadow,art,card,frame,pending=false,timer=0;
@@ -61603,6 +61629,7 @@ function fit(){
 }
 function render(){
  if(!shadow)return;
+ prepareStatePhotos(state);
  if(!art){shadow.querySelector('[data-st4r-host]').innerHTML=markup(state);art=shadow.querySelector('.ddsh-polaroid-signature')}
  art.setAttribute('style',rootVars(state));
  art.querySelectorAll('.ddsh-ps-image').forEach((el,i)=>{const v=imageVars(state,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v)});
@@ -61621,6 +61648,8 @@ function onField(e){
  schedule();save();
 }
 async function copy(){
+ const loading=prepareStatePhotos(state).filter(entry=>!entry.ready);
+ if(loading.length){editor.querySelector('[data-st4r-status]').textContent='กำลังอ่านขนาดรูป รอสักครู่';await Promise.race([Promise.all(loading.map(entry=>entry.promise)),new Promise(resolve=>setTimeout(resolve,2000))]);if(prepareStatePhotos(state).some(entry=>!entry.ready)){editor.querySelector('[data-st4r-status]').textContent='รอให้รูปโหลดเสร็จ แล้วกด COPY CODE อีกครั้ง';return}}
  const code=exportCode(state);let okay=false;
  try{await navigator.clipboard.writeText(code);okay=true}catch{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();try{okay=document.execCommand('copy')}catch{}t.remove()}
  if(okay){if(typeof window.showToast==='function')window.showToast('คัดลอกโคดแล้ว');editor.querySelector('[data-st4r-status]').textContent='คัดลอกโคดแล้ว'}
@@ -61637,6 +61666,9 @@ function createEditor(){
  editor.querySelector('[data-st4r-back]').addEventListener('click',()=>{if(timer)flushSave();history.replaceState({ddsBrowserPage:CATEGORY},'','#'+CATEGORY);showDirectory()});
  fill();render();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(editor.querySelector('[data-st4r-viewport]'));
 }
+function refreshCardImages(){
+ try{const root=frame?.contentDocument?.querySelector('.ddsh-polaroid-signature');if(!root)return;const demo=sample();root.querySelectorAll('.ddsh-ps-image').forEach((el,i)=>{const v=imageVars(demo,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v)})}catch{}
+}
 function cardFit(){
  try{const root=frame?.contentDocument?.querySelector('.ddsh-polaroid-signature'),box=frame?.parentElement;if(!root||!box)return;const w=500,h=root.offsetHeight||294,scale=Math.min(1,(box.clientWidth-12)/w,(box.clientHeight-12)/h);if(!(scale>0))return;Object.assign(frame.style,{position:'absolute',width:w+'px',height:h+'px',left:'50%',top:'50%',transform:`translate(-50%,-50%) scale(${scale})`,transformOrigin:'center center'})}catch{}
 }
@@ -61644,7 +61676,8 @@ function createCard(){
  const grid=document.querySelector(`[data-panel="${CATEGORY}"] .dds-roleplay-grid`);if(!grid||grid.querySelector('[data-st4r-card]'))return;
  card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.st4rCard='';
  card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-st4r-card"><iframe title="st4rtRek preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE005</span><h2 class="dds-roleplay-name">[ลายเซ็น] st4rtRek</h2><button type="button" class="dds-roleplay-edit" data-st4r-open>EDIT CODE <span>↗</span></button></div>`;
- grid.append(card);card.querySelector('[data-st4r-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',cardFit);
+ grid.append(card);card.querySelector('[data-st4r-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',()=>{refreshCardImages();cardFit()});
+ prepareStatePhotos(sample());
  frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${BASECSS}\n${OVERRIDE}\nhtml,body{margin:0;width:500px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;
  if(window.ResizeObserver)new ResizeObserver(cardFit).observe(frame.parentElement);
 }
