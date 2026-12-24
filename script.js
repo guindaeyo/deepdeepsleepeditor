@@ -61839,3 +61839,192 @@ function route(){
 function init(){createCard();createEditor();if(initialRoute==='#'+ID&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);window.addEventListener('resize',fit);window.addEventListener('pagehide',()=>{if(timer)flushSave()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+
+/* PROFILE CODE007 — st4rtfilm / central editor */
+(()=>{
+'use strict';
+if(window.__DDS_PROFILE007__)return;
+window.__DDS_PROFILE007__=true;
+const ID='editor-profile007', CATEGORY='profile', KEY='dds-code-draft-v3:profile007';
+const initialRoute=window.__DDS_INITIAL_DEEP_LINK_HASH__||location.hash;
+const STYLE='https://guindaeyo.github.io/deepdshop/ddsh-s4yfilm.css';
+const BASECSS="@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap');\n\n.ddsh-sayfilm,\n.ddsh-sayfilm *{\n    box-sizing:border-box;\n}\n\n.ddsh-sayfilm{\n    position:relative;\n    isolation:isolate;\n    container-type:inline-size;\n    width:100%;\n    max-width:var(--gf-width,600px);\n    margin:0 auto;\n    padding:0;\n    background:transparent;\n    font-family:'DM Sans',sans-serif;\n    line-height:1;\n}\n\n.ddsh-sf-stage{\n    position:relative;\n    isolation:isolate;\n    width:100%;\n    aspect-ratio:2.06;\n    background:transparent;\n}\n\n.ddsh-sf-strip{\n    position:absolute;\n    display:grid;\n    grid-template-columns:repeat(5,minmax(0,1fr));\n    gap:.95cqw;\n    width:90%;\n    height:44.5%;\n    padding:.95cqw 5.2cqw .95cqw .95cqw;\n    background:var(--gf-frame,#080808);\n    transform-origin:center;\n}\n\n.ddsh-sf-top{\n    z-index:2;\n    top:6%;\n    left:2.8%;\n    transform:rotate(var(--gf-angle-top,2.8deg));\n}\n\n.ddsh-sf-bottom{\n    z-index:1;\n    top:51%;\n    left:6.8%;\n    transform:rotate(var(--gf-angle-bottom,-3deg));\n}\n\n.ddsh-sf-photo{\n    position:relative;\n    isolation:isolate;\n    min-width:0;\n    width:100%;\n    height:100%;\n    overflow:hidden;\n    background:var(--gf-photo,#999999);\n}\n\n.ddsh-sf-photo::before{\n    content:\"\";\n    position:absolute;\n    inset:0;\n    display:block;\n    background-image:var(--gf-image);\n    background-size:cover;\n    background-position:center;\n    background-repeat:no-repeat;\n    transform:translate(var(--gf-x,0%),var(--gf-y,0%)) scale(var(--gf-zoom,1));\n    transform-origin:center;\n    filter:grayscale(var(--gf-gray,1));\n}\n\n.ddsh-sf-label{\n    position:absolute;\n    z-index:5;\n    top:18%;\n    right:.8%;\n    width:8.3%;\n    height:57%;\n    display:flex;\n    flex-direction:column;\n    justify-content:center;\n    align-items:center;\n    gap:.55cqw;\n    padding:1.2cqw .65cqw;\n    overflow:hidden;\n    background:var(--gf-label,#dedede);\n    writing-mode:vertical-rl;\n    transform:rotate(177deg);\n}\n\n.ddsh-sf-name{\n    color:var(--gf-name,#080808);\n    font-family:'Barlow Condensed',sans-serif;\n    font-size:var(--gf-name-size,4.3cqw);\n    font-weight:800;\n    line-height:.95;\n    letter-spacing:-.08cqw;\n    white-space:nowrap;\n    text-align:center;\n}\n\n.ddsh-sf-caption{\n    color:var(--gf-caption,#333333);\n    font-family:'DM Sans',sans-serif;\n    font-size:var(--gf-caption-size,1.45cqw);\n    font-weight:500;\n    line-height:1;\n    letter-spacing:.015cqw;\n    white-space:nowrap;\n    text-align:center;\n}\n\n.ddsh-sf-star{\n    position:absolute;\n    z-index:6;\n    display:block;\n    aspect-ratio:1;\n    pointer-events:none;\n    clip-path:polygon(\n        50% 0%,\n        65% 32%,\n        100% 38%,\n        75% 64%,\n        80% 100%,\n        50% 83%,\n        20% 100%,\n        25% 64%,\n        0% 38%,\n        35% 32%\n    );\n}\n\n.ddsh-sf-star1{\n    top:39%;\n    left:.2%;\n    width:5.7%;\n    background:var(--gf-star1,#555555);\n    transform:rotate(-15deg);\n}\n\n.ddsh-sf-star2{\n    top:45%;\n    left:3.9%;\n    width:3.1%;\n    background:var(--gf-star2,#999999);\n    transform:rotate(15deg);\n}\n\n.ddsh-sf-star3{\n    top:88%;\n    left:5.1%;\n    width:6%;\n    background:var(--gf-star3,#888888);\n    transform:rotate(-18deg);\n}\n\n.ddsh-sf-star4{\n    top:41%;\n    right:6.6%;\n    width:5.2%;\n    background:var(--gf-star4,#ffffff);\n    transform:rotate(17deg);\n}\n\n@container (max-width:350px){\n    .ddsh-sf-label{\n        gap:.35cqw;\n    }\n\n    .ddsh-sf-name{\n        letter-spacing:-.1cqw;\n    }\n}\n";
+const OVERRIDE=".ddsh-sayfilm{background:var(--gf-background,transparent)!important}.ddsh-sayfilm .ddsh-sf-photo::before{inset:auto!important;left:calc(50% + var(--gf-x,0%))!important;top:calc(50% + var(--gf-y,0%))!important;width:var(--gf-fit-w,100%)!important;height:var(--gf-fit-h,100%)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;transform:translate(-50%,-50%) scale(var(--gf-zoom,1))!important;transform-origin:center!important;-webkit-filter:grayscale(var(--gf-gray,1))!important;filter:grayscale(var(--gf-gray,1))!important}";
+
+const COLORS=[
+ ['background','สีพื้นหลัง','transparent'],['frame','สีกรอบฟิล์ม','#080808'],['photo','สีพื้นหลังภาพ','#999999'],['label','สีพื้นป้ายชื่อ','#dedede'],['name','สีชื่อ','#080808'],['caption','สีพิกัด','#333333'],['star1','สีดาว 1','#555555'],['star2','สีดาว 2','#999999'],['star3','สีดาว 3','#888888'],['star4','สีดาว 4','#ffffff']
+];
+const N=Array.from({length:10},(_,i)=>i+1), SRC=[
+ ['https://i.pinimg.com/736x/d1/37/10/d13710b677199df94f94e3bd774b6260.jpg',0,0,200],
+ ['https://i.pinimg.com/736x/6a/e9/3d/6ae93defae856143ae9cd6f01acd70a5.jpg',0,0,100],
+ ['https://i.pinimg.com/736x/f5/a9/f4/f5a9f407de9b1ac5b9a4c50ea73cd1f2.jpg',0,0,200],
+ ['https://i.pinimg.com/736x/e0/2d/1f/e02d1f61b3c6dddd72c1b92995c448bb.jpg',0,0,100],
+ ['https://i.pinimg.com/736x/68/04/f8/6804f856e5380f0ecaa8a6a00f57a4ca.jpg',0,0,100],
+ ['https://i.pinimg.com/736x/9e/fb/4c/9efb4c9bf8ec2ca8347e0524b91b384c.jpg',0,0,100],
+ ['https://i.pinimg.com/736x/d3/3e/ae/d33eae428c9e06c0c50755ecab06d356.jpg',0,0,100],
+ ['https://i.pinimg.com/736x/b3/37/c6/b337c6eb4015a30a1b5573e79a6a7559.jpg',0,0,100],
+ ['https://i.pinimg.com/736x/5c/77/cf/5c77cff400eb0b2cdfd599ca51779ac4.jpg',0,-10,150],
+ ['https://i.pinimg.com/736x/ed/cb/89/edcb890dc4d4b96c931891a5bbf7b166.jpg',0,0,100]
+];
+const defaults=()=>({...Object.fromEntries(COLORS.map(([k,,v])=>[k,v])),displayName:'',latitude:'',longitude:'',nameSize:4.3,captionSize:1.45,...Object.fromEntries(N.flatMap(n=>[[`photo${n}`,''],[`x${n}`,0],[`y${n}`,0],[`zoom${n}`,100],[`gray${n}`,100]]))});
+function sample(){const s=defaults();s.displayName='Franklin';s.latitude=`38° 57'42" N`;s.longitude=`119° 56'18" W`;N.forEach(n=>{[s['photo'+n],s['x'+n],s['y'+n],s['zoom'+n]]=SRC[n-1]});return s}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeURL=v=>/^https?:\/\//i.test(String(v||'').trim())?String(v).trim().replace(/["'<>\\\r\n]/g,''):'';
+const validColor=v=>/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|transparent)$/i.test(String(v||'').trim());
+function color(k,v){if(!validColor(v))return COLORS.find(a=>a[0]===k)[2];v=String(v).trim().toLowerCase();return v.length===4&&v[0]==='#'?'#'+v.slice(1).split('').map(c=>c+c).join(''):v}
+const num=(v,d,min,max)=>v!==''&&v!=null&&Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d;
+const pan=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?Number(v):0;
+const extent=v=>Math.max(150,Math.ceil(Math.abs(pan(v))/150)*150);
+const isPan=k=>/^[xy](?:[1-9]|10)$/.test(k);
+const norm=d=>{const s=defaults();if(!d||typeof d!=='object'||Array.isArray(d))return s;for(const [k] of COLORS)s[k]=color(k,d[k]);for(const k of ['displayName','latitude','longitude'])s[k]=typeof d[k]==='string'?d[k]:'';s.nameSize=num(d.nameSize,4.3,1,7);s.captionSize=num(d.captionSize,1.45,.5,4);for(const n of N){s['photo'+n]=typeof d['photo'+n]==='string'?d['photo'+n]:'';s['x'+n]=pan(d['x'+n]);s['y'+n]=pan(d['y'+n]);s['zoom'+n]=num(d['zoom'+n],100,100,400);s['gray'+n]=num(d['gray'+n],100,0,100)}return s};
+let state=defaults(),savedAt=0;try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored){state=norm(stored.values||stored);savedAt=Number(stored.savedAt)||0}}catch{}
+const photoFits=new Map();
+const FRAME_ASPECT=((90-.95-5.2-4*.95)/5)/(44.5/2.06-2*.95);
+function fullPhotoFit(width,height){
+ if(!(width>0&&height>0))return {w:100,h:100};
+ const ratio=(width/height)/FRAME_ASPECT;
+ return {w:Math.round(Math.max(1,ratio)*1000000)/10000,h:Math.round(Math.max(1,1/ratio)*1000000)/10000};
+}
+function preparePhoto(url){
+ if(!url)return null;
+ if(photoFits.has(url))return photoFits.get(url);
+ const entry={w:100,h:100,ready:false,failed:false,promise:null};photoFits.set(url,entry);
+ entry.promise=new Promise(resolve=>{
+   const img=new Image();let done=false;
+   const finish=ok=>{
+     if(done)return;done=true;
+     if(ok&&img.naturalWidth>0&&img.naturalHeight>0)Object.assign(entry,fullPhotoFit(img.naturalWidth,img.naturalHeight));
+     else entry.failed=true;
+     entry.ready=true;resolve(entry);schedule();refreshCardImages();
+   };
+   img.onload=()=>finish(true);img.onerror=()=>finish(false);
+   img.src=url;
+   if(img.complete&&img.naturalWidth>0)finish(true);
+ });
+ return entry;
+}
+function prepareStatePhotos(s){return N.map(n=>preparePhoto(safeURL(s['photo'+n]))).filter(Boolean)}
+function photoFit(s,n){return photoFits.get(safeURL(s['photo'+n]))||{w:100,h:100}}
+const rootVars=s=>`--gf-width:600px;--gf-name-size:${num(s.nameSize,4.3,1,7)}cqw;--gf-caption-size:${num(s.captionSize,1.45,.5,4)}cqw;--gf-gray:1;--gf-angle-top:2.8deg;--gf-angle-bottom:-3deg;`+COLORS.map(([k])=>`--gf-${k}:${color(k,s[k])};`).join('');
+const imageVars=(s,n)=>`--gf-image:${safeURL(s['photo'+n])?`url('${safeURL(s['photo'+n])}')`:'none'};--gf-fit-w:${photoFit(s,n).w}%;--gf-fit-h:${photoFit(s,n).h}%;--gf-x:${pan(s['x'+n])}%;--gf-y:${pan(s['y'+n])}%;--gf-zoom:${num(s['zoom'+n],100,100,400)/100};--gf-gray:${num(s['gray'+n],100,0,100)/100};`;
+const caption=s=>[s.latitude,s.longitude].filter(x=>String(x||'').trim()).join(' ・ ');
+function markup(s){const photos=ns=>ns.map(n=>`<div class="ddsh-sf-photo" style="${esc(imageVars(s,n))}"></div>`).join('');return `<div class="ddsh-sayfilm" style="${esc(rootVars(s))}"><div class="ddsh-sf-stage"><div class="ddsh-sf-strip ddsh-sf-top">${photos(N.slice(0,5))}</div><div class="ddsh-sf-strip ddsh-sf-bottom">${photos(N.slice(5))}</div><div class="ddsh-sf-label"><div class="ddsh-sf-name">${esc(s.displayName)}</div><div class="ddsh-sf-caption">${esc(caption(s))}</div></div>${Array.from({length:4},(_,i)=>`<span class="ddsh-sf-star ddsh-sf-star${i+1}"></span>`).join('')}</div></div>`}
+const exportCode=s=>`<link href="${STYLE}" rel="stylesheet"><style>${OVERRIDE}</style>`+markup(s);
+let editor,stage,shadow,art,card,frame,pending=false,timer=0;
+const field=(label,k,type='text')=>`<label class="dds-field"><span>${label}</span><input type="${type}" data-st4f="${k}" data-dds-field-key="profile007-${k}" data-dds-no-bbcode autocomplete="off"></label>`;
+const range=(label,k,min,max,unit='%',step=1)=>`<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-st4f="${k}" data-dds-field-key="profile007-${k}" min="${min}" max="${max}" step="${step}"><output data-st4f-out="${k}" data-st4f-unit="${unit}"></output></label>`;
+const panField=(label,k)=>`<div class="dds-ps-photo-slider"><label for="st4f-${k}">${label}</label><div class="dds-st4f-pan-control"><input type="range" id="st4f-${k}" data-st4f="${k}" data-dds-field-key="profile007-${k}" min="-150" max="150" step="1"><input type="number" step="any" inputmode="decimal" data-st4f-pan="${k}" data-dds-no-save data-dds-no-bbcode aria-label="${label} (%)"><span>%</span></div></div>`;
+const section=(n,title,body)=>`<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${body}</section>`;
+function controls(){
+ const colors=COLORS.map(([k,label])=>`<label class="dds-field dds-st4f-color"><span>${label}</span><div class="dds-st4f-color-control"><input type="color" data-st4f-picker="${k}" data-dds-no-save aria-label="เลือก${label}"><input type="text" data-st4f="${k}" data-dds-field-key="profile007-${k}" data-dds-no-bbcode spellcheck="false" placeholder="#000000 หรือ transparent"></div></label>`).join('');
+ const photos=ns=>ns.map(n=>`<div class="dds-st4f-photo-group"><strong>รูปที่ ${n}</strong>${field('URL รูปที่ '+n,'photo'+n,'url')}${panField('เลื่อนซ้าย–ขวา','x'+n)}${panField('เลื่อนขึ้น–ลง','y'+n)}${range('ซูมรูป','zoom'+n,100,400)}${range('ขาวดำ (0% = สีปกติ / 100% = ขาวดำ)','gray'+n,0,100)}</div>`).join('');
+ return section('01','สีทั้งหมด',`<div class="dds-st4f-colors">${colors}</div>`)+section('02','ชื่อและพิกัด',field('ชื่อ','displayName')+field('ละติจูด','latitude')+field('ลองจิจูด','longitude')+range('ขนาดชื่อ','nameSize',1,7,'cqw',.05)+range('ขนาดพิกัด','captionSize',.5,4,'cqw',.05))+section('03','รูปภาพแถวบน',`<div class="dds-st4f-photos">${photos(N.slice(0,5))}</div>`)+section('04','รูปภาพแถวล่าง',`<div class="dds-st4f-photos">${photos(N.slice(5))}</div>`);
+}
+function updateStatus(){const el=editor?.querySelector('[data-st4f-status]');if(el)el.textContent=savedAt?'บันทึกล่าสุด '+new Date(savedAt).toLocaleString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'พร้อมแก้ไข'}
+function flushSave(){clearTimeout(timer);timer=0;try{savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify({values:state,savedAt}));updateStatus()}catch{const el=editor?.querySelector('[data-st4f-status]');if(el)el.textContent='บันทึกไม่ได้ กรุณาคัดลอกโคดเก็บไว้'}}
+function save(){clearTimeout(timer);timer=setTimeout(flushSave,180)}
+function syncPan(k,value,source){
+ const slider=editor?.querySelector(`[data-st4f="${k}"]`),input=editor?.querySelector(`[data-st4f-pan="${k}"]`);
+ if(slider&&slider!==source){const limit=extent(value);slider.min=-limit;slider.max=limit;slider.value=value}
+ if(input&&input!==source)input.value=value;
+}
+function fill(){
+ if(!editor)return;
+ editor.querySelectorAll('[data-st4f]').forEach(el=>{const k=el.dataset.st4f;if(isPan(k))syncPan(k,state[k]);else el.value=state[k]??''});
+ editor.querySelectorAll('[data-st4f-picker]').forEach(el=>{const v=color(el.dataset.st4fPicker,state[el.dataset.st4fPicker]);el.value=v==='transparent'?'#000000':v});
+ editor.querySelectorAll('[data-st4f-out]').forEach(el=>el.textContent=String(state[el.dataset.st4fOut])+el.dataset.st4fUnit);
+ updateStatus();
+}
+function fit(){
+ if(!editor?.classList.contains('is-active')||!art)return;
+ const viewport=editor.querySelector('[data-st4f-viewport]'),space=editor.querySelector('[data-st4f-space]');
+ const width=600,scale=Math.min(1,Math.max(.1,(viewport.clientWidth-32)/width)),height=Math.max(1,art.offsetHeight+10);
+ stage.style.width=width+'px';stage.style.transform=`scale(${scale})`;space.style.width=Math.ceil(width*scale)+'px';space.style.height=Math.ceil(height*scale)+'px';
+}
+function render(){
+ if(!shadow)return;
+ prepareStatePhotos(state);
+ if(!art){shadow.querySelector('[data-st4f-host]').innerHTML=markup(state);art=shadow.querySelector('.ddsh-sayfilm')}
+ art.setAttribute('style',rootVars(state));
+ art.querySelectorAll('.ddsh-sf-photo').forEach((el,i)=>{const v=imageVars(state,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v)});
+ const name=art.querySelector('.ddsh-sf-name'),cap=art.querySelector('.ddsh-sf-caption');if(name.textContent!==state.displayName)name.textContent=state.displayName;if(cap.textContent!==caption(state))cap.textContent=caption(state);
+ fit();
+}
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+function onField(e){
+ const el=e.target;
+ if(el.hasAttribute('data-st4f-pan')){
+   const k=el.dataset.st4fPan;if(el.value===''||!Number.isFinite(Number(el.value)))return;
+   state[k]=pan(el.value);syncPan(k,state[k],el);
+ }else if(el.hasAttribute('data-st4f')){
+   const k=el.dataset.st4f;
+   if(COLORS.some(([c])=>c===k)){if(!validColor(el.value))return;state[k]=color(k,el.value);const picker=editor.querySelector(`[data-st4f-picker="${k}"]`);if(picker&&state[k]!=='transparent')picker.value=state[k]}
+   else if(isPan(k)){state[k]=pan(el.value);syncPan(k,state[k],el)}
+   else state[k]=el.type==='range'?Number(el.value):el.value;
+   const out=editor.querySelector(`[data-st4f-out="${k}"]`);if(out)out.textContent=el.value+out.dataset.st4fUnit;
+ }else if(el.hasAttribute('data-st4f-picker')){const k=el.dataset.st4fPicker;state[k]=el.value;editor.querySelector(`[data-st4f="${k}"]`).value=el.value}
+ else return;
+ schedule();save();
+}
+async function copy(){
+ for(const n of N){const url=safeURL(state['photo'+n]);if(photoFits.get(url)?.failed)photoFits.delete(url)}
+ const loading=prepareStatePhotos(state).filter(entry=>!entry.ready);
+ if(loading.length){editor.querySelector('[data-st4f-status]').textContent='กำลังอ่านขนาดรูป รอสักครู่';await Promise.race([Promise.all(loading.map(entry=>entry.promise)),new Promise(resolve=>setTimeout(resolve,2000))]);if(prepareStatePhotos(state).some(entry=>!entry.ready)){editor.querySelector('[data-st4f-status]').textContent='รอให้รูปโหลดเสร็จ แล้วกด COPY CODE อีกครั้ง';return}}
+ if(prepareStatePhotos(state).some(entry=>entry.failed)){editor.querySelector('[data-st4f-status]').textContent='มีรูปที่โหลดไม่ได้ กรุณาตรวจสอบ URL แล้วกด COPY CODE อีกครั้ง';return}
+ const code=exportCode(state);let okay=false;
+ try{await navigator.clipboard.writeText(code);okay=true}catch{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();try{okay=document.execCommand('copy')}catch{}t.remove()}
+ if(okay){if(typeof window.showToast==='function')window.showToast('คัดลอกโคดแล้ว');editor.querySelector('[data-st4f-status]').textContent='คัดลอกโคดแล้ว'}
+ else{editor.querySelector('[data-st4f-status]').textContent='คัดลอกไม่สำเร็จ กรุณาลองใหม่'}
+}
+function createEditor(){
+ if(editor?.isConnected)return;
+ editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-profile007-editor';editor.dataset.panel=ID;
+ editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-st4f-back type="button" aria-label="กลับหน้ารวมโคด">←</button><div><p class="dds-eyebrow">SIGNATURE CODE EDITOR · CODE007</p><h1>st4rtfilm</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE007 / SIGNATURE</strong></div><div class="dds-st4f-preview-viewport" data-st4f-viewport><div class="dds-st4f-preview-space" data-st4f-space><div class="dds-st4f-preview-stage" data-st4f-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-st4f-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controls()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>05</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-st4f-copy>COPY CODE <span>↗</span></button><button type="button" data-st4f-reset>RESET</button></div></section></div></div>`;
+ document.querySelector('.dds-main')?.append(editor);stage=editor.querySelector('[data-st4f-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=`<style>${BASECSS}\n${OVERRIDE}\n:host{display:block;width:600px}*,*::before,*::after{box-sizing:border-box}</style><div data-st4f-host></div>`;
+ editor.addEventListener('input',onField);
+ editor.querySelector('[data-st4f-copy]').addEventListener('click',copy);
+ editor.querySelector('[data-st4f-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ต CODE007 กลับเป็นค่าเริ่มต้นหรือไม่?'))return;state=defaults();fill();render();flushSave();editor.querySelector('[data-st4f]').dispatchEvent(new Event('change',{bubbles:true}))});
+ editor.querySelector('[data-st4f-back]').addEventListener('click',()=>{if(timer)flushSave();history.replaceState({ddsBrowserPage:CATEGORY},'','#'+CATEGORY);showDirectory()});
+ fill();render();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(editor.querySelector('[data-st4f-viewport]'));
+}
+function refreshCardImages(){
+ try{const root=frame?.contentDocument?.querySelector('.ddsh-sayfilm');if(!root)return;const demo=sample();root.querySelectorAll('.ddsh-sf-photo').forEach((el,i)=>{const v=imageVars(demo,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v)})}catch{}
+}
+function cardFit(){
+ try{const root=frame?.contentDocument?.querySelector('.ddsh-sayfilm'),box=frame?.parentElement;if(!root||!box)return;const w=600,h=(root.offsetHeight||292)+10,scale=Math.min(1,(box.clientWidth-12)/w,(box.clientHeight-12)/h);if(!(scale>0))return;Object.assign(frame.style,{position:'absolute',width:w+'px',height:h+'px',left:'50%',top:'50%',transform:`translate(-50%,-50%) scale(${scale})`,transformOrigin:'center center'})}catch{}
+}
+function createCard(){
+ const grid=document.querySelector(`[data-panel="${CATEGORY}"] .dds-roleplay-grid`);if(!grid||grid.querySelector('[data-st4f-card]'))return;
+ card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.st4fCard='';
+ card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-st4f-card"><iframe title="st4rtfilm preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE007</span><h2 class="dds-roleplay-name">st4rtfilm</h2><button type="button" class="dds-roleplay-edit" data-st4f-open>EDIT CODE <span>↗</span></button></div>`;
+ grid.append(card);card.querySelector('[data-st4f-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',()=>{refreshCardImages();cardFit()});
+ prepareStatePhotos(sample());
+ frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${BASECSS}\n${OVERRIDE}\nhtml,body{margin:0;width:600px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;
+ if(window.ResizeObserver)new ResizeObserver(cardFit).observe(frame.parentElement);
+}
+function syncChrome(active){
+ document.querySelectorAll('[data-browser-page]').forEach(b=>{const on=b.dataset.browserPage===CATEGORY;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',String(on))});
+ document.querySelectorAll('.dds-nav-button[data-page]').forEach(b=>b.classList.toggle('is-active',b.dataset.page===CATEGORY));
+ const pageNumber=document.querySelector('#currentPageNumber');if(pageNumber)pageNumber.textContent='02';
+ const addr=document.querySelector('#ddsBrowserAddress');if(addr)addr.textContent='deepdeepsleep.codes/for-'+CATEGORY+(active?'/edit-profile007':'');
+}
+function showDirectory(){
+ document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===CATEGORY));
+ for(const e of [document.body,document.documentElement]){e.classList.remove('dds-editor-mode','dds-force-editor-mode','dds-editor-one-screen','dds-commission-editor-mode');for(const k of ['overflow','overflow-y','height'])e.style.removeProperty(k)}
+ syncChrome(false);window.scrollTo(0,0);requestAnimationFrame(cardFit);
+}
+function open(push){
+ createEditor();document.querySelectorAll('.dds-panel.is-active').forEach(p=>p.classList.remove('is-active'));editor.classList.add('is-active');
+ document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');
+ if(push&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);
+ syncChrome(true);window.scrollTo(0,0);requestAnimationFrame(fit);
+}
+function route(){
+ if(location.hash==='#'+ID)open(false);
+ else if(location.hash==='#'+CATEGORY&&editor?.classList.contains('is-active'))showDirectory();
+ else if(editor?.classList.contains('is-active'))editor.classList.remove('is-active');
+}
+function init(){createCard();createEditor();if(initialRoute==='#'+ID&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);window.addEventListener('resize',fit);window.addEventListener('pagehide',()=>{if(timer)flushSave()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
