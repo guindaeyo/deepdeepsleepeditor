@@ -1,1 +1,1 @@
-v580 — FOR PROFILE CODE005 [ลายเซ็น] st4rtRek: fixed photo anchoring in preview and copied markup, independent zoom (100–400%) and safe centered X/Y offsets (-50 to +50%). Preserves color, grayscale, draft keys and v579 CODE006 fix. Other templates unchanged.
+v581 — FOR PROFILE CODE005 [ลายเซ็น] st4rtRek: remove pan constraints/position overrides; use original ddsh-sgzst4r.css translation with full independent X/Y range (-150 to 150%), preserving zoom, all color/text/image settings and CODE006 fix. A photo may expose its background if panned beyond available image area.
