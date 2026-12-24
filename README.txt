@@ -1,1 +1,1 @@
-v578 — FOR PROFILE CODE006 [ลายเซ็น] st4rtB0Y: editable colors/opacity, name, synced progress value, individual photo URL/free pan/zoom/grayscale, central editor and save tools. CODE005 and other templates preserved.
+v579 — FOR PROFILE CODE006 [ลายเซ็น] st4rtB0Y: removed editor-specific image transform overrides. Preview and copied HTML use original ddsh-backfm.css anchor/object-position and fixed zoom, with X/Y 0–100% and zoom 100–400% to keep photo frame covered. Other code/templates unchanged.
