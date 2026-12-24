@@ -1,1 +1,1 @@
-v579 — FOR PROFILE CODE006 [ลายเซ็น] st4rtB0Y: removed editor-specific image transform overrides. Preview and copied HTML use original ddsh-backfm.css anchor/object-position and fixed zoom, with X/Y 0–100% and zoom 100–400% to keep photo frame covered. Other code/templates unchanged.
+v580 — FOR PROFILE CODE005 [ลายเซ็น] st4rtRek: fixed photo anchoring in preview and copied markup, independent zoom (100–400%) and safe centered X/Y offsets (-50 to +50%). Preserves color, grayscale, draft keys and v579 CODE006 fix. Other templates unchanged.
