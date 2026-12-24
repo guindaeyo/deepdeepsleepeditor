@@ -62028,3 +62028,198 @@ function route(){
 function init(){createCard();createEditor();if(initialRoute==='#'+ID&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);window.addEventListener('resize',fit);window.addEventListener('pagehide',()=>{if(timer)flushSave()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+
+/* ROLEPLAY CODE020 — tinnitus / central editor */
+(()=>{
+'use strict';
+if(window.__DDS_CODE020__)return;
+window.__DDS_CODE020__=true;
+const ID='editor-code020', CATEGORY='roleplay', KEY='dds-code-draft-v3:code020';
+const initialRoute=window.__DDS_INITIAL_DEEP_LINK_HASH__||location.hash;
+const STYLE='https://guindaeyo.github.io/deepdshop/ddsh-tinnitus.css';
+const BASECSS="@import url('https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap');\n\n.ddsh-polaroz,.ddsh-polaroz *{\n    box-sizing:border-box;\n}\n\n.ddsh-polaroz{\n    --pz-grid-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Crect width='7' height='7' fill='white'/%3E%3C/svg%3E\");\n    position:relative;\n    isolation:isolate;\n    container-type:inline-size;\n    width:100%;\n    max-width:var(--pz-width,650px);\n    margin:0 auto;\n    padding:0;\n    background:transparent;\n    font-family:'Bai Jamjuree',sans-serif;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroz .ddsh-polaroz-stage{\n    position:relative;\n    width:100%;\n    aspect-ratio:1.75;\n}\n\n.ddsh-polaroz .ddsh-polaroz-grid{\n    position:absolute;\n    z-index:0;\n    inset:0 0 -8cqw;\n    pointer-events:none;\n    opacity:var(--pz-grid-opacity);\n    -webkit-mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 25%,#000 47%,transparent 85%);\n    mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 25%,#000 47%,transparent 85%);\n}\n\n.ddsh-polaroz .ddsh-polaroz-grid::before{\n    content:\"\";\n    position:absolute;\n    inset:0;\n    background:var(--pz-grid);\n    -webkit-mask:var(--pz-grid-mask) repeat;\n    mask:var(--pz-grid-mask) repeat;\n    -webkit-mask-size:1.15cqw 1.15cqw;\n    mask-size:1.15cqw 1.15cqw;\n}\n\n.ddsh-polaroz .ddsh-polaroz-photos{\n    position:absolute;\n    z-index:1;\n    top:26%;\n    left:10%;\n    right:10%;\n    display:grid;\n    grid-template-columns:repeat(3,minmax(0,1fr));\n    gap:2.7%;\n    align-items:start;\n}\n\n.ddsh-polaroz .ddsh-polaroz-card{\n    min-width:0;\n    padding:7.5% 7.5% 0;\n    border-radius:1px;\n    background:var(--pz-paper);\n}\n\n.ddsh-polaroz .ddsh-polaroz-image{\n    position:relative;\n    width:100%;\n    aspect-ratio:1;\n    overflow:hidden;\n    background:var(--pz-photo);\n}\n\n.ddsh-polaroz .ddsh-polaroz-image::before{\n    content:\"\";\n    position:absolute;\n    inset:0;\n    background-image:var(--pz-image);\n    background-position:center;\n    background-repeat:no-repeat;\n    background-size:cover;\n    -webkit-filter:grayscale(var(--pz-gray,100%));\n    filter:grayscale(var(--pz-gray,100%));\n    transform:translate(var(--pz-x,0%),var(--pz-y,0%)) scale(var(--pz-zoom,1));\n    transform-origin:center;\n}\n\n.ddsh-polaroz .ddsh-polaroz-label{\n    width:100%;\n    min-height:6cqw;\n    display:flex;\n    align-items:center;\n    justify-content:flex-start;\n    padding:1.5cqw 0 .7cqw;\n    color:var(--pz-label);\n    font-family:'Cormorant Garamond','Bai Jamjuree',serif;\n    font-size:clamp(9px,3cqw,var(--pz-label-size,13px));\n    font-weight:500;\n    font-style:italic;\n    letter-spacing:.035em;\n    line-height:1.1;\n    text-align:left;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroz .ddsh-polaroz-card:last-child .ddsh-polaroz-label{\n    justify-content:flex-end;\n    text-align:right;\n}\n\n.ddsh-polaroz .ddsh-polaroz-star{\n    position:absolute;\n    z-index:2;\n    display:block;\n    width:var(--pz-star-size);\n    aspect-ratio:1;\n    left:var(--pz-star-x);\n    top:var(--pz-star-y);\n    transform:rotate(var(--pz-star-rotate));\n    pointer-events:none;\n}\n\n.ddsh-polaroz .ddsh-polaroz-star::before,\n.ddsh-polaroz .ddsh-polaroz-star::after{\n    content:\"\";\n    position:absolute;\n    inset:0;\n}\n\n.ddsh-polaroz .ddsh-polaroz-star::before{\n    --pz-star-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cmask id='cut' maskUnits='userSpaceOnUse' x='0' y='0' width='100' height='100' style='mask-type:luminance'%3E%3Crect width='100' height='100' fill='white'/%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='black' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/mask%3E%3C/defs%3E%3Cpath fill='white' mask='url(%23cut)' d='M50 2 64 34 99 38 73 62 80 98 50 80 19 98 26 62 1 38 36 34Z'/%3E%3C/svg%3E\");\n    background:var(--pz-star);\n    -webkit-mask:var(--pz-star-mask) center/100% 100% no-repeat;\n    mask:var(--pz-star-mask) center/100% 100% no-repeat;\n}\n\n.ddsh-polaroz .ddsh-polaroz-star::after{\n    --pz-star-outline:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 21 59 41 81 44 65 57 70 80 50 68 30 80 35 57 19 44 41 41Z' fill='none' stroke='white' stroke-width='3.8' stroke-linejoin='miter'/%3E%3C/svg%3E\");\n    background:var(--pz-star-line,transparent);\n    -webkit-mask:var(--pz-star-outline) center/100% 100% no-repeat;\n    mask:var(--pz-star-outline) center/100% 100% no-repeat;\n}\n\n.ddsh-polaroz .ddsh-polaroz-s1{\n    --pz-star-size:12%;\n    --pz-star-x:22.5%;\n    --pz-star-y:15%;\n    --pz-star-rotate:-19deg;\n}\n\n.ddsh-polaroz .ddsh-polaroz-s2{\n    --pz-star-size:7%;\n    --pz-star-x:69%;\n    --pz-star-y:4%;\n    --pz-star-rotate:17deg;\n}\n\n.ddsh-polaroz .ddsh-polaroz-s3{\n    --pz-star-size:9%;\n    --pz-star-x:5%;\n    --pz-star-y:48%;\n    --pz-star-rotate:-19deg;\n}\n\n.ddsh-polaroz .ddsh-polaroz-s4{\n    --pz-star-size:7%;\n    --pz-star-x:88%;\n    --pz-star-y:43%;\n    --pz-star-rotate:20deg;\n}\n\n.ddsh-polaroz .ddsh-polaroz-s5{\n    --pz-star-size:20%;\n    --pz-star-x:62%;\n    --pz-star-y:56%;\n    --pz-star-rotate:-14deg;\n}\n\n.ddsh-polaroz .ddsh-polaroz-s6{\n    --pz-star-size:10%;\n    --pz-star-x:31%;\n    --pz-star-y:80%;\n    --pz-star-rotate:14deg;\n}\n\n.ddsh-polaroz .ddsh-polaroz-content{\n    position:relative;\n    z-index:1;\n    width:80%;\n    min-width:0;\n    margin:-5cqw auto 0;\n    padding:9cqw 2.5cqw 2.5cqw;\n    background:linear-gradient(to bottom,transparent 0%,var(--pz-paper) 9cqw);\n    border-radius:1px;\n}\n\n.ddsh-polaroz .ddsh-polaroz-name{\n    display:flex;\n    align-items:center;\n    gap:3cqw;\n    min-width:0;\n    padding:1cqw .5cqw .7cqw;\n    color:var(--pz-name);\n    font-family:'Cormorant Garamond','Bai Jamjuree',serif;\n    font-size:clamp(23px,6.2cqw,var(--pz-name-size,40px));\n    font-weight:600;\n    font-style:italic;\n    letter-spacing:.02em;\n    line-height:1.15;\n    text-align:left;\n}\n\n.ddsh-polaroz .ddsh-polaroz-name-text{\n    flex:1 1 0;\n    min-width:0;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroz .ddsh-polaroz-name-mark{\n    flex:0 1 auto;\n    min-width:0;\n    max-width:40%;\n    color:var(--pz-mark);\n    font-family:'Cormorant Garamond','Bai Jamjuree',serif;\n    font-size:clamp(10px,4.2cqw,var(--pz-mark-size,18px));\n    font-weight:600;\n    font-style:normal;\n    line-height:1.6;\n    text-align:right;\n    white-space:normal;\n    overflow-wrap:anywhere;\n    transform:translateY(7px);\n}\n\n.ddsh-polaroz .ddsh-polaroz-name-mark:empty{\n    display:none;\n}\n\n.ddsh-polaroz .ddsh-polaroz-roleplay{\n    min-width:0;\n    min-height:200px;\n    padding:clamp(15px,3.5cqw,24px);\n    background:var(--pz-content-bg);\n    border-top:1px solid var(--pz-border);\n    color:var(--pz-text);\n    font-size:var(--pz-rp-size,15px);\n    font-weight:400;\n    line-height:1.6;\n    text-align:justify;\n    text-align-last:left;\n    overflow-wrap:anywhere;\n}\n\n.ddsh-polaroz .ddsh-polaroz-note{\n    min-width:0;\n    margin:2cqw 0 0;\n    padding:2cqw .5cqw .75cqw;\n    background:var(--pz-note-bg);\n    border-top:1px dashed var(--pz-border);\n    color:var(--pz-note-text);\n    font-size:var(--pz-note-size,13px);\n    font-weight:400;\n    line-height:1.65;\n    text-align:left;\n    white-space:pre-wrap;\n    overflow-wrap:anywhere;\n}\n\n.ddscreo-credit.ddsh-polaroz-credit{\n    display:flex;\n    justify-content:center;\n    align-items:center;\n    width:100%;\n    margin:5px auto 0;\n    padding:0;\n    line-height:10px;\n}\n\n.ddscreo-credit.ddsh-polaroz-credit span{\n    width:11px;\n    height:10px;\n    display:block;\n    overflow:hidden;\n    white-space:nowrap;\n    color:#999999;\n    font-family:'Bai Jamjuree',sans-serif;\n    font-size:7px;\n    font-weight:400;\n    line-height:10px;\n    letter-spacing:.7px;\n    text-align:left;\n    font-style:italic;\n    cursor:help;\n    user-select:none;\n    -webkit-user-select:none;\n    transition:width .35s ease;\n}\n\n.ddscreo-credit.ddsh-polaroz-credit span::before{\n    content:\"✦ deepdeepsleepfranklin\";\n    display:block;\n}\n\n.ddscreo-credit.ddsh-polaroz-credit span:hover{\n    width:110px;\n}\n";
+const OVERRIDE=".ddsh-polaroz{background:var(--pz-background,transparent)!important}.ddsh-polaroz .ddsh-polaroz-image::before{inset:auto!important;left:calc(50% + var(--pz-x,0%))!important;top:calc(50% + var(--pz-y,0%))!important;width:var(--pz-fit-w,100%)!important;height:var(--pz-fit-h,100%)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;transform:translate(-50%,-50%) scale(var(--pz-zoom,1))!important;transform-origin:center!important;-webkit-filter:grayscale(var(--pz-gray,100%))!important;filter:grayscale(var(--pz-gray,100%))!important}.ddsh-polaroz .ddsh-polaroz-roleplay img,.ddsh-polaroz .ddsh-polaroz-note img{max-width:100%;height:auto}.ddsh-polaroz .ddsh-polaroz-roleplay strong,.ddsh-polaroz .ddsh-polaroz-note strong{font-weight:700}.ddsh-polaroz .ddsh-polaroz-roleplay em,.ddsh-polaroz .ddsh-polaroz-note em{font-style:italic}";
+
+const COLORS=[
+ ['background','สีพื้นหลังโดยรวม','transparent'],['grid','สีตาราง','#b0120a'],['paper','สีกระดาษ / ขอบโพลารอยด์','#000000'],['photo','สีพื้นหลังรูป','#d6d6d6'],['label','สีข้อความใต้รูป','#555555'],['star','สีดาว','#b0120a'],['star-line','สีเส้นดาว','transparent'],['content-bg','สีพื้นหลังโรลเพลย์','#000000'],['border','สีเส้นขอบเนื้อหา','#b0120a'],['name','สีชื่อ','#b0120a'],['mark','สีสัญลักษณ์','#b0120a'],['text','สีเนื้อหาโรลเพลย์','#d1d1d1'],['note-bg','สีพื้นหลังหมายเหตุ','#000000'],['note-text','สีข้อความหมายเหตุ','#d1d1d1']
+];
+const N=[1,2,3], SRC=[
+ ['https://i.pinimg.com/736x/4f/6d/a7/4f6da79262053075c6ddce2090497d02.jpg','kiss',0,10,150],
+ ['https://i.pinimg.com/736x/65/84/65/658465e737b9414482fac4320da15579.jpg','or',0,0,100],
+ ['https://i.pinimg.com/736x/d4/c3/23/d4c323dd493b032f9fbda8e57bf98b60.jpg','lie',9,10,200]
+];
+const SAMPLE_STORY="คนนั้นเป็นใครกันนะ ใส ๆ อ๊ะ ๆ น่ากิ๊นน่ากิน เหมือนเนื้อโกเบไหมหนอ ที่มันนุ่มคอ ที่มันนุ่มลิ้น อย่างนี้สิเทรนด์เกาหลี มองดูดี ๆ นึกว่าวอนบิน โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน ชักช้าลีลามากนัก ยึกยัก ยึกยัก จะไม่ทันกิน เหมือน ๆ นั่งกินก๋วยเตี๋ยว หันหลังแว้บเดียวถูกฉกลูกชิ้น ต้องสู้ ต้องสู้ ต้องซ่า ต้องกล้า ต้องกล้า ต้องกินบ้าบิ่น โอ๊ย ยังไง ๆ จะต้องเอามาเป็นทรัพย์สิน แต่แบบอุ๊ยดันมีจงอาง ยืนข้าง ๆ เป็นงูหวงไข่ ประมาณว่าใครแย่งแฟน ใครแย่งไปเอาตาย หวงสุดฤทธิ์ ไม่ให้ใกล้ ไม่ให้ชิดเข้าวงใน ก็แล้วใคร ใครล่ะใครจะกล้ากับเขา เจ้าที่แรง อ๊า จ้องแย่งซีน อ๊า เท้าเอววีน อ๊า ตาเขียวปั้ด อ๊า ดุคะดุ แถมหึงสู้ฟัด ก็เลยเลิกแลกหมัดกับเจ๊";
+const defaults=()=>({...Object.fromEntries(COLORS.map(([k,,v])=>[k,v])),opacity:72,displayName:'',symbol:'',story:'',note:'',labelSize:13,nameSize:40,markSize:18,rpSize:15,noteSize:13,...Object.fromEntries(N.flatMap(n=>[[`photo${n}`,''],[`label${n}`,''],[`x${n}`,0],[`y${n}`,0],[`zoom${n}`,100],[`gray${n}`,100]]))});
+function sample(){const s=defaults();s.displayName='Franklin D. Bloodworth';s.symbol='☆ ★ ☆';s.story=SAMPLE_STORY;s.note='หมายเหตุ';N.forEach(n=>{[s['photo'+n],s['label'+n],s['x'+n],s['y'+n],s['zoom'+n]]=SRC[n-1]});return s}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeURL=v=>/^https?:\/\//i.test(String(v||'').trim())?String(v).trim().replace(/["'<>\\\r\n]/g,''):'';
+const validColor=v=>/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|transparent)$/i.test(String(v||'').trim());
+function color(k,v){if(!validColor(v))return COLORS.find(a=>a[0]===k)[2];v=String(v).trim().toLowerCase();return v.length===4&&v[0]==='#'?'#'+v.slice(1).split('').map(c=>c+c).join(''):v}
+const num=(v,d,min,max)=>v!==''&&v!=null&&Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d;
+const pan=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?Number(v):0;
+const extent=v=>Math.max(150,Math.ceil(Math.abs(pan(v))/150)*150);
+const isPan=k=>/^[xy][1-3]$/.test(k);
+const norm=d=>{const s=defaults();if(!d||typeof d!=='object'||Array.isArray(d))return s;for(const [k] of COLORS)s[k]=color(k,d[k]);for(const k of ['displayName','symbol','story','note'])s[k]=typeof d[k]==='string'?d[k]:'';s.opacity=num(d.opacity,72,0,100);s.labelSize=num(d.labelSize,13,9,30);s.nameSize=num(d.nameSize,40,23,70);s.markSize=num(d.markSize,18,10,35);s.rpSize=num(d.rpSize,15,10,26);s.noteSize=num(d.noteSize,13,10,24);for(const n of N){s['photo'+n]=typeof d['photo'+n]==='string'?d['photo'+n]:'';s['label'+n]=typeof d['label'+n]==='string'?d['label'+n]:'';s['x'+n]=pan(d['x'+n]);s['y'+n]=pan(d['y'+n]);s['zoom'+n]=num(d['zoom'+n],100,100,400);s['gray'+n]=num(d['gray'+n],100,0,100)}return s};
+let state=defaults(),savedAt=0;try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored){state=norm(stored.values||stored);savedAt=Number(stored.savedAt)||0}}catch{}
+const photoFits=new Map();
+const FRAME_ASPECT=1;
+function fullPhotoFit(width,height){
+ if(!(width>0&&height>0))return {w:100,h:100};
+ const ratio=(width/height)/FRAME_ASPECT;
+ return {w:Math.round(Math.max(1,ratio)*1000000)/10000,h:Math.round(Math.max(1,1/ratio)*1000000)/10000};
+}
+function preparePhoto(url){
+ if(!url)return null;
+ if(photoFits.has(url))return photoFits.get(url);
+ const entry={w:100,h:100,ready:false,failed:false,promise:null};photoFits.set(url,entry);
+ entry.promise=new Promise(resolve=>{
+   const img=new Image();let done=false;
+   const finish=ok=>{
+     if(done)return;done=true;
+     if(ok&&img.naturalWidth>0&&img.naturalHeight>0)Object.assign(entry,fullPhotoFit(img.naturalWidth,img.naturalHeight));
+     else entry.failed=true;
+     entry.ready=true;resolve(entry);schedule();refreshCardImages();
+   };
+   img.onload=()=>finish(true);img.onerror=()=>finish(false);
+   img.src=url;
+   if(img.complete&&img.naturalWidth>0)finish(true);
+ });
+ return entry;
+}
+function prepareStatePhotos(s){return N.map(n=>preparePhoto(safeURL(s['photo'+n]))).filter(Boolean)}
+function photoFit(s,n){return photoFits.get(safeURL(s['photo'+n]))||{w:100,h:100}}
+const rootVars=s=>`--pz-width:650px;--pz-grid-opacity:${num(s.opacity,72,0,100)/100};--pz-gray:100%;--pz-label-size:${num(s.labelSize,13,9,30)}px;--pz-name-size:${num(s.nameSize,40,23,70)}px;--pz-mark-size:${num(s.markSize,18,10,35)}px;--pz-rp-size:${num(s.rpSize,15,10,26)}px;--pz-note-size:${num(s.noteSize,13,10,24)}px;`+COLORS.map(([k])=>`--pz-${k}:${color(k,s[k])};`).join('');
+const imageVars=(s,n)=>`--pz-image:${safeURL(s['photo'+n])?`url('${safeURL(s['photo'+n])}')`:'none'};--pz-fit-w:${photoFit(s,n).w}%;--pz-fit-h:${photoFit(s,n).h}%;--pz-x:${pan(s['x'+n])}%;--pz-y:${pan(s['y'+n])}%;--pz-zoom:${num(s['zoom'+n],100,100,400)/100};--pz-gray:${num(s['gray'+n],100,0,100)}%;`;
+function bb(v){
+ let out=esc(v).replace(/\r\n?/g,'\n');
+ for(let i=0;i<3;i++)out=out.replace(/\[b\]([\s\S]*?)\[\/b\]/gi,'<strong>$1</strong>').replace(/\[i\]([\s\S]*?)\[\/i\]/gi,'<em>$1</em>').replace(/\[u\]([\s\S]*?)\[\/u\]/gi,'<u>$1</u>').replace(/\[s\]([\s\S]*?)\[\/s\]/gi,'<s>$1</s>').replace(/\[color=(#[a-f\d]{3,8})\]([\s\S]*?)\[\/color\]/gi,'<span style="color:$1">$2</span>').replace(/\[size=(small|medium|large)\]([\s\S]*?)\[\/size\]/gi,(_,size,body)=>`<span style="font-size:${({small:'.82em',medium:'1em',large:'1.28em'})[size.toLowerCase()]}">${body}</span>`).replace(/\[align=(left|center|right|justify)\]([\s\S]*?)\[\/align\]/gi,'<div style="text-align:$1;text-align-last:$1">$2</div>');
+ out=out.replace(/\[quote\]([\s\S]*?)\[\/quote\]/gi,'<blockquote style="margin:10px 0;padding:8px 12px;border-left:2px solid currentColor">$1</blockquote>').replace(/\[code\]([\s\S]*?)\[\/code\]/gi,'<code>$1</code>').replace(/\[hr\]/gi,'<hr style="margin:18px 0;border:0;border-top:1px solid currentColor">').replace(/\[(hide|spoiler)\]([\s\S]*?)\[\/\1\]/gi,(_,tag,body)=>`<details><summary>${tag.toUpperCase()}</summary>${body}</details>`);
+ out=out.replace(/\[list(?:=(1))?\]([\s\S]*?)\[\/list\]/gi,(_,ordered,body)=>{const tag=ordered?'ol':'ul',items=body.split(/\[\*\]/).map(x=>x.trim()).filter(Boolean);return `<${tag}>${items.map(item=>`<li>${item}</li>`).join('')}</${tag}>`});
+ const hrefOK=url=>/^https?:\/\/[^\s<>"]+$/i.test(url.trim());
+ out=out.replace(/\[url=([^\]]+)\]([\s\S]*?)\[\/url\]/gi,(_,url,body)=>hrefOK(url)?`<a href="${url.trim()}" target="_blank" rel="noopener noreferrer">${body}</a>`:body).replace(/\[url\]([^\[]+)\[\/url\]/gi,(_,url)=>hrefOK(url)?`<a href="${url.trim()}" target="_blank" rel="noopener noreferrer">${url}</a>`:url).replace(/\[img\]([^\[]+)\[\/img\]/gi,(_,url)=>hrefOK(url)?`<img src="${url.trim()}" alt="" style="max-width:100%;height:auto">`:'').replace(/\[video=youtube\]([^\[]+)\[\/video\]/gi,(_,url)=>hrefOK(url)?`<a href="${url.trim()}" target="_blank" rel="noopener noreferrer">▶ YouTube</a>`:url);
+ return out.replace(/\n/g,'<br>');
+}
+function markup(s){return `<div class="ddsh-polaroz" style="${esc(rootVars(s))}"><div class="ddsh-polaroz-stage"><div class="ddsh-polaroz-grid"></div><div class="ddsh-polaroz-photos">${N.map(n=>`<div class="ddsh-polaroz-card"><div class="ddsh-polaroz-image" style="${esc(imageVars(s,n))}"></div><div class="ddsh-polaroz-label">${esc(s['label'+n])}</div></div>`).join('')}</div>${Array.from({length:6},(_,i)=>`<i class="ddsh-polaroz-star ddsh-polaroz-s${i+1}"></i>`).join('')}</div><div class="ddsh-polaroz-content"><div class="ddsh-polaroz-name"><span class="ddsh-polaroz-name-text">${esc(s.displayName)}</span><span class="ddsh-polaroz-name-mark">${esc(s.symbol)}</span></div><div class="ddsh-polaroz-roleplay">${bb(s.story)}</div><div class="ddsh-polaroz-note">${bb(s.note)}</div></div></div><div class="ddscreo-credit ddsh-polaroz-credit"><span></span></div>`}
+const exportCode=s=>`<link href="${STYLE}" rel="stylesheet"><style>${OVERRIDE}</style>`+markup(s);
+let editor,stage,shadow,art,card,frame,pending=false,timer=0;
+const field=(label,k,type='text')=>`<label class="dds-field"><span>${label}</span><input type="${type}" data-t20="${k}" data-dds-field-key="code020-${k}" data-dds-no-bbcode autocomplete="off"></label>`;
+const range=(label,k,min,max,unit='%',step=1)=>`<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-t20="${k}" data-dds-field-key="code020-${k}" min="${min}" max="${max}" step="${step}"><output data-t20-out="${k}" data-t20-unit="${unit}"></output></label>`;
+const panField=(label,k)=>`<div class="dds-ps-photo-slider"><label for="t20-${k}">${label}</label><div class="dds-t20-pan-control"><input type="range" id="t20-${k}" data-t20="${k}" data-dds-field-key="code020-${k}" min="-150" max="150" step="1"><input type="number" step="any" inputmode="decimal" data-t20-pan="${k}" data-dds-no-save data-dds-no-bbcode aria-label="${label} (%)"><span>%</span></div></div>`;
+const section=(n,title,body)=>`<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${body}</section>`;
+const area=(label,k,rows)=>`<label class="dds-field dds-field-full dds-t20-textarea"><span>${label}</span><textarea rows="${rows}" data-t20="${k}" data-dds-field-key="code020-${k}"></textarea></label>`;
+function controls(){
+ const colors=COLORS.map(([k,label])=>`<label class="dds-field dds-t20-color"><span>${label}</span><div class="dds-t20-color-control"><input type="color" data-t20-picker="${k}" data-dds-no-save aria-label="เลือก${label}"><input type="text" data-t20="${k}" data-dds-field-key="code020-${k}" data-dds-no-bbcode spellcheck="false" placeholder="#000000 หรือ transparent"></div></label>`).join('');
+ const photos=N.map(n=>`<div class="dds-t20-photo-group"><strong>รูปที่ ${n}</strong>${field('URL รูปที่ '+n,'photo'+n,'url')}${field('ข้อความใต้รูปที่ '+n,'label'+n)}${panField('เลื่อนซ้าย–ขวา','x'+n)}${panField('เลื่อนขึ้น–ลง','y'+n)}${range('ซูมรูป','zoom'+n,100,400)}${range('ขาวดำ (0% = สีปกติ / 100% = ขาวดำ)','gray'+n,0,100)}</div>`).join('');
+ return section('01','สีทั้งหมด',`<div class="dds-t20-colors">${colors}</div>`+range('ความชัดของตาราง','opacity',0,100))+section('02','รูปภาพและข้อความใต้รูป',`<div class="dds-t20-photos">${photos}</div>`+range('ขนาดข้อความใต้รูป','labelSize',9,30,'px'))+section('03','ชื่อและสัญลักษณ์',field('ชื่อ','displayName')+field('Symbol / สัญลักษณ์','symbol')+range('ขนาดชื่อ','nameSize',23,70,'px')+range('ขนาดสัญลักษณ์','markSize',10,35,'px'))+section('04','เนื้อหาโรลเพลย์',area('เนื้อหาโรลเพลย์','story',8)+range('ขนาดตัวอักษรโรลเพลย์','rpSize',10,26,'px'))+section('05','หมายเหตุ',area('ข้อความหมายเหตุ','note',4)+range('ขนาดตัวอักษรหมายเหตุ','noteSize',10,24,'px'));
+}
+function updateStatus(){const el=editor?.querySelector('[data-t20-status]');if(el)el.textContent=savedAt?'บันทึกล่าสุด '+new Date(savedAt).toLocaleString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'พร้อมแก้ไข'}
+function flushSave(){clearTimeout(timer);timer=0;try{savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify({values:state,savedAt}));updateStatus()}catch{const el=editor?.querySelector('[data-t20-status]');if(el)el.textContent='บันทึกไม่ได้ กรุณาคัดลอกโคดเก็บไว้'}}
+function save(){clearTimeout(timer);timer=setTimeout(flushSave,180)}
+function syncPan(k,value,source){
+ const slider=editor?.querySelector(`[data-t20="${k}"]`),input=editor?.querySelector(`[data-t20-pan="${k}"]`);
+ if(slider&&slider!==source){const limit=extent(value);slider.min=-limit;slider.max=limit;slider.value=value}
+ if(input&&input!==source)input.value=value;
+}
+function fill(){
+ if(!editor)return;
+ editor.querySelectorAll('[data-t20]').forEach(el=>{const k=el.dataset.t20;if(isPan(k))syncPan(k,state[k]);else el.value=state[k]??''});
+ editor.querySelectorAll('[data-t20-picker]').forEach(el=>{const v=color(el.dataset.t20Picker,state[el.dataset.t20Picker]);el.value=v==='transparent'?'#000000':v});
+ editor.querySelectorAll('[data-t20-out]').forEach(el=>el.textContent=String(state[el.dataset.t20Out])+el.dataset.t20Unit);
+ updateStatus();
+}
+function fit(){
+ if(!editor?.classList.contains('is-active')||!art)return;
+ const viewport=editor.querySelector('[data-t20-viewport]'),space=editor.querySelector('[data-t20-space]');
+ const width=650,scale=Math.min(1,Math.max(.1,(viewport.clientWidth-32)/width)),height=Math.max(1,shadow.querySelector("[data-t20-host]").scrollHeight+10);
+ stage.style.width=width+'px';stage.style.transform=`scale(${scale})`;space.style.width=Math.ceil(width*scale)+'px';space.style.height=Math.ceil(height*scale)+'px';
+}
+function render(){
+ if(!shadow)return;
+ prepareStatePhotos(state);
+ if(!art){shadow.querySelector('[data-t20-host]').innerHTML=markup(state);art=shadow.querySelector('.ddsh-polaroz')}
+ art.setAttribute('style',rootVars(state));
+ art.querySelectorAll('.ddsh-polaroz-image').forEach((el,i)=>{const v=imageVars(state,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v)});
+ art.querySelectorAll('.ddsh-polaroz-label').forEach((el,i)=>{const value=String(state['label'+(i+1)]??'');if(el.textContent!==value)el.textContent=value});
+ for(const [sel,key] of [['.ddsh-polaroz-name-text','displayName'],['.ddsh-polaroz-name-mark','symbol']]){const el=art.querySelector(sel);if(el.textContent!==state[key])el.textContent=state[key]}
+ for(const [sel,key] of [['.ddsh-polaroz-roleplay','story'],['.ddsh-polaroz-note','note']]){const el=art.querySelector(sel),value=bb(state[key]);if(el.dataset.t20Rendered!==value){el.innerHTML=value;el.dataset.t20Rendered=value}}
+
+ fit();
+}
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+function onField(e){
+ const el=e.target;
+ if(el.hasAttribute('data-t20-pan')){
+   const k=el.dataset.t20Pan;if(el.value===''||!Number.isFinite(Number(el.value)))return;
+   state[k]=pan(el.value);syncPan(k,state[k],el);
+ }else if(el.hasAttribute('data-t20')){
+   const k=el.dataset.t20;
+   if(COLORS.some(([c])=>c===k)){if(!validColor(el.value))return;state[k]=color(k,el.value);const picker=editor.querySelector(`[data-t20-picker="${k}"]`);if(picker&&state[k]!=='transparent')picker.value=state[k]}
+   else if(isPan(k)){state[k]=pan(el.value);syncPan(k,state[k],el)}
+   else state[k]=el.type==='range'?Number(el.value):el.value;
+   const out=editor.querySelector(`[data-t20-out="${k}"]`);if(out)out.textContent=el.value+out.dataset.t20Unit;
+ }else if(el.hasAttribute('data-t20-picker')){const k=el.dataset.t20Picker;state[k]=el.value;editor.querySelector(`[data-t20="${k}"]`).value=el.value}
+ else return;
+ schedule();save();
+}
+async function copy(){
+ for(const n of N){const url=safeURL(state['photo'+n]);if(photoFits.get(url)?.failed)photoFits.delete(url)}
+ const loading=prepareStatePhotos(state).filter(entry=>!entry.ready);
+ if(loading.length){editor.querySelector('[data-t20-status]').textContent='กำลังอ่านขนาดรูป รอสักครู่';await Promise.race([Promise.all(loading.map(entry=>entry.promise)),new Promise(resolve=>setTimeout(resolve,2000))]);if(prepareStatePhotos(state).some(entry=>!entry.ready)){editor.querySelector('[data-t20-status]').textContent='รอให้รูปโหลดเสร็จ แล้วกด COPY CODE อีกครั้ง';return}}
+ if(prepareStatePhotos(state).some(entry=>entry.failed)){editor.querySelector('[data-t20-status]').textContent='มีรูปที่โหลดไม่ได้ กรุณาตรวจสอบ URL แล้วกด COPY CODE อีกครั้ง';return}
+ const code=exportCode(state);let okay=false;
+ try{await navigator.clipboard.writeText(code);okay=true}catch{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();try{okay=document.execCommand('copy')}catch{}t.remove()}
+ if(okay){if(typeof window.showToast==='function')window.showToast('คัดลอกโคดแล้ว');editor.querySelector('[data-t20-status]').textContent='คัดลอกโคดแล้ว'}
+ else{editor.querySelector('[data-t20-status]').textContent='คัดลอกไม่สำเร็จ กรุณาลองใหม่'}
+}
+function createEditor(){
+ if(editor?.isConnected)return;
+ editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-code020-editor';editor.dataset.panel=ID;
+ editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-t20-back type="button" aria-label="กลับหน้ารวมโคด">←</button><div><p class="dds-eyebrow">ROLEPLAY CODE EDITOR · CODE020</p><h1>tinnitus</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE020 / ROLEPLAY</strong></div><div class="dds-t20-preview-viewport" data-t20-viewport><div class="dds-t20-preview-space" data-t20-space><div class="dds-t20-preview-stage" data-t20-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-t20-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controls()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>06</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-t20-copy>COPY CODE <span>↗</span></button><button type="button" data-t20-reset>RESET</button></div></section></div></div>`;
+ document.querySelector('.dds-main')?.append(editor);stage=editor.querySelector('[data-t20-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=`<style>${BASECSS}\n${OVERRIDE}\n:host{display:block;width:650px}*,*::before,*::after{box-sizing:border-box}</style><div data-t20-host></div>`;
+ editor.addEventListener('input',onField);
+ editor.querySelector('[data-t20-copy]').addEventListener('click',copy);
+ editor.querySelector('[data-t20-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ต CODE020 กลับเป็นค่าเริ่มต้นหรือไม่?'))return;state=defaults();fill();render();flushSave();editor.querySelector('[data-t20="story"]').dispatchEvent(new Event('change',{bubbles:true}))});
+ editor.querySelector('[data-t20-back]').addEventListener('click',()=>{if(timer)flushSave();history.replaceState({ddsBrowserPage:CATEGORY},'','#'+CATEGORY);showDirectory()});
+ fill();render();if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fit));ro.observe(editor.querySelector('[data-t20-viewport]'));ro.observe(shadow.querySelector('[data-t20-host]'))}document.fonts?.ready?.then(fit);
+}
+function refreshCardImages(){
+ try{const root=frame?.contentDocument?.querySelector('.ddsh-polaroz');if(!root)return;const demo=sample();root.querySelectorAll('.ddsh-polaroz-image').forEach((el,i)=>{const v=imageVars(demo,i+1);if(el.getAttribute('style')!==v)el.setAttribute('style',v)})}catch{}
+}
+function cardFit(){
+ try{const root=frame?.contentDocument?.querySelector('.ddsh-polaroz'),box=frame?.parentElement;if(!root||!box)return;const w=650,h=(root.offsetHeight||720)+25,scale=Math.min(1,(box.clientWidth-12)/w,(box.clientHeight-12)/h);if(!(scale>0))return;Object.assign(frame.style,{position:'absolute',width:w+'px',height:h+'px',left:'50%',top:'50%',transform:`translate(-50%,-50%) scale(${scale})`,transformOrigin:'center center'})}catch{}
+}
+function createCard(){
+ const grid=document.querySelector(`[data-panel="${CATEGORY}"] .dds-roleplay-grid`);if(!grid||grid.querySelector('[data-t20-card]'))return;
+ card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.t20Card='';
+ card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-t20-card"><iframe title="tinnitus preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE020</span><h2 class="dds-roleplay-name">tinnitus</h2><button type="button" class="dds-roleplay-edit" data-t20-open>EDIT CODE <span>↗</span></button></div>`;
+ grid.append(card);card.querySelector('[data-t20-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',()=>{refreshCardImages();cardFit();frame.contentDocument?.fonts?.ready?.then(cardFit)});
+ prepareStatePhotos(sample());
+ frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${BASECSS}\n${OVERRIDE}\nhtml,body{margin:0;width:650px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;
+ if(window.ResizeObserver)new ResizeObserver(cardFit).observe(frame.parentElement);
+}
+function syncChrome(active){
+ document.querySelectorAll('[data-browser-page]').forEach(b=>{const on=b.dataset.browserPage===CATEGORY;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',String(on))});
+ document.querySelectorAll('.dds-nav-button[data-page]').forEach(b=>b.classList.toggle('is-active',b.dataset.page===CATEGORY));
+ const pageNumber=document.querySelector('#currentPageNumber');if(pageNumber)pageNumber.textContent='01';
+ const addr=document.querySelector('#ddsBrowserAddress');if(addr)addr.textContent='deepdeepsleep.codes/for-'+CATEGORY+(active?'/edit-code020':'');
+}
+function showDirectory(){
+ document.querySelectorAll('.dds-panel').forEach(p=>p.classList.toggle('is-active',p.dataset.panel===CATEGORY));
+ for(const e of [document.body,document.documentElement]){e.classList.remove('dds-editor-mode','dds-force-editor-mode','dds-editor-one-screen','dds-commission-editor-mode');for(const k of ['overflow','overflow-y','height'])e.style.removeProperty(k)}
+ syncChrome(false);window.scrollTo(0,0);requestAnimationFrame(cardFit);
+}
+function open(push){
+ createEditor();document.querySelectorAll('.dds-panel.is-active').forEach(p=>p.classList.remove('is-active'));editor.classList.add('is-active');
+ document.body.classList.add('dds-editor-mode','dds-force-editor-mode');document.documentElement.classList.add('dds-force-editor-mode');
+ if(push&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);
+ syncChrome(true);window.scrollTo(0,0);requestAnimationFrame(fit);
+}
+function route(){
+ if(location.hash==='#'+ID)open(false);
+ else if(location.hash==='#'+CATEGORY&&editor?.classList.contains('is-active'))showDirectory();
+ else if(editor?.classList.contains('is-active'))editor.classList.remove('is-active');
+}
+function init(){createCard();createEditor();if(initialRoute==='#'+ID&&location.hash!=='#'+ID)history.replaceState({ddsPage:ID},'','#'+ID);route();window.addEventListener('hashchange',route);window.addEventListener('popstate',route);window.addEventListener('resize',fit);window.addEventListener('pagehide',()=>{if(timer)flushSave()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

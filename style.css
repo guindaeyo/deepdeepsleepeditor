@@ -18947,3 +18947,46 @@ html body .dds-panel.dds-profile007-editor .dds-protected-commission-copy{flex:n
 .dds-profile007-editor .dds-st4f-pan-control{display:grid;grid-template-columns:minmax(0,1fr) 88px auto;align-items:center;gap:8px;min-width:0}
 .dds-profile007-editor .dds-st4f-pan-control input[type=number]{min-width:0;width:100%;padding:7px 4px;text-align:center;font-variant-numeric:tabular-nums}
 .dds-profile007-editor .dds-st4f-pan-control>span{font-size:12px;color:#b9a7a7}
+
+
+/* ROLEPLAY CODE020 — tinnitus editor layout */
+.dds-code020-editor .dds-t20-preview-viewport{position:relative;display:block;flex:1 1 auto;width:100%;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;background:#202020;padding:18px 12px 38px}
+.dds-code020-editor .dds-t20-preview-viewport::-webkit-scrollbar,.dds-code020-editor .dds-protected-commission-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.dds-code020-editor .dds-t20-preview-space{position:relative;display:block;max-width:none;padding:0}
+.dds-code020-editor .dds-t20-preview-stage{position:absolute;top:0;left:0;max-width:none}
+.dds-code020-editor .dds-t20-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dds-code020-editor .dds-t20-color-control{display:flex;align-items:center;gap:7px;min-width:0}
+.dds-code020-editor .dds-t20-color-control input[type=color]{height:36px;width:36px;min-width:36px;padding:2px;cursor:pointer}
+.dds-code020-editor .dds-t20-color-control input[type=text]{width:100%;min-width:0;flex:1}
+.dds-code020-editor .dds-t20-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dds-code020-editor .dds-t20-photo-group{display:grid;min-width:0;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.12)}
+.dds-code020-editor .dds-t20-photo-group>strong{font-size:12px;color:#d44d5e}
+.dds-code020-editor .dds-ps-photo-slider{display:grid;gap:7px;min-width:0}
+.dds-code020-editor .dds-ps-photo-slider input{width:100%;min-width:0}
+.dds-code020-editor .dds-ps-photo-slider output{font-size:11px;color:#b9a7a7}
+html body.dds-y2k-vampire .dds-panel.dds-code020-editor.is-active > .dds-protected-commission-layout{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(350px,2fr)!important;gap:12px!important;align-items:stretch!important;height:calc(100dvh - 132px)!important;min-height:460px!important;margin:8px 0 12px!important;padding:0!important}
+html body .dds-panel.dds-code020-editor .dds-editor-heading{margin:0 0 8px!important;padding:0!important;min-height:0!important}
+html body .dds-panel.dds-code020-editor .dds-editor-heading h1{font-size:clamp(22px,2vw,31px)!important;line-height:1.2!important;margin:0!important}
+html body .dds-panel.dds-code020-editor .dds-protected-commission-preview-column,html body .dds-panel.dds-code020-editor .dds-protected-commission-controls-column{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important;margin:0!important;gap:0!important;border:1px solid rgba(255,255,255,.12);background:#100b0d}
+html body .dds-panel.dds-code020-editor .dds-editor-preview-top{flex:none!important;min-height:42px!important}
+html body .dds-panel.dds-code020-editor .dds-t20-preview-viewport{flex:1 1 auto!important;height:auto!important;max-height:none!important;min-height:0!important}
+html body .dds-panel.dds-code020-editor .dds-protected-commission-draft{flex:none!important}
+html body .dds-panel.dds-code020-editor .dds-protected-commission-scroll{display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;padding:16px!important}
+html body .dds-panel.dds-code020-editor .dds-protected-commission-copy{flex:none!important}
+@media(max-width:900px){html body.dds-y2k-vampire .dds-panel.dds-code020-editor.is-active > .dds-protected-commission-layout{grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important}html body .dds-panel.dds-code020-editor .dds-protected-commission-preview-column{height:58dvh!important;min-height:320px!important}html body .dds-panel.dds-code020-editor .dds-protected-commission-controls-column{height:74dvh!important;min-height:440px!important}}
+@media(max-width:650px){.dds-code020-editor .dds-t20-colors,.dds-code020-editor .dds-t20-photos{grid-template-columns:1fr}}
+
+.dds-code020-editor .dds-t20-photos{grid-template-columns:1fr}
+.dds-code020-editor .dds-t20-preview-viewport{display:block;padding:16px;box-sizing:border-box;overflow-anchor:none}
+.dds-code020-editor .dds-t20-preview-space{margin:0 auto;flex:none}
+.dds-code020-editor .dds-t20-preview-stage{transform-origin:top left}
+.dds-code020-editor .dds-t20-color-control input[type=text]{font-family:ui-monospace,monospace}
+.dds-t20-card{position:relative;overflow:hidden}
+.dds-t20-card iframe{display:block;border:0;max-width:none!important;max-height:none!important;pointer-events:none}
+
+.dds-code020-editor .dds-t20-pan-control{display:grid;grid-template-columns:minmax(0,1fr) 88px auto;align-items:center;gap:8px;min-width:0}
+.dds-code020-editor .dds-t20-pan-control input[type=number]{min-width:0;width:100%;padding:7px 4px;text-align:center;font-variant-numeric:tabular-nums}
+.dds-code020-editor .dds-t20-pan-control>span{font-size:12px;color:#b9a7a7}
+
+.dds-code020-editor .dds-t20-textarea textarea{height:150px!important;min-height:150px!important;max-height:150px!important;resize:none;overflow:auto!important;scrollbar-width:thin}
+.dds-code020-editor .dds-t20-textarea textarea[data-t20="note"]{height:90px!important;min-height:90px!important;max-height:90px!important}
