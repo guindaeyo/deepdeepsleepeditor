@@ -61356,10 +61356,108 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const clamp=(v,def,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):def};
   const text=v=>esc(v).replace(/\r?\n/g,'<br>');
   const bb=v=>{
-    let s=esc(v).replace(/\r\n?/g,'\n');
-    for(let i=0;i<3;i++)s=s.replace(/\[b\]([\s\S]*?)\[\/b\]/gi,'<strong>$1</strong>').replace(/\[i\]([\s\S]*?)\[\/i\]/gi,'<em>$1</em>').replace(/\[u\]([\s\S]*?)\[\/u\]/gi,'<u>$1</u>').replace(/\[s\]([\s\S]*?)\[\/s\]/gi,'<s>$1</s>').replace(/\[color=(#[a-f0-9]{3,8})\]([\s\S]*?)\[\/color\]/gi,'<span style="color:$1">$2</span>');
-    return s.replace(/\n/g,'<br>');
+    const source=String(v??'').replace(/\r\n?/g,'\n');
+    const root={tag:'root',children:[]},stack=[root];
+    const tags=new Set(['b','i','u','s','color','size','align','url','img','video','quote','code','hide','spoiler','list']);
+    const tokens=/\[(\/?)([a-z]+|\*)(?:=([^\]\n]*))?\]/gi;
+    let end=0,match;
+    const append=value=>{if(value)stack[stack.length-1].children.push(value)};
+    while((match=tokens.exec(source))){
+      append(source.slice(end,match.index));end=tokens.lastIndex;
+      const [raw,close,name,param]=match,tag=name.toLowerCase(),top=stack[stack.length-1];
+      if(top.tag==='code'&&!(close&&tag==='code')){append(raw);continue}
+      if(!close&&tag==='hr'&&param===undefined){append({tag:'hr',children:[],closed:true});continue}
+      if(!close&&tag==='*'&&param===undefined){append({tag:'*',children:[],closed:true});continue}
+      if(!tags.has(tag)){append(raw);continue}
+      if(close){
+        if(top.tag===tag&&param===undefined){top.closed=true;stack.pop()}else append(raw);
+      }else if(stack.length<65){
+        const node={tag,param,raw,children:[],closed:false};
+        top.children.push(node);stack.push(node);
+      }else append(raw);
+    }
+    append(source.slice(end));
+    const plain=nodes=>nodes.map(node=>typeof node==='string'?node:(node.raw||'')+plain(node.children)+(node.closed&&node.raw?'[/'+node.tag+']':'')).join('');
+    const link=value=>{
+      const url=String(value??'').trim();
+      if(!/^https?:\/\//i.test(url)||/[\s<>"'\\]/.test(url))return '';
+      try{const parsed=new URL(url);return /^https?:$/.test(parsed.protocol)?esc(parsed.href):''}catch{return ''}
+    };
+    const trimItems=nodes=>{
+      const a=nodes.slice();
+      while(typeof a[0]==='string'&&!a[0].trim())a.shift();
+      while(typeof a[a.length-1]==='string'&&!a[a.length-1].trim())a.pop();
+      if(typeof a[0]==='string')a[0]=a[0].replace(/^\s+/,'');
+      if(typeof a[a.length-1]==='string')a[a.length-1]=a[a.length-1].replace(/\s+$/,'');
+      return a;
+    };
+    const renderNodes=nodes=>nodes.map(renderNode).join('');
+    function renderNode(n){
+      if(typeof n==='string')return text(n);
+      const {tag,param,children,closed,raw}=n;
+      if(!closed)return text(raw||'')+renderNodes(children);
+      if(tag==='hr')return '<hr class="dds-k18-bb-rule">';
+      if(tag==='*')return '<span class="dds-k18-bb-bullet">• </span>';
+      if(tag==='code')return '<pre class="dds-k18-bb-code"><code>'+esc(plain(children))+'</code></pre>';
+      if(tag==='list'){
+        const ordered=param==='1',listTag=ordered?'ol':'ul',items=[];let item=[];
+        for(const child of children){
+          if(typeof child==='object'&&child.tag==='*'){
+            if(trimItems(item).length)items.push(trimItems(item));item=[];
+          }else item.push(child);
+        }
+        if(trimItems(item).length)items.push(trimItems(item));
+        return '<'+listTag+' class="dds-k18-bb-list">'+items.map(parts=>'<li>'+renderNodes(parts)+'</li>').join('')+'</'+listTag+'>';
+      }
+      const body=renderNodes(children),p=String(param??'').trim();
+      const simple={b:'strong',i:'em',u:'u',s:'s'};
+      if(simple[tag])return '<'+simple[tag]+'>'+body+'</'+simple[tag]+'>';
+      if(tag==='color'){
+        const valid=/^(?:#[\da-f]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\))$/i.test(p)&&(!globalThis.CSS?.supports||CSS.supports('color',p));
+        return valid?'<span style="color:'+esc(p)+'">'+body+'</span>':body;
+      }
+      if(tag==='size'){
+        const named={small:'.82em',medium:'1em',large:'1.28em'},size=named[p.toLowerCase()]||(/^\d+(?:\.\d+)?$/.test(p)?Math.min(48,Math.max(8,Number(p)))+'px':'');
+        return size?'<span style="font-size:'+size+'">'+body+'</span>':body;
+      }
+      if(tag==='align'){
+        const align=p.toLowerCase();
+        return /^(left|center|right|justify)$/.test(align)?'<div class="dds-k18-bb-align" style="text-align:'+align+';text-align-last:'+(align==='justify'?'left':align)+'">'+body+'</div>':body;
+      }
+      if(tag==='quote')return '<blockquote class="dds-k18-bb-quote">'+body+'</blockquote>';
+      if(tag==='hide'||tag==='spoiler')return '<details class="dds-k18-bb-details"><summary>'+(tag==='hide'?'HIDE':'SPOILER')+'</summary><div>'+body+'</div></details>';
+      if(tag==='url'){
+        const href=link(param===undefined?plain(children):p);
+        return href?'<a class="dds-k18-bb-link" href="'+href+'" target="_blank" rel="noopener noreferrer">'+(body||href)+'</a>':body;
+      }
+      if(tag==='img'){
+        const src=link(plain(children));
+        return src?'<img class="dds-k18-bb-image" src="'+src+'" alt="รูปภาพ" decoding="async">':body;
+      }
+      if(tag==='video'&&p.toLowerCase()==='youtube'){
+        const href=link(plain(children));
+        return href?'<a class="dds-k18-bb-video" href="'+href+'" target="_blank" rel="noopener noreferrer">▶ YouTube video</a>':body;
+      }
+      return body;
+    }
+    return renderNodes(root.children);
   };
+  const BBCSS=`
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-align{display:block}
+.ddsh-sowhattz [data-k18-text] strong{font-weight:700!important}.ddsh-sowhattz [data-k18-text] em{font-style:italic!important}
+.ddsh-sowhattz [data-k18-text] u{text-decoration:underline!important}.ddsh-sowhattz [data-k18-text] s{text-decoration:line-through!important}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-list{display:block;margin:10px 0;padding-left:26px;text-align:left;text-align-last:left}
+.ddsh-sowhattz [data-k18-text] ul.dds-k18-bb-list{list-style:disc outside}.ddsh-sowhattz [data-k18-text] ol.dds-k18-bb-list{list-style:decimal outside}.ddsh-sowhattz [data-k18-text] .dds-k18-bb-list li{display:list-item}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-quote{display:block;margin:10px 0;padding:8px 12px;border-left:2px solid currentColor}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;padding:8px 10px;border:1px solid currentColor;font-family:monospace;line-height:1.5;text-align:left;text-align-last:left;font-style:normal}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-code code{font-family:inherit;white-space:inherit}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-details{display:block;margin:10px 0;padding:8px 10px;border:1px solid currentColor;text-align:left;text-align-last:left}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-details summary{cursor:pointer;display:list-item;font-weight:700}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-details[open]>div{margin-top:8px}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-rule{display:block;width:100%;border:0;border-top:1px solid currentColor;margin:14px 0}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-image{display:block;width:auto;max-width:100%!important;height:auto!important;margin:10px auto;object-fit:contain}
+.ddsh-sowhattz [data-k18-text] .dds-k18-bb-link,.ddsh-sowhattz [data-k18-text] .dds-k18-bb-video{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+`;
   const color=(k,v)=>/^#[a-f0-9]{6}$/i.test(String(v||''))?v:COLORS.find(x=>x[0]===k)[2];
   const vars=s=>COLORS.map(([k])=>`--rp-${k}:${color(k,s[k])};`).join('')+'--rp-width:650px;'+
     `--k18-name-x:${clamp(s.firstNameX,0,-250,250)}px;--k18-name-y:${clamp(s.firstNameY,0,-250,250)}px;--k18-surname-x:${clamp(s.lastNameX,0,-250,250)}px;--k18-surname-y:${clamp(s.lastNameY,0,-250,250)}px;`;
@@ -61371,7 +61469,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       // Keep the exact settings in copied HTML, independent of CSS variable inheritance.
       return `<figure class="ddsh-sowhattzi-figure" style="--pic-x:${x}%;--pic-y:${y}%;--pic-zoom:${z};"><figcaption data-k18-text="label${n}">${text(s[`label${n}`])}</figcaption><div class="ddsh-sowhattzi-frame"><div class="ddsh-sowhattzi-photo">${src?`<img data-k18-img="${n}" src="${esc(src)}" alt="Photo ${n}" style="object-position:calc(50% + ${x}%) calc(50% + ${y}%);transform:scale(${z});transform-origin:center center;">`:''}</div></div></figure>`;
     }).join('');
-    return `<div class="ddsh-sowhattz" style="${vars(s)}"><div class="ddsh-sowhattzi-stars"><span data-k18-text="star1">${text(s.star1)}</span><span class="ddsh-sowhattzi-oval" data-k18-text="star2">${text(s.star2)}</span><span data-k18-text="star3">${text(s.star3)}</span></div><header class="ddsh-sowhattzi-heading"><div class="ddsh-sowhattzi-firstname" data-k18-text="firstName">${text(s.firstName)}</div><div class="ddsh-sowhattzi-lastname"><span class="ddsh-sowhattzi-initial">${text(first)}</span><span>${text(rest)}</span></div></header><div class="ddsh-sowhattzi-gallery">${figures}</div><div class="ddsh-sowhattzi-markrow"><span class="ddsh-sowhattzi-mark" data-k18-text="mark">${text(s.mark)}</span></div><section class="ddsh-sowhattzi-roleplay"><div class="ddsh-sowhattzi-story" data-k18-text="story">${preview?bb(s.story):text(s.story)}</div></section><section class="ddsh-sowhattzi-note"><span class="ddsh-sowhattzi-notelabel" data-k18-text="noteLabel">${text(s.noteLabel)}</span> <span class="ddsh-sowhattzi-notetext" data-k18-text="note">${preview?bb(s.note):text(s.note)}</span></section><div class="ddsh-sowhattzi-ovalrow"><span class="ddsh-sowhattzi-vampire" data-k18-text="tag">${text(s.tag)}</span></div></div><div class="ddscreo-credit ddsh-sowhattz-credit"><span></span></div>`;
+    return `<div class="ddsh-sowhattz" style="${vars(s)}"><div class="ddsh-sowhattzi-stars"><span data-k18-text="star1">${text(s.star1)}</span><span class="ddsh-sowhattzi-oval" data-k18-text="star2">${text(s.star2)}</span><span data-k18-text="star3">${text(s.star3)}</span></div><header class="ddsh-sowhattzi-heading"><div class="ddsh-sowhattzi-firstname" data-k18-text="firstName">${text(s.firstName)}</div><div class="ddsh-sowhattzi-lastname"><span class="ddsh-sowhattzi-initial">${text(first)}</span><span>${text(rest)}</span></div></header><div class="ddsh-sowhattzi-gallery">${figures}</div><div class="ddsh-sowhattzi-markrow"><span class="ddsh-sowhattzi-mark" data-k18-text="mark">${text(s.mark)}</span></div><section class="ddsh-sowhattzi-roleplay"><div class="ddsh-sowhattzi-story" data-k18-text="story">${preview?bb(s.story):text(s.story)}</div></section><section class="ddsh-sowhattzi-note"><span class="ddsh-sowhattzi-notelabel" data-k18-text="noteLabel">${preview?bb(s.noteLabel):text(s.noteLabel)}</span> <span class="ddsh-sowhattzi-notetext" data-k18-text="note">${preview?bb(s.note):text(s.note)}</span></section><div class="ddsh-sowhattzi-ovalrow"><span class="ddsh-sowhattzi-vampire" data-k18-text="tag">${text(s.tag)}</span></div></div><div class="ddscreo-credit ddsh-sowhattz-credit"><span></span></div>`;
   }
   const LINKS=`<link href="${STYLE}" rel="stylesheet"><style>${POSCSS}</style>`;
   const exported=s=>LINKS+markup(s);
@@ -61433,13 +61531,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-code018-editor';editor.dataset.panel=ID;
     editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-k18-back type="button" aria-label="กลับหน้า Roleplay">←</button><div><p class="dds-eyebrow">ROLEPLAY CODE EDITOR · CODE018</p><h1>tell me, tell me, so what?</h1></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CODE018 / ROLEPLAY</strong></div><div class="dds-k18-preview-viewport" data-k18-viewport><div class="dds-k18-preview-space" data-k18-space><div class="dds-k18-preview-stage" data-k18-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-k18-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controls()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>07</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-k18-copy>COPY CODE <span>↗</span></button><button type="button" data-k18-reset>RESET</button></div></section></div></div>`;
     document.querySelector('.dds-main')?.append(editor);
-    stage=editor.querySelector('[data-k18-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=LINKS+'<style>:host{display:block;width:650px}*,*::before,*::after{box-sizing:border-box}</style><div data-k18-host></div>';
+    stage=editor.querySelector('[data-k18-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=LINKS+'<style>'+BBCSS+':host{display:block;width:650px}*,*::before,*::after{box-sizing:border-box}</style><div data-k18-host></div>';
     shadow.querySelectorAll('link').forEach(el=>el.addEventListener('load',fit));
     editor.addEventListener('input',event=>{const el=event.target;if(el.hasAttribute('data-k18')){const key=el.dataset.k18;state[key]=el.type==='range'?Number(el.value):el.value;if(COLORS.some(([k])=>k===key)&&/^#[0-9a-f]{6}$/i.test(el.value)){const sw=editor.querySelector(`[data-k18-swatch="${key}"]`);if(sw)sw.value=el.value}const out=editor.querySelector(`[data-k18-out="${key}"]`);if(out)out.textContent=el.value+(out.dataset.k18Unit||'');scheduleRender();save();}else if(el.hasAttribute('data-k18-swatch')){const key=el.dataset.k18Swatch;state[key]=el.value;const txt=editor.querySelector(`[data-k18="${key}"]`);if(txt)txt.value=el.value;scheduleRender();save()}});
     editor.querySelector('[data-k18-copy]').addEventListener('click',async()=>{const html=exported(state);try{await navigator.clipboard.writeText(html)}catch{const el=document.createElement('textarea');el.value=html;document.body.append(el);el.select();document.execCommand('copy');el.remove()}editor.querySelector('[data-k18-status]').textContent='คัดลอกโคดแล้ว'});
     editor.querySelector('[data-k18-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ต CODE018 กลับเป็นค่าเริ่มต้นหรือไม่? (แบบร่างที่ตั้งชื่อไว้จะยังอยู่)'))return;state=defaults();updateControls();render();save()});
     editor.querySelector('[data-k18-back]').addEventListener('click',()=>{history.pushState({ddsPage:'roleplay'},'','#roleplay');route()});
-    updateControls();render();if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fit)).observe(editor.querySelector('[data-k18-viewport]'));
+    updateControls();render();if(window.ResizeObserver){const observer=new ResizeObserver(()=>requestAnimationFrame(fit));observer.observe(editor.querySelector('[data-k18-viewport]'));observer.observe(shadow.querySelector('[data-k18-host]'))}shadow.addEventListener('load',fit,true);shadow.addEventListener('toggle',fit,true);
   }
   function cardFit(){if(!frame?.contentDocument)return;const container=frame.parentElement,root=frame.contentDocument.querySelector('.ddsh-sowhattz');if(!container||!root)return;const w=Math.max(650,root.scrollWidth||650),h=Math.max(450,root.scrollHeight||950),scale=Math.min(1,(container.clientWidth||310)/w,(container.clientHeight||210)/h);frame.style.position='absolute';frame.style.width=w+'px';frame.style.height=h+'px';frame.style.left='50%';frame.style.top='50%';frame.style.transform=`translate(-50%,-50%) scale(${scale})`;frame.style.transformOrigin='center center';}
   function createCard(){const grid=document.querySelector('[data-panel="roleplay"] .dds-roleplay-grid');if(!grid||grid.querySelector('[data-k18-card]'))return;const card=document.createElement('article');card.className='dds-roleplay-card';card.dataset.k18Card='';card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-k18-card"><iframe title="tell me, tell me, so what? preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">AVAILABLE</span></div><div class="dds-roleplay-card-body"><span class="dds-roleplay-index">CODE018</span><h2 class="dds-roleplay-name">tell me, tell me, so what?</h2><button type="button" class="dds-roleplay-edit" data-k18-open>EDIT CODE <span>↗</span></button></div>`;const prior=grid.querySelector('[data-k17-card]');if(prior)prior.after(card);else grid.append(card);card.querySelector('[data-k18-open]').addEventListener('click',()=>open(true));frame=card.querySelector('iframe');frame.addEventListener('load',()=>{cardFit();frame.contentDocument?.fonts?.ready?.then(cardFit);frame.contentDocument?.querySelectorAll('link,img').forEach(x=>x.addEventListener('load',cardFit,{once:true}))});frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8">${LINKS}<style>html,body{margin:0;width:650px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;if(window.ResizeObserver)new ResizeObserver(cardFit).observe(card.querySelector('.dds-k18-card'));}

@@ -1,1 +1,1 @@
-v587 — CODE020 tinnitus only: removed label, roleplay and note font-size controls and fixed sizes at the original 13px, 15px and 13px. All other features and previous editors unchanged.
+v588 — CODE018 tell me, tell me, so what? only: complete BBCode rendering in the left editor preview (including note heading and note), safe nested markup and preview-only sizing on media load and spoiler toggle. Export, CSS, design, all other modules, and directory previews unchanged.
