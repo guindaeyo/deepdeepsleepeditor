@@ -62340,18 +62340,134 @@ const sample=()=>({...Object.fromEntries(COLORS.map(([k,,v])=>[k,v])),photoURL:I
 const defaults=sample;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=v=>esc(v).replace(/\r\n?|\n/g,'<br>');
+  const bb=v=>{
+    const source=String(v??'').replace(/\r\n?/g,'\n');
+    const root={tag:'root',children:[]},stack=[root];
+    const tags=new Set(['b','i','u','s','color','size','align','url','img','video','quote','code','hide','spoiler','list']);
+    const tokens=/\[(\/?)([a-z]+|\*)(?:=([^\]\n]*))?\]/gi;
+    let end=0,match;
+    const append=value=>{if(value)stack[stack.length-1].children.push(value)};
+    while((match=tokens.exec(source))){
+      append(source.slice(end,match.index));end=tokens.lastIndex;
+      const [raw,close,name,param]=match,tag=name.toLowerCase(),top=stack[stack.length-1];
+      if(top.tag==='code'&&!(close&&tag==='code')){append(raw);continue}
+      if(!close&&tag==='hr'&&param===undefined){append({tag:'hr',children:[],closed:true});continue}
+      if(!close&&tag==='*'&&param===undefined){append({tag:'*',children:[],closed:true});continue}
+      if(!tags.has(tag)){append(raw);continue}
+      if(close){
+        if(top.tag===tag&&param===undefined){top.closed=true;stack.pop()}else append(raw);
+      }else if(stack.length<65){
+        const node={tag,param,raw,children:[],closed:false};
+        top.children.push(node);stack.push(node);
+      }else append(raw);
+    }
+    append(source.slice(end));
+    const plain=nodes=>nodes.map(node=>typeof node==='string'?node:(node.raw||'')+plain(node.children)+(node.closed&&node.raw?'[/'+node.tag+']':'')).join('');
+    const link=value=>{
+      const url=String(value??'').trim();
+      if(!/^https?:\/\//i.test(url)||/[\s<>"'\\]/.test(url))return '';
+      try{const parsed=new URL(url);return /^https?:$/.test(parsed.protocol)?esc(parsed.href):''}catch{return ''}
+    };
+    const trimItems=nodes=>{
+      const a=nodes.slice();
+      while(typeof a[0]==='string'&&!a[0].trim())a.shift();
+      while(typeof a[a.length-1]==='string'&&!a[a.length-1].trim())a.pop();
+      if(typeof a[0]==='string')a[0]=a[0].replace(/^\s+/,'');
+      if(typeof a[a.length-1]==='string')a[a.length-1]=a[a.length-1].replace(/\s+$/,'');
+      return a;
+    };
+    const renderNodes=nodes=>nodes.map(renderNode).join('');
+    function renderNode(n){
+      if(typeof n==='string')return text(n);
+      const {tag,param,children,closed,raw}=n;
+      if(!closed)return text(raw||'')+renderNodes(children);
+      if(tag==='hr')return '<hr class="dds-ch-bb-rule">';
+      if(tag==='*')return '<span class="dds-ch-bb-bullet">• </span>';
+      if(tag==='code')return '<pre class="dds-ch-bb-code"><code>'+esc(plain(children))+'</code></pre>';
+      if(tag==='list'){
+        const ordered=param==='1',listTag=ordered?'ol':'ul',items=[];let item=[];
+        for(const child of children){
+          if(typeof child==='object'&&child.tag==='*'){
+            if(trimItems(item).length)items.push(trimItems(item));item=[];
+          }else item.push(child);
+        }
+        if(trimItems(item).length)items.push(trimItems(item));
+        return '<'+listTag+' class="dds-ch-bb-list">'+items.map(parts=>'<li>'+renderNodes(parts)+'</li>').join('')+'</'+listTag+'>';
+      }
+      const body=renderNodes(children),p=String(param??'').trim();
+      const simple={b:'strong',i:'em',u:'u',s:'s'};
+      if(simple[tag])return '<'+simple[tag]+'>'+body+'</'+simple[tag]+'>';
+      if(tag==='color'){
+        const valid=/^(?:#[\da-f]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\))$/i.test(p)&&(!globalThis.CSS?.supports||CSS.supports('color',p));
+        return valid?'<span style="color:'+esc(p)+'">'+body+'</span>':body;
+      }
+      if(tag==='size'){
+        const named={small:'.82em',medium:'1em',large:'1.28em'},size=named[p.toLowerCase()]||(/^\d+(?:\.\d+)?$/.test(p)?Math.min(48,Math.max(8,Number(p)))+'px':'');
+        return size?'<span style="font-size:'+size+'">'+body+'</span>':body;
+      }
+      if(tag==='align'){
+        const align=p.toLowerCase();
+        return /^(left|center|right|justify)$/.test(align)?'<div class="dds-ch-bb-align" style="text-align:'+align+';text-align-last:'+(align==='justify'?'left':align)+'">'+body+'</div>':body;
+      }
+      if(tag==='quote')return '<blockquote class="dds-ch-bb-quote">'+body+'</blockquote>';
+      if(tag==='hide'||tag==='spoiler')return '<details class="dds-ch-bb-details"><summary>'+(tag==='hide'?'HIDE':'SPOILER')+'</summary><div>'+body+'</div></details>';
+      if(tag==='url'){
+        const href=link(param===undefined?plain(children):p);
+        return href?'<a class="dds-ch-bb-link" href="'+href+'" target="_blank" rel="noopener noreferrer">'+(body||href)+'</a>':body;
+      }
+      if(tag==='img'){
+        const src=link(plain(children));
+        return src?'<img class="dds-ch-bb-image" src="'+src+'" alt="รูปภาพ" decoding="async">':body;
+      }
+      if(tag==='video'&&p.toLowerCase()==='youtube'){
+        const href=link(plain(children));
+        return href?'<a class="dds-ch-bb-video" href="'+href+'" target="_blank" rel="noopener noreferrer">▶ YouTube video</a>':body;
+      }
+      return body;
+    }
+    return renderNodes(root.children);
+  };
+  const BBCSS=`
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-align{display:block}
+.addsh-crzho5 .addsh-crzho5-text strong{font-weight:700!important}.addsh-crzho5 .addsh-crzho5-text em{font-style:italic!important}
+.addsh-crzho5 .addsh-crzho5-text u{text-decoration:underline!important}.addsh-crzho5 .addsh-crzho5-text s{text-decoration:line-through!important}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-list{display:block;margin:10px 0;padding-left:26px;text-align:left;text-align-last:left}
+.addsh-crzho5 .addsh-crzho5-text ul.dds-ch-bb-list{list-style:disc outside}.addsh-crzho5 .addsh-crzho5-text ol.dds-ch-bb-list{list-style:decimal outside}.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-list li{display:list-item}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-quote{display:block;margin:10px 0;padding:8px 12px;border-left:2px solid currentColor}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;padding:8px 10px;border:1px solid currentColor;font-family:monospace;line-height:1.5;text-align:left;text-align-last:left;font-style:normal}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-code code{font-family:inherit;white-space:inherit}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-details{display:block;margin:10px 0;padding:8px 10px;border:1px solid currentColor;text-align:left;text-align-last:left}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-details summary{cursor:pointer;display:list-item;font-weight:700}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-details[open]>div{margin-top:8px}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-rule{display:block;width:100%;border:0;border-top:1px solid currentColor;margin:14px 0}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-image{display:block;width:auto;max-width:100%!important;height:auto!important;margin:10px auto;object-fit:contain}
+.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-link,.addsh-crzho5 .addsh-crzho5-text .dds-ch-bb-video{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+`;
+
+const FULLWIDTHCSS='.addsh-crzho5.dds-ch-full-width .addsh-crzho5-bottom{flex-wrap:wrap}.addsh-crzho5.dds-ch-full-width .addsh-crzho5-left{width:100%!important;max-width:100%;flex:0 0 100%}.addsh-crzho5.dds-ch-full-width .addsh-crzho5-mark{margin-left:auto;align-self:flex-end}';
+const storySegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('th',{granularity:'word'}):null;
+function countStoryWords(v){
+ const clean=String(v??'').replace(/\[(img|video)(?:=[^\]]*)?\][\s\S]*?\[\/\1\]/gi,' ').replace(/\[(?:\/?)(?:list(?:=1)?|quote|code|hide|spoiler|align(?:=[^\]]*)?|hr|\*)\]/gi,' ').replace(/\[(?:\/?)(?:b|i|u|s|color(?:=[^\]]*)?|size(?:=[^\]]*)?|url(?:=[^\]]*)?|img|video(?:=[^\]]*)?)\]/gi,'').replace(/https?:\/\/[^\s]+/gi,' ').trim();
+ if(!clean)return 0;
+ if(storySegmenter)return Array.from(storySegmenter.segment(clean)).filter(x=>x.isWordLike).length;
+ return (clean.match(/[\u0E00-\u0E7F]+|[A-Za-z]+(?:['’-][A-Za-z]+)*|\d+(?:[.,]\d+)*/g)||[]).length;
+}
+function updateStoryCount(){
+ const counter=editor?.querySelector('[data-ch-word-counter]');if(!counter)return;
+ const n=countStoryWords(state.story);counter.querySelector('[data-ch-word-count]').textContent=n.toLocaleString('th-TH');counter.dataset.empty=String(n===0);
+}
 function safeURL(v){const url=String(v??'').trim();if(!/^https?:\/\//i.test(url)||/[\s<>"'\\]/.test(url))return '';try{return new URL(url).href}catch{return ''}}
 const validColor=v=>/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|transparent)$/i.test(String(v||'').trim());
 function color(k,v){if(!validColor(v))return COLORS.find(c=>c[0]===k)[2];const s=String(v).trim().toLowerCase();return s.length===4&&s[0]==='#'?'#'+s.slice(1).split('').map(x=>x+x).join(''):s}
 const num=(v,d,min,max)=>v!==''&&v!=null&&Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):d;
 const pan=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?Number(v):0;
 const extent=v=>Math.max(150,Math.ceil(Math.abs(pan(v))/150)*150);
-function norm(raw){const s=defaults();if(!raw||typeof raw!=='object')return s;for(const [k] of COLORS)s[k]=color(k,raw[k]);for(const k of ['photoURL','topic','story','markText'])if(typeof raw[k]==='string')s[k]=raw[k];s.x=pan(raw.x);s.y=pan(raw.y);s.zoom=num(raw.zoom,100,30,400);s.titleSize=num(raw.titleSize,29,8,80);s.textSize=num(raw.textSize,9,6,40);s.markSize=num(raw.markSize,10,6,60);s.copyWidth=num(raw.copyWidth,40,15,85);if(typeof raw.photoRatioURL==='string'&&raw.photoRatioURL===s.photoURL&&Number.isFinite(Number(raw.photoRatio))&&Number(raw.photoRatio)>0){s.photoRatio=Number(raw.photoRatio);s.photoRatioURL=s.photoURL}else if(s.photoURL!==INITIAL_PHOTO){s.photoRatio=INITIAL_RATIO;s.photoRatioURL=''}return s}
-function vars(s){return '--ed-width:900px;'+COLORS.map(([k])=>'--ed-'+k+':'+color(k,s[k])+';').join('')+`--ed-title-size:${num(s.titleSize,29,8,80)}px;--ed-text-size:${num(s.textSize,9,6,40)}px;--ed-mark-size:${num(s.markSize,10,6,60)}px;--ed-x:${pan(s.x)}%;--ed-y:${pan(s.y)}%;--ed-zoom:${num(s.zoom,100,30,400)/100};--ed-copy-width:${num(s.copyWidth,40,15,85)}%;--ed-image-ratio:${s.photoRatioURL===s.photoURL&&Number.isFinite(Number(s.photoRatio))&&Number(s.photoRatio)>0?Number(s.photoRatio):INITIAL_RATIO};`;}
-function markup(s){const url=safeURL(s.photoURL);return `<div class="addsh-crzho5" style="${esc(vars(s))}"><div class="addsh-crzho5-photo">${url?`<img src="${esc(url)}" alt="">`:''}</div><div class="addsh-crzho5-bottom"><div class="addsh-crzho5-left"><div class="addsh-crzho5-topic">${text(s.topic)}</div><div class="addsh-crzho5-text">${text(s.story)}</div></div><div class="addsh-crzho5-mark">${text(s.markText)}</div></div></div><div class="addsh-crzho5-credit"></div>`}
-const exportCode=s=>`<link href="${STYLE}" rel="stylesheet"><style>${OVERRIDE}</style>`+markup(s);
+function norm(raw){const s=defaults();if(!raw||typeof raw!=='object')return s;for(const [k] of COLORS)s[k]=color(k,raw[k]);for(const k of ['photoURL','topic','story','markText'])if(typeof raw[k]==='string')s[k]=raw[k];s.x=pan(raw.x);s.y=pan(raw.y);s.zoom=num(raw.zoom,100,30,400);s.titleSize=num(raw.titleSize,29,8,80);s.textSize=num(raw.textSize,9,6,40);s.markSize=num(raw.markSize,10,6,60);s.copyWidth=num(raw.copyWidth,40,15,100);if(typeof raw.photoRatioURL==='string'&&raw.photoRatioURL===s.photoURL&&Number.isFinite(Number(raw.photoRatio))&&Number(raw.photoRatio)>0){s.photoRatio=Number(raw.photoRatio);s.photoRatioURL=s.photoURL}else if(s.photoURL!==INITIAL_PHOTO){s.photoRatio=INITIAL_RATIO;s.photoRatioURL=''}return s}
+function vars(s){return '--ed-width:900px;'+COLORS.map(([k])=>'--ed-'+k+':'+color(k,s[k])+';').join('')+`--ed-title-size:${num(s.titleSize,29,8,80)}px;--ed-text-size:${num(s.textSize,9,6,40)}px;--ed-mark-size:${num(s.markSize,10,6,60)}px;--ed-x:${pan(s.x)}%;--ed-y:${pan(s.y)}%;--ed-zoom:${num(s.zoom,100,30,400)/100};--ed-copy-width:${num(s.copyWidth,40,15,100)}%;--ed-image-ratio:${s.photoRatioURL===s.photoURL&&Number.isFinite(Number(s.photoRatio))&&Number(s.photoRatio)>0?Number(s.photoRatio):INITIAL_RATIO};`;}
+function markup(s){const url=safeURL(s.photoURL);return `<div class="addsh-crzho5${num(s.copyWidth,40,15,100)===100?' dds-ch-full-width':''}" style="${esc(vars(s))}"><div class="addsh-crzho5-photo">${url?`<img src="${esc(url)}" alt="">`:''}</div><div class="addsh-crzho5-bottom"><div class="addsh-crzho5-left"><div class="addsh-crzho5-topic">${text(s.topic)}</div><div class="addsh-crzho5-text">${bb(s.story)}</div></div><div class="addsh-crzho5-mark">${text(s.markText)}</div></div></div><div class="addsh-crzho5-credit"></div>`}
+const exportCode=s=>`<link href="${STYLE}" rel="stylesheet"><style>${OVERRIDE}\n${BBCSS}\n${FULLWIDTHCSS}</style>`+markup(s);
 const LIVE_STYLE=STYLE+'?dds_css='+Date.now();
-const previewStyles=extra=>`<style data-ch-css-fallback>${BASECSS}</style><link data-ch-css-live rel="stylesheet" href="${LIVE_STYLE}"><style>${OVERRIDE}\n${extra}</style>`;
+const previewStyles=extra=>`<style data-ch-css-fallback>${BASECSS}</style><link data-ch-css-live rel="stylesheet" href="${LIVE_STYLE}"><style>${OVERRIDE}\n${BBCSS}\n${FULLWIDTHCSS}\n${extra}</style>`;
 function watchStyles(root,onReady=()=>{}){
  const link=root.querySelector('link[data-ch-css-live]'),fallback=root.querySelector('style[data-ch-css-fallback]');
  if(!link||!fallback)return;
@@ -62364,7 +62480,7 @@ function watchStyles(root,onReady=()=>{}){
 let state=defaults(),savedAt=0,editor,shadow,stage,art,card,view,pending=false,timer=0;
 function read(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){state=norm(d.values||d);savedAt=Number(d.savedAt)||0}}catch{}}
 read();
-const section=(n,title,body)=>`<section class="dds-control-section"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${body}</section>`;
+const section=(n,title,body)=>`<section class="dds-control-section" data-ch-section="${n}"><div class="dds-control-title"><span>${n}</span><h2>${title}</h2></div>${body}</section>`;
 const field=(label,key,type='text')=>`<label class="dds-field"><span>${label}</span><input type="${type}" data-ch="${key}" data-dds-field-key="cartier-home-${key}" data-dds-no-bbcode autocomplete="off"></label>`;
 const range=(label,key,min,max,unit='%')=>`<label class="dds-ps-photo-slider"><span>${label}</span><input type="range" data-ch="${key}" data-dds-field-key="cartier-home-${key}" min="${min}" max="${max}" step="1"><output data-ch-out="${key}" data-ch-unit="${unit}"></output></label>`;
 const panField=(label,key)=>`<div class="dds-ps-photo-slider"><label for="ch-pan-${key}">${label}</label><div class="dds-ch-pan-control"><input type="range" id="ch-pan-${key}" data-ch-pan-slider="${key}" min="-150" max="150" step="1" data-dds-no-save><input type="number" inputmode="decimal" step="any" data-ch="${key}" data-dds-field-key="cartier-home-${key}" data-dds-no-bbcode aria-label="${label} (%)"><span>%</span></div></div>`;
@@ -62372,18 +62488,18 @@ function controls(){
  const colors=COLORS.map(([k,label])=>`<label class="dds-field dds-ch-color"><span>${label}</span><div class="dds-ch-color-control"><input type="color" data-ch-picker="${k}" data-dds-no-save aria-label="เลือก${label}"><input type="text" data-ch="${k}" data-dds-field-key="cartier-home-${k}" data-dds-no-bbcode spellcheck="false" placeholder="#000000 หรือ transparent"></div></label>`).join('');
  return section('01','สีทั้งหมด',`<div class="dds-ch-colors">${colors}</div>`)+
  section('02','รูปภาพ',`<div class="dds-ch-photo-group">${field('URL รูปภาพ','photoURL','url')}${panField('เลื่อนซ้าย–ขวา','x')}${panField('เลื่อนขึ้น–ลง','y')}${range('ซูมรูป','zoom',30,400)}</div>`)+
- section('03','ข้อความและขนาดตัวอักษร',field('หัวข้อ (TOPIC)','topic')+range('ขนาดหัวข้อ','titleSize',8,80,'px')+`<label class="dds-field dds-field-full dds-ch-textarea"><span>เนื้อหากระทู้บ้าน</span><textarea rows="8" data-ch="story" data-dds-field-key="cartier-home-story" data-dds-no-bbcode></textarea></label>`+range('ขนาดตัวอักษรเนื้อหา','textSize',6,40,'px')+field('ข้อความด้านขวา (SXX)','markText')+range('ขนาดข้อความด้านขวา','markSize',6,60,'px')+range('ความกว้างคอลัมน์ข้อความ','copyWidth',15,85));
+ section('03','ข้อความและขนาดตัวอักษร',field('หัวข้อ (TOPIC)','topic')+range('ขนาดหัวข้อ','titleSize',8,80,'px')+`<label class="dds-field dds-field-full dds-ch-textarea"><span>เนื้อหากระทู้บ้าน</span><textarea id="ch-house-story" rows="8" data-ch="story" data-dds-field-key="cartier-home-story"></textarea><div class="dds-word-counter" data-ch-word-counter data-empty="true"><span class="dds-word-counter-label">จำนวนคำ</span><strong><span data-ch-word-count>0</span> คำ</strong><small>ไม่นับคำสั่ง BBCode</small></div></label>`+range('ขนาดตัวอักษรเนื้อหา','textSize',6,40,'px')+field('ข้อความด้านขวา (SXX)','markText')+range('ขนาดข้อความด้านขวา','markSize',6,60,'px')+range('ความกว้างคอลัมน์ข้อความ','copyWidth',15,100));
 }
 function updateStatus(){const el=editor?.querySelector('[data-ch-status]');if(el)el.textContent=savedAt?'บันทึกล่าสุด '+new Date(savedAt).toLocaleString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'พร้อมแก้ไข'}
 function flushSave(){clearTimeout(timer);timer=0;try{savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify({values:state,savedAt}));updateStatus()}catch{const el=editor?.querySelector('[data-ch-status]');if(el)el.textContent='บันทึกไม่ได้ กรุณาคัดลอกโคดเก็บไว้'}}
 function save(){clearTimeout(timer);timer=setTimeout(flushSave,180)}
 function syncPan(k,source){const slider=editor?.querySelector(`[data-ch-pan-slider="${k}"]`),input=editor?.querySelector(`[data-ch="${k}"]`);if(slider&&slider!==source){const limit=extent(state[k]);slider.min=-limit;slider.max=limit;slider.value=state[k]}if(input&&input!==source)input.value=state[k]}
-function fill(){if(!editor)return;editor.querySelectorAll('[data-ch]').forEach(el=>{const k=el.dataset.ch;if(k==='x'||k==='y')syncPan(k);else el.value=state[k]??''});editor.querySelectorAll('[data-ch-picker]').forEach(el=>{const v=color(el.dataset.chPicker,state[el.dataset.chPicker]);el.value=v==='transparent'?'#000000':v});editor.querySelectorAll('[data-ch-out]').forEach(el=>el.textContent=state[el.dataset.chOut]+el.dataset.chUnit);updateStatus()}
+function fill(){if(!editor)return;editor.querySelectorAll('[data-ch]').forEach(el=>{const k=el.dataset.ch;if(k==='x'||k==='y')syncPan(k);else el.value=state[k]??''});editor.querySelectorAll('[data-ch-picker]').forEach(el=>{const v=color(el.dataset.chPicker,state[el.dataset.chPicker]);el.value=v==='transparent'?'#000000':v});editor.querySelectorAll('[data-ch-out]').forEach(el=>el.textContent=state[el.dataset.chOut]+el.dataset.chUnit);updateStoryCount();updateStatus()}
 function fit(){if(!editor?.classList.contains('is-active')||!art)return;const vp=editor.querySelector('[data-ch-viewport]'),space=editor.querySelector('[data-ch-space]'),host=shadow.querySelector('[data-ch-host]');const w=900,scale=Math.min(1,Math.max(.1,(vp.clientWidth-32)/w)),height=Math.max(1,host.scrollHeight+6);stage.style.width=w+'px';stage.style.transform=`scale(${scale})`;space.style.width=Math.ceil(w*scale)+'px';space.style.height=Math.ceil(height*scale)+'px'}
 function render(){
  if(!shadow)return;const host=shadow.querySelector('[data-ch-host]');
  if(!art){host.innerHTML=markup(state);art=host.querySelector('.addsh-crzho5')}
- const v=vars(state);if(art.getAttribute('style')!==v)art.setAttribute('style',v);
+ const v=vars(state);if(art.getAttribute('style')!==v)art.setAttribute('style',v);art.classList.toggle('dds-ch-full-width',num(state.copyWidth,40,15,100)===100);
  const box=art.querySelector('.addsh-crzho5-photo'),url=safeURL(state.photoURL),old=box.querySelector('img');
  if(!url)old?.remove();else if(!old||old.getAttribute('src')!==url){const img=document.createElement('img');img.alt='';img.src=url;box.replaceChildren(img)}
  const image=box.querySelector('img');
@@ -62392,7 +62508,7 @@ function render(){
    if(!image.dataset.chRatioWatch){image.dataset.chRatioWatch='1';image.addEventListener('load',syncRatio);if(image.complete)syncRatio()}
    else if(image.complete&&state.photoRatioURL!==state.photoURL)syncRatio();
  }
- for(const [sel,key] of [['.addsh-crzho5-topic','topic'],['.addsh-crzho5-text','story'],['.addsh-crzho5-mark','markText']]){const el=art.querySelector(sel),value=text(state[key]);if(el.innerHTML!==value)el.innerHTML=value}
+ for(const [sel,key] of [['.addsh-crzho5-topic','topic'],['.addsh-crzho5-text','story'],['.addsh-crzho5-mark','markText']]){const el=art.querySelector(sel),value=key==='story'?bb(state[key]):text(state[key]);if(el.innerHTML!==value)el.innerHTML=value}
  fit();
 }
 function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
@@ -62404,7 +62520,7 @@ function onField(e){
  else state[k]=el.type==='range'?Number(el.value):el.value;
  const out=editor.querySelector(`[data-ch-out="${k}"]`);if(out)out.textContent=state[k]+out.dataset.chUnit;
  }else if(el.hasAttribute('data-ch-picker')){const k=el.dataset.chPicker;state[k]=el.value;editor.querySelector(`[data-ch="${k}"]`).value=el.value}else return;
- schedule();save();
+ updateStoryCount();schedule();save();
 }
 async function copy(){const code=exportCode(state);let okay=false;try{await navigator.clipboard.writeText(code);okay=true}catch{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();try{okay=document.execCommand('copy')}catch{}t.remove()}editor.querySelector('[data-ch-status]').textContent=okay?'คัดลอกโคดแล้ว':'คัดลอกไม่สำเร็จ กรุณาลองใหม่';if(okay&&typeof window.showToast==='function')window.showToast('คัดลอกโคดแล้ว')}
 function createEditor(){
@@ -62412,7 +62528,7 @@ function createEditor(){
  editor=document.createElement('section');editor.className='dds-panel dds-protected-commission-editor dds-ch-editor';editor.dataset.panel=ID;
  editor.innerHTML=`<div class="dds-editor-heading"><button class="dds-back-button" data-ch-back type="button" aria-label="กลับหน้า COMMISSION">←</button><div><p class="dds-eyebrow">COMMISSION CODE EDITOR</p><h1>Cartier De Pelissier</h1><p>โคดประเภทกระทู้บ้าน</p></div></div><div class="dds-protected-commission-layout"><div class="dds-protected-commission-preview-column"><div class="dds-editor-preview-top"><span>LIVE PREVIEW</span><strong>CARTIER / HOUSE</strong></div><div class="dds-ch-preview-viewport" data-ch-viewport><div class="dds-ch-preview-space" data-ch-space><div class="dds-ch-preview-stage" data-ch-stage></div></div></div></div><div class="dds-protected-commission-controls-column"><div class="dds-protected-commission-draft"><strong>บันทึกแบบร่างอัตโนมัติ</strong><small data-ch-status>พร้อมแก้ไข</small></div><div class="dds-protected-commission-scroll">${controls()}</div><section class="dds-protected-commission-copy"><div class="dds-control-title"><span>04</span><h2>คัดลอกโคด</h2></div><div class="dds-protected-commission-copy-actions"><button type="button" data-ch-copy>COPY CODE <span>↗</span></button><button type="button" data-ch-reset>RESET</button></div></section></div></div>`;
  document.querySelector('.dds-main')?.append(editor);stage=editor.querySelector('[data-ch-stage]');shadow=stage.attachShadow({mode:'open'});shadow.innerHTML=`${previewStyles(':host{display:block;width:900px}*,*::before,*::after{box-sizing:border-box}')}<div data-ch-host></div>`;watchStyles(shadow,()=>requestAnimationFrame(fit));
- editor.addEventListener('input',onField);editor.querySelector('[data-ch-copy]').addEventListener('click',copy);
+ editor.addEventListener('input',onField);window.__ddsInstallBbcodeToolbarForTarget?.(editor.querySelector('[data-ch="story"]'));editor.querySelector('[data-ch-copy]').addEventListener('click',copy);
  editor.querySelector('[data-ch-reset]').addEventListener('click',()=>{if(!confirm('รีเซ็ตแบบร่างกระทู้บ้าน Cartier เป็นค่าเริ่มต้นหรือไม่?'))return;state=defaults();fill();render();flushSave()});
  editor.querySelector('[data-ch-back]').addEventListener('click',back);fill();render();
  if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fit));ro.observe(editor.querySelector('[data-ch-viewport]'));ro.observe(shadow.querySelector('[data-ch-host]'))}
