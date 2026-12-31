@@ -62427,7 +62427,18 @@ function mountCard(){
  if(card?.isConnected||grid.querySelector('.dds-ch-card'))return true;
  card=document.createElement('article');card.className='dds-roleplay-card dds-commission-card dds-ch-card';
  card.innerHTML=`<div class="dds-roleplay-card-preview dds-roleplay-card-preview-live dds-ch-card-preview"><iframe title="Cartier De Pelissier House preview" scrolling="no" aria-hidden="true" tabindex="-1"></iframe><span class="dds-roleplay-preview-badge">COMPLETED</span></div><div class="dds-roleplay-card-body dds-commission-card-body"><h2 class="dds-commission-card-title">COMMISSION</h2><p class="dds-commission-card-type">โคดประเภทกระทู้บ้าน</p><p class="dds-commission-card-client">ผู้จ้าง <strong>Cartier De Pelissier</strong></p><div class="dds-commission-card-actions"><button type="button" class="dds-roleplay-edit" data-ch-view>VIEW WORK <span>↗</span></button><button type="button" class="dds-roleplay-edit dds-commission-protected-edit" data-ch-edit>EDIT CODE <span>↗</span></button></div></div>`;
- grid.append(card);card.querySelector('[data-ch-view]').addEventListener('click',()=>openView(true));card.querySelector('[data-ch-edit]').addEventListener('click',()=>askPassword(true));const frame=card.querySelector('iframe'),slot=frame.parentElement;
+ grid.append(card);
+ // Keep the house commission last even when older cards mount asynchronously.
+ const keepHouseLast=()=>{
+   if(card.parentElement!==grid)return;
+   let next=card.nextElementSibling;
+   while(next&&!next.matches('.dds-commission-card'))next=next.nextElementSibling;
+   if(next)grid.append(card);
+ };
+ const houseOrderObserver=new MutationObserver(keepHouseLast);
+ houseOrderObserver.observe(grid,{childList:true});
+ keepHouseLast();
+ card.querySelector('[data-ch-view]').addEventListener('click',()=>openView(true));card.querySelector('[data-ch-edit]').addEventListener('click',()=>askPassword(true));const frame=card.querySelector('iframe'),slot=frame.parentElement;
  frame.style.visibility='hidden';let started=false,insideObserver=null;
  function fitCard(){try{const doc=frame.contentDocument,root=doc?.querySelector('.addsh-crzho5');if(!root||!slot.clientWidth||!slot.clientHeight)return;const img=root.querySelector('img');const width=900,height=Math.max(1,Math.ceil(root.getBoundingClientRect().height+(doc.querySelector('.addsh-crzho5-credit')?.offsetHeight||0)+8)),scale=Math.min(1,(slot.clientWidth-12)/width,(slot.clientHeight-12)/height);if(!(scale>0))return;Object.assign(frame.style,{width:width+'px',height:height+'px',position:'absolute',left:'50%',top:'50%',transformOrigin:'center center',transform:`translate(-50%,-50%) scale(${scale})`});if(!img||img.complete||img.naturalWidth>0)frame.style.visibility='visible';if(!insideObserver&&window.ResizeObserver){insideObserver=new ResizeObserver(fitCard);insideObserver.observe(root)}}catch{}}
  function start(){if(started)return;started=true;frame.addEventListener('load',()=>{fitCard();frame.contentDocument?.fonts?.ready?.then(fitCard)});frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${PREVIEWCSS}\nhtml,body{margin:0;width:900px;overflow:hidden;background:transparent}</style></head><body>${markup(sample())}</body></html>`;requestAnimationFrame(fitCard);for(const delay of [80,250,800,2000])setTimeout(fitCard,delay)}
