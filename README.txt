@@ -5,3 +5,5 @@ v590 — Only Cartier house commission card placement: keep it last when older c
 v591 — Cartier house commission only: editor opens without password, including direct links; card no longer marked locked. All other access rules and editor controls unchanged.
 
 v592 — Only Cartier house: card, VIEW WORK and EDIT CODE load the live original CSS with a fresh cache key; fallback uses current CSS and is removed after successful load. Original fixed photo frame ratio respected, full-image panning preserved by minimal contain/transform override. All other jobs unchanged.
+
+v593 — Cartier house only: wide original CSS frame and layout, initial full-bleed banner; scale the uncropped source image element to cover the frame once at baseline, retain original ratio, allow free manual pan/zoom and blank edges, export image ratio with HTML. Live CSS remains authoritative for frame and text.
