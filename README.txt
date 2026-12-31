@@ -3,3 +3,5 @@ v589 — Added Cartier De Pelissier COMMISSION house thread, protected editor wi
 v590 — Only Cartier house commission card placement: keep it last when older cards load asynchronously. No editor, preview, other card, or stylesheet changes.
 
 v591 — Cartier house commission only: editor opens without password, including direct links; card no longer marked locked. All other access rules and editor controls unchanged.
+
+v592 — Only Cartier house: card, VIEW WORK and EDIT CODE load the live original CSS with a fresh cache key; fallback uses current CSS and is removed after successful load. Original fixed photo frame ratio respected, full-image panning preserved by minimal contain/transform override. All other jobs unchanged.
