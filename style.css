@@ -18990,3 +18990,53 @@ html body .dds-panel.dds-code020-editor .dds-protected-commission-copy{flex:none
 
 .dds-code020-editor .dds-t20-textarea textarea{height:150px!important;min-height:150px!important;max-height:150px!important;resize:none;overflow:auto!important;scrollbar-width:thin}
 .dds-code020-editor .dds-t20-textarea textarea[data-t20="note"]{height:90px!important;min-height:90px!important;max-height:90px!important}
+
+
+/* v589 — Cartier house thread editor layout */
+.dds-ch-editor .dds-ch-preview-viewport{position:relative;display:block;flex:1 1 auto;width:100%;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;background:#202020;padding:18px 12px 38px}
+.dds-ch-editor .dds-ch-preview-viewport::-webkit-scrollbar,.dds-ch-editor .dds-protected-commission-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.dds-ch-editor .dds-ch-preview-space{position:relative;display:block;max-width:none;padding:0}
+.dds-ch-editor .dds-ch-preview-stage{position:absolute;top:0;left:0;max-width:none}
+.dds-ch-editor .dds-ch-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dds-ch-editor .dds-ch-color-control{display:flex;align-items:center;gap:7px;min-width:0}
+.dds-ch-editor .dds-ch-color-control input[type=color]{height:36px;width:36px;min-width:36px;padding:2px;cursor:pointer}
+.dds-ch-editor .dds-ch-color-control input[type=text]{width:100%;min-width:0;flex:1}
+.dds-ch-editor .dds-ch-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dds-ch-editor .dds-ch-photo-group{display:grid;min-width:0;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.12)}
+.dds-ch-editor .dds-ch-photo-group>strong{font-size:12px;color:#d44d5e}
+.dds-ch-editor .dds-ps-photo-slider{display:grid;gap:7px;min-width:0}
+.dds-ch-editor .dds-ps-photo-slider input{width:100%;min-width:0}
+.dds-ch-editor .dds-ps-photo-slider output{font-size:11px;color:#b9a7a7}
+html body.dds-y2k-vampire .dds-panel.dds-ch-editor.is-active > .dds-protected-commission-layout{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(350px,2fr)!important;gap:12px!important;align-items:stretch!important;height:calc(100dvh - 132px)!important;min-height:460px!important;margin:8px 0 12px!important;padding:0!important}
+html body .dds-panel.dds-ch-editor .dds-editor-heading{margin:0 0 8px!important;padding:0!important;min-height:0!important}
+html body .dds-panel.dds-ch-editor .dds-editor-heading h1{font-size:clamp(22px,2vw,31px)!important;line-height:1.2!important;margin:0!important}
+html body .dds-panel.dds-ch-editor .dds-protected-commission-preview-column,html body .dds-panel.dds-ch-editor .dds-protected-commission-controls-column{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important;margin:0!important;gap:0!important;border:1px solid rgba(255,255,255,.12);background:#100b0d}
+html body .dds-panel.dds-ch-editor .dds-editor-preview-top{flex:none!important;min-height:42px!important}
+html body .dds-panel.dds-ch-editor .dds-ch-preview-viewport{flex:1 1 auto!important;height:auto!important;max-height:none!important;min-height:0!important}
+html body .dds-panel.dds-ch-editor .dds-protected-commission-draft{flex:none!important}
+html body .dds-panel.dds-ch-editor .dds-protected-commission-scroll{display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;padding:16px!important}
+html body .dds-panel.dds-ch-editor .dds-protected-commission-copy{flex:none!important}
+@media(max-width:900px){html body.dds-y2k-vampire .dds-panel.dds-ch-editor.is-active > .dds-protected-commission-layout{grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important}html body .dds-panel.dds-ch-editor .dds-protected-commission-preview-column{height:58dvh!important;min-height:320px!important}html body .dds-panel.dds-ch-editor .dds-protected-commission-controls-column{height:74dvh!important;min-height:440px!important}}
+@media(max-width:650px){.dds-ch-editor .dds-ch-colors,.dds-ch-editor .dds-ch-photos{grid-template-columns:1fr}}
+
+.dds-ch-editor .dds-ch-photos{grid-template-columns:1fr}
+.dds-ch-editor .dds-ch-preview-viewport{display:block;padding:16px;box-sizing:border-box;overflow-anchor:none}
+.dds-ch-editor .dds-ch-preview-space{margin:0 auto;flex:none}
+.dds-ch-editor .dds-ch-preview-stage{transform-origin:top left}
+.dds-ch-editor .dds-ch-color-control input[type=text]{font-family:ui-monospace,monospace}
+.dds-ch-card-preview{position:relative;overflow:hidden}
+.dds-ch-card-preview iframe{display:block;border:0;max-width:none!important;max-height:none!important;pointer-events:none}
+
+.dds-ch-editor .dds-ch-pan-control{display:grid;grid-template-columns:minmax(0,1fr) 88px auto;align-items:center;gap:8px;min-width:0}
+.dds-ch-editor .dds-ch-pan-control input[type=number]{min-width:0;width:100%;padding:7px 4px;text-align:center;font-variant-numeric:tabular-nums}
+.dds-ch-editor .dds-ch-pan-control>span{font-size:12px;color:#b9a7a7}
+
+.dds-ch-editor .dds-ch-textarea textarea{height:150px!important;min-height:150px!important;max-height:150px!important;resize:none;overflow:auto!important;scrollbar-width:thin}
+
+html:has(.dds-ch-view.is-active),body:has(.dds-ch-view.is-active){overflow:hidden!important;height:100%!important}
+html body .dds-ch-view.dds-panel.is-active{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;background:#0a0809!important;overflow:hidden!important}
+html body .dds-ch-view.is-active .dds-ch-view-scroll{display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;overscroll-behavior-y:contain!important;padding:54px 16px 72px!important;box-sizing:border-box!important}
+html body .dds-ch-view.is-active .dds-ch-view-art{width:min(900px,100%)!important;max-width:900px!important;margin:0 auto!important;position:relative!important}
+html body .dds-ch-view.is-active .dds-ch-view-scroll::-webkit-scrollbar{display:none!important}
+html body .dds-ch-view .dds-ch-view-back{position:fixed!important;left:16px!important;top:12px!important;z-index:2147483001!important}
+.dds-ch-editor .dds-ch-photo-group{min-width:0;display:grid;gap:12px}
